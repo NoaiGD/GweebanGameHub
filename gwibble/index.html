@@ -21,7 +21,7 @@
   .card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
 
   /* Home */
-  #home { max-width: 380px; margin: 8vh auto; display: flex; flex-direction: column; gap: 12px; }
+  #home { max-width: 420px; margin: 6vh auto; display: flex; flex-direction: column; gap: 12px; }
   #home h1 { text-align: center; font-size: 48px; margin: 0 0 8px; display: flex; align-items: center; justify-content: center; gap: 10px; }
   #home h1 .guy { height: 64px; width: auto; filter: drop-shadow(0 3px 4px rgba(0,0,0,.5)); }
   #home .card { display: flex; flex-direction: column; gap: 10px; }
@@ -37,7 +37,20 @@
   #wordDisplay { flex: 1; text-align: center; font-size: 24px; font-weight: 700; letter-spacing: 4px; font-family: monospace; }
   #roundInfo { font-weight: 600; color: var(--muted); }
   #players { padding: 8px; display: flex; flex-direction: column; gap: 6px; align-self: start; }
-  .player { padding: 6px 8px; border-radius: 6px; background: var(--panel2); font-size: 14px; }
+  .player { padding: 6px 8px; border-radius: 6px; background: var(--panel2); font-size: 14px;
+             display: flex; align-items: center; gap: 8px; }
+  .avatar { width: 38px; height: 38px; object-fit: contain; flex: none; }
+  /* Character picker */
+  .charlabel { color: var(--muted); font-size: 13px; font-weight: 600; margin-top: 2px; }
+  #charGrid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+  #charGrid button { aspect-ratio: 1; padding: 3px; background: var(--panel2); border: 2px solid var(--border);
+                     border-radius: 10px; transition: transform .1s; }
+  #charGrid button:hover { transform: scale(1.06); }
+  #charGrid button.active { border-color: var(--accent); background: #2a3657; }
+  #charGrid img { width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none; }
+  #overlay .bigavatar { width: 110px; height: 110px; object-fit: contain; filter: drop-shadow(0 4px 8px rgba(0,0,0,.5)); }
+  #overlay ol li { display: flex; align-items: center; gap: 10px; margin: 4px 0; }
+  #overlay ol .avatar { width: 34px; height: 34px; }
   .player.guessed { background: #1d4a31; }
   .player.me { font-weight: 700; }
   .player .score { color: var(--muted); font-size: 12px; }
@@ -143,6 +156,8 @@
   <h1><img class="guy" src="../assets/gwibble-guy.png" alt="">Gwibble</h1>
   <div class="card">
     <input id="nameInput" maxlength="16" placeholder="Your name">
+    <div class="charlabel">Pick your character</div>
+    <div id="charGrid"></div>
     <button id="createBtn">Create room</button>
     <div class="row">
       <input id="codeInput" maxlength="6" placeholder="Room code">
@@ -247,6 +262,12 @@ const SIZES = [4, 10, 20, 40];
 const SHAPES = ['line', 'rect', 'circle', 'triangle', 'star', 'cube', 'arrow'];
 
 const $ = id => document.getElementById(id);
+
+// Characters live in assets/chars (c01.webp … c12.webp). Add a file and its id here to add a character.
+const CHARS = ['c01','c02','c03','c04','c05','c06','c07','c08','c09','c10','c11','c12'];
+const charSrc = id => '../assets/chars/' + (CHARS.includes(id) ? id : CHARS[0]) + '.webp';
+let myChar = localStorage.getItem('gwibbleChar');
+if (!CHARS.includes(myChar)) myChar = CHARS[Math.floor(Math.random() * CHARS.length)];
 const EMBEDDED = window.parent !== window;            // true when opened inside the Gweeban Game Hub
 if (EMBEDDED) document.body.classList.add('embedded');
 const parseWords = text => String(text).split(/[,\n]/).map(w => w.trim().slice(0, 30)).filter(Boolean);
@@ -316,7 +337,7 @@ function createRoom() {
       conn.on('error', () => hostLeave(conn.peer));
     });
     showGame();
-    hostHandle(myId, { t: 'join', name: myName });
+    hostHandle(myId, { t: 'join', name: myName, char: myChar });
   });
   peer.on('error', e => {
     if (e.type === 'unavailable-id') { peer.destroy(); createRoom(); }
@@ -335,7 +356,7 @@ function joinRoom() {
     myId = id;
     hostConn = peer.connect(PEER_PREFIX + roomCode, { reliable: true });
     setTimeout(() => { if (!hostConn.open) { setStatus('Room not found (or host unreachable).'); peer.destroy(); } }, 10000);
-    hostConn.on('open', () => { showGame(); hostConn.send({ t: 'join', name: myName }); });
+    hostConn.on('open', () => { showGame(); hostConn.send({ t: 'join', name: myName, char: myChar }); });
     hostConn.on('data', clientHandle);
     hostConn.on('close', hostGone);
     setInterval(() => { if (view.phase !== 'disconnected' && Date.now() - lastHostMsg > 10000) hostGone(); }, 2000);
@@ -382,7 +403,7 @@ function hostHandle(from, m) {
     case 'join': {
       if (p) return;
       const name = String(m.name || 'Player').slice(0, 16);
-      G.players.push({ id: from, name, score: 0, guessed: false });
+      G.players.push({ id: from, name, char: CHARS.includes(m.char) ? m.char : CHARS[0], score: 0, guessed: false });
       sysChat(`${name} joined.`);
       sendTo(from, { t: 'history', ops: G.ops });
       broadcastState();
@@ -552,7 +573,7 @@ function broadcastState() {
     hint: G.phase === 'drawing' ? [...G.word].map((c, i) => c === ' ' ? ' ' : G.revealed.includes(i) ? c : '_').join('') : '',
     word: G.phase === 'reveal' ? G.word : '',
     hostId: myId,
-    players: G.players.map(p => ({ id: p.id, name: p.name, score: p.score, guessed: p.guessed }))
+    players: G.players.map(p => ({ id: p.id, name: p.name, char: p.char, score: p.score, guessed: p.guessed }))
   });
 }
 
@@ -852,8 +873,10 @@ function render() {
   const pl = $('players'); pl.innerHTML = '';
   [...(v.players || [])].sort((a, b) => b.score - a.score).forEach((p, i) => {
     const d = el('div', { className: 'player' + (p.guessed ? ' guessed' : '') + (p.id === myId ? ' me' : '') });
-    d.append(`#${i + 1} ${p.name}${p.id === myId ? ' (you)' : ''} ${p.id === v.drawerId ? '✏️' : ''}${p.id === v.hostId ? ' 👑' : ''}`);
-    d.append(el('div', { className: 'score', textContent: `${p.score} pts` }));
+    const info = el('div');
+    info.append(`#${i + 1} ${p.name}${p.id === myId ? ' (you)' : ''} ${p.id === v.drawerId ? '✏️' : ''}${p.id === v.hostId ? ' 👑' : ''}`);
+    info.append(el('div', { className: 'score', textContent: `${p.score} pts` }));
+    d.append(el('img', { className: 'avatar', src: charSrc(p.char), alt: '' }), info);
     pl.appendChild(d);
   });
 
@@ -881,13 +904,19 @@ function render() {
       const c = el('div', { className: 'choices' });
       myChoices.forEach(w => c.append(el('button', { textContent: w, onclick: () => sendToHost({ t: 'pick', word: w }) })));
       o.append(c);
-    } else o.append(el('h2', { textContent: `${v.drawerName} is choosing a word…` }));
+    } else {
+      const dr = (v.players || []).find(p => p.id === v.drawerId);
+      if (dr) o.append(el('img', { className: 'bigavatar', src: charSrc(dr.char), alt: '' }));
+      o.append(el('h2', { textContent: `${v.drawerName} is choosing a word…` }));
+    }
   } else if (v.phase === 'reveal') {
     o.append(el('h2', { textContent: v.word ? `The word was: ${v.word}` : 'Turn skipped' }));
   } else if (v.phase === 'gameover') {
     o.append(el('h2', { textContent: 'Game over!' }));
     const ol = el('ol');
-    [...v.players].sort((a, b) => b.score - a.score).forEach(p => ol.append(el('li', { textContent: `${p.name} — ${p.score}` })));
+    const ranked = [...v.players].sort((a, b) => b.score - a.score);
+    if (ranked[0]) o.append(el('img', { className: 'bigavatar', src: charSrc(ranked[0].char), alt: '' }));
+    ranked.forEach(p => ol.append(el('li', {}, el('img', { className: 'avatar', src: charSrc(p.char), alt: '' }), `${p.name} — ${p.score}`)));
     o.append(ol);
     if (isHost) o.append(...hostSettings('Play again'));
     else o.append(el('p', { textContent: 'Waiting for the host…' }));
@@ -1089,6 +1118,16 @@ window.addEventListener('pagehide', () => { if (peer) peer.destroy(); });
 document.querySelectorAll('.homelink').forEach(a => a.addEventListener('click', e => {
   if (EMBEDDED) { e.preventDefault(); window.parent.postMessage('gweeba-home', '*'); }
 }));
+function buildCharGrid() {
+  const g = $('charGrid'); g.innerHTML = '';
+  CHARS.forEach(id => {
+    const b = el('button', { className: id === myChar ? 'active' : '', title: 'Pick this character', type: 'button' },
+                 el('img', { src: charSrc(id), alt: '' }));
+    b.onclick = () => { myChar = id; localStorage.setItem('gwibbleChar', id); buildCharGrid(); };
+    g.append(b);
+  });
+}
+buildCharGrid();
 buildTools();
 clearBoard();
 </script>
