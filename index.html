@@ -46,8 +46,12 @@
   #boardWrap { position: relative; background: #fff; border-radius: 10px; overflow: hidden; }
   #board { display: block; width: 100%; aspect-ratio: 4 / 3; touch-action: none; }
   #preview { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-  #board.can-draw { cursor: crosshair; }
-  #board.can-draw.fill-cursor { cursor: cell; }
+  #board.can-draw { cursor: none; }
+  /* Brush cursor: white ring with black edges, visible on any color */
+  #brushCursor { position: absolute; left: 0; top: 0; pointer-events: none; border-radius: 50%; display: none;
+                 border: 2px solid #fff; box-shadow: 0 0 0 1.5px #000, inset 0 0 0 1.5px #000; transform: translate(-50%, -50%); }
+  #brushCursor::after { content: ''; position: absolute; left: 50%; top: 50%; width: 4px; height: 4px; border-radius: 50%;
+                        background: #000; box-shadow: 0 0 0 1.5px #fff; transform: translate(-50%, -50%); }
   #overlay { position: absolute; inset: 0; background: rgba(10,12,16,.86); color: var(--text); display: flex;
              flex-direction: column; align-items: center; justify-content: safe center; gap: 10px; padding: 16px;
              text-align: center; overflow-y: auto; }
@@ -94,6 +98,25 @@
   dialog .row { display: flex; gap: 8px; justify-content: flex-end; }
   #setCount { color: var(--muted); font-size: 13px; }
 
+  /* Music player (bottom-left) */
+  body { padding-bottom: 70px; }
+  #music { position: fixed; left: 14px; bottom: 14px; z-index: 50; display: flex; align-items: center; gap: 10px;
+           background: #1b1d22; border: 1px solid var(--border); border-radius: 999px; padding: 6px 7px 6px 6px;
+           box-shadow: 0 4px 18px rgba(0,0,0,.45); }
+  #music .mbtn { width: 34px; height: 34px; border-radius: 50%; padding: 0; display: grid; place-items: center;
+                 background: var(--panel2); color: var(--text); border: 1px solid var(--border); flex: none; }
+  #music .mbtn:hover { background: #343a46; }
+  #music .mbtn svg { width: 16px; height: 16px; fill: currentColor; }
+  #music .meta { display: flex; flex-direction: column; line-height: 1.2; width: 125px; min-width: 0; }
+  #music .composer { color: #f0b232; font-size: 10px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+  #music .title { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #volume { -webkit-appearance: none; appearance: none; width: 80px; height: 4px; padding: 0; border: 0; border-radius: 4px;
+            cursor: pointer; background: linear-gradient(to right, #f0b232 var(--fill, 40%), #4e5058 var(--fill, 40%)); }
+  #volume::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; border-radius: 50%;
+                                  background: #fff; border: 0; box-shadow: 0 1px 3px rgba(0,0,0,.5); }
+  #volume::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: #fff; border: 0;
+                              box-shadow: 0 1px 3px rgba(0,0,0,.5); }
+
   @media (max-width: 860px) {
     #game { grid-template-columns: 1fr; }
     #players { flex-direction: row; flex-wrap: wrap; order: 3; }
@@ -131,6 +154,7 @@
     <div id="boardWrap">
       <canvas id="board" width="800" height="600"></canvas>
       <canvas id="preview" width="800" height="600"></canvas>
+      <div id="brushCursor"></div>
       <div id="overlay"></div>
     </div>
     <div id="tools" class="card hidden"></div>
@@ -160,6 +184,14 @@
     </div>
   </div>
 </dialog>
+
+<!-- ================= MUSIC PLAYER ================= -->
+<div id="music">
+  <button class="mbtn" id="muteBtn" title="Mute / unmute"></button>
+  <div class="meta"><span class="composer" id="composer"></span><span class="title" id="trackTitle"></span></div>
+  <input type="range" id="volume" min="0" max="100" title="Volume">
+  <button class="mbtn" id="skipBtn" title="Next song"><svg viewBox="0 0 16 16"><path d="M2 2.5v11l8-5.5z"/><rect x="11" y="2.5" width="2.5" height="11" rx=".6"/></svg></button>
+</div>
 
 <script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
 <script>
@@ -365,10 +397,11 @@ function hostHandle(from, m) {
       broadcast({ t: 'op', o: m.o }, from);
       break;
     }
-    case 'clear': {
-      if (G.phase !== 'drawing' || p !== drawer()) return;
-      G.ops = [];
-      broadcast({ t: 'clear' }, from);
+    case 'undo': {   // remove the drawer's last action (a whole pen stroke, shape, fill or clear)
+      if (G.phase !== 'drawing' || p !== drawer() || !G.ops.length) return;
+      const g = G.ops[G.ops.length - 1].g;
+      G.ops = G.ops.filter(o => o.g !== g);
+      broadcast({ t: 'history', ops: G.ops });
       break;
     }
     case 'chat': {
@@ -554,7 +587,7 @@ const board = $('board'), ctx = board.getContext('2d', { willReadFrequently: tru
 const preview = $('preview'), pctx = preview.getContext('2d');
 const W = board.width, H = board.height;
 let tool = 'pen', color = '#000000', size = 10;
-let penDown = false, last = null, start = null;
+let penDown = false, last = null, start = null, actionId = 0, curAction = 0;
 
 function clearBoard() {
   ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
@@ -565,12 +598,15 @@ function clearBoard() {
 //   pen:   { k:'seg',   a,b → x,y, c, w }
 //   shape: { k:'shape', s:'rect'|'circle'|…, a,b → x,y, c, w }
 //   fill:  { k:'fill',  x,y, c }
+//   clear: { k:'clear' }
+// "g" groups the ops of one action (e.g. every segment of a pen stroke) so Undo removes the whole action.
 // Coordinates are 0–1 so they work at any screen size.
 function applyOp(o) {
   if (!o) return;
   if (o.k === 'seg') drawSeg(ctx, o);
   else if (o.k === 'shape') drawShape(ctx, o);
   else if (o.k === 'fill') floodFill(o);
+  else if (o.k === 'clear') clearBoard();
 }
 
 function drawSeg(c, o) {
@@ -661,9 +697,9 @@ function pos(e) {
   return { x: Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)),
            y: Math.min(1, Math.max(0, (e.clientY - r.top) / r.height)) };
 }
-function commit(o) { applyOp(o); sendToHost({ t: 'op', o }); }
+function commit(o) { o.g ??= ++actionId; applyOp(o); sendToHost({ t: 'op', o }); }
 function penTo(p) {
-  commit({ k: 'seg', a: last.x, b: last.y, x: p.x, y: p.y, c: tool === 'eraser' ? '#ffffff' : color, w: size });
+  commit({ k: 'seg', a: last.x, b: last.y, x: p.x, y: p.y, c: tool === 'eraser' ? '#ffffff' : color, w: size, g: curAction });
   last = p;
 }
 const shapeOp = (a, b) => ({ k: 'shape', s: tool, a: a.x, b: a.y, x: b.x, y: b.y, c: color, w: size });
@@ -672,7 +708,7 @@ board.addEventListener('pointerdown', e => {
   if (!canDraw()) return;
   const p = pos(e);
   if (tool === 'fill') return commit({ k: 'fill', x: p.x, y: p.y, c: color });
-  penDown = true; start = last = p;
+  penDown = true; start = last = p; curAction = ++actionId;
   board.setPointerCapture(e.pointerId);
   if (tool === 'pen' || tool === 'eraser') penTo(p);
 });
@@ -691,6 +727,23 @@ board.addEventListener('pointerup', e => {
   penDown = false;
 });
 board.addEventListener('pointercancel', () => { penDown = false; pctx.clearRect(0, 0, W, H); });
+
+const brushCursor = $('brushCursor');
+board.addEventListener('pointermove', e => {
+  if (!canDraw() || e.pointerType === 'touch') { brushCursor.style.display = 'none'; return; }
+  const r = board.getBoundingClientRect();
+  const d = Math.max(10, (tool === 'fill' ? 6 : size) * r.width / W);
+  Object.assign(brushCursor.style, { display: 'block', width: d + 'px', height: d + 'px',
+    left: (e.clientX - r.left) + 'px', top: (e.clientY - r.top) + 'px' });
+});
+board.addEventListener('pointerleave', () => { brushCursor.style.display = 'none'; });
+
+function undo() { if (canDraw()) sendToHost({ t: 'undo' }); }
+document.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && canDraw() && document.activeElement !== $('chatInput')) {
+    e.preventDefault(); undo();
+  }
+});
 
 const ICONS = {
   pen:      '<path d="M3 17l1.5-4.5L14 3l3 3-9.5 9.5z M12 5l3 3"/>',
@@ -717,12 +770,15 @@ function buildTools() {
     const b = el('button', { className: 'tool' + (name === tool ? ' active' : ''), title: TOOL_NAMES[name] });
     b.dataset.tool = name;
     b.innerHTML = `<svg viewBox="0 0 20 20">${ICONS[name]}</svg>`;
-    b.onclick = () => { tool = name; select('.tool', b); board.classList.toggle('fill-cursor', name === 'fill'); };
+    b.onclick = () => { tool = name; select('.tool', b); };
     row1.append(b);
   });
-  const clr = el('button', { className: 'secondary', textContent: 'Clear', style: 'margin-left:auto' });
-  clr.onclick = () => { if (canDraw()) { clearBoard(); sendToHost({ t: 'clear' }); } };
-  row1.append(clr);
+  const und = el('button', { className: 'secondary', title: 'Undo (Ctrl+Z)', style: 'margin-left:auto' });
+  und.innerHTML = '<svg viewBox="0 0 20 20" style="width:16px;height:16px;vertical-align:-3px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="M7 4L3 8l4 4M3 8h8.5a5 5 0 0 1 0 10H9"/></svg> Undo';
+  und.onclick = undo;
+  const clr = el('button', { className: 'secondary', textContent: 'Clear' });
+  clr.onclick = () => { if (canDraw()) commit({ k: 'clear' }); };
+  row1.append(und, clr);
 
   const picker = el('input', { type: 'color', id: 'colorPicker', value: color, title: 'Custom color' });
   COLORS.forEach(c => {
@@ -789,7 +845,7 @@ function render() {
   // Tools & canvas
   $('tools').classList.toggle('hidden', !canDraw());
   board.classList.toggle('can-draw', canDraw());
-  if (!canDraw()) { penDown = false; pctx.clearRect(0, 0, W, H); }
+  if (!canDraw()) { penDown = false; pctx.clearRect(0, 0, W, H); brushCursor.style.display = 'none'; }
   $('chatInput').placeholder = canDraw() ? 'Chat (others who guessed can see)…' : 'Type your guess…';
 
   // Overlay
@@ -913,6 +969,85 @@ $('setDelete').onclick = () => {
 };
 $('setClose').onclick = () => $('setsDialog').close();
 $('setsDialog').addEventListener('close', render);
+
+/* ============================ SOUNDTRACK ============================
+   Songs live in the "music" folder next to this file. Each line is
+   [title shown in the player, file name]. Edit titles here.
+   ===================================================================== */
+const COMPOSER = 'Wong';
+const SOUNDTRACK = [
+  ['A Laxed Zone',             'A_Laxed_Zone.mp3'],
+  ['Bisco',                    'Bisco.mp3'],
+  ['Contour of the Soul',      'Contour_of_the_Soul.mp3'],
+  ['Euphoric Acres',           'Euphoric_Acres.mp3'],
+  ['Flour Tiles',              'Flour_Tiles.mp3'],
+  ['Funky Fresh - Gweeba Ave', 'Funky_Fresh_-_Gweeba_Ave.mp3'],
+  ['Ghrelin 2',                'Ghrelin_2.mp3'],
+  ['Grok',                     'Grok.mp3'],
+  ['Grook',                    'Grook.mp3'],
+  ['Gups & Stuffs',            'Gups__Stuffs.mp3'],
+  ['Highland Garden',          'Highland_Garden.mp3'],
+  ['Irritable Elevator',       'Irritable_Elevator.mp3'],
+  ["J's Epiphany",             'Js_Epiphany.mp3'],
+  ['Morphic Glass',            'Morphic_Glass.mp3'],
+  ["Mr. Lagoon's Croon",       'Mr_Lagoons_Croon_1.mp3'],
+  ['Nollamoly',                'Nollamoly.mp3'],
+  ['PCII',                     'PCII_1.mp3'],
+  ['Plywood',                  'Plywood.mp3'],
+  ['Polygonal Tragedy',        'Polygonal_Tragedy.mp3'],
+  ['Sandy Note',               'Sandy_Note.mp3'],
+  ['Timeless Groove',          'Timeless_Groove.mp3'],
+  ['korG',                     'korG_1.mp3'],
+];
+
+const music = new Audio();
+let order = [], trackPos = 0, musicStarted = false, failures = 0, muted = load('gwibbleMuted', false);
+const ICON_SOUND = '<svg viewBox="0 0 16 16"><path d="M2 6h2.5L8 3v10L4.5 10H2z"/><path d="M10.5 5.2a4 4 0 0 1 0 5.6M12.4 3.4a6.5 6.5 0 0 1 0 9.2" stroke="currentColor" stroke-width="1.4" fill="none" stroke-linecap="round"/></svg>';
+const ICON_MUTED = '<svg viewBox="0 0 16 16"><path d="M2 6h2.5L8 3v10L4.5 10H2z"/><path d="M10.5 6l4 4M14.5 6l-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
+
+function shuffleOrder() {
+  const prev = order[order.length - 1];
+  order = SOUNDTRACK.map((_, i) => i);
+  for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+  if (order.length > 1 && order[0] === prev) [order[0], order[1]] = [order[1], order[0]];   // no instant repeats
+  trackPos = 0;
+}
+function loadTrack() {
+  const [title, file] = SOUNDTRACK[order[trackPos]];
+  music.src = 'music/' + encodeURIComponent(file);
+  $('trackTitle').textContent = title; $('trackTitle').title = title;
+}
+function nextTrack() {
+  if (++trackPos >= order.length) shuffleOrder();
+  loadTrack();
+  if (musicStarted) music.play().catch(() => {});
+}
+function updateVolume() {
+  const v = +$('volume').value;
+  music.volume = v / 100;
+  music.muted = muted;
+  $('volume').style.setProperty('--fill', v + '%');
+  $('muteBtn').innerHTML = muted || v === 0 ? ICON_MUTED : ICON_SOUND;
+  save('gwibbleVolume', v); save('gwibbleMuted', muted);
+}
+// Browsers block sound until the player clicks or types, so the music starts on the first interaction.
+function startMusic() {
+  if (musicStarted) return;
+  musicStarted = true;
+  music.play().catch(() => { musicStarted = false; });
+}
+
+music.addEventListener('ended', nextTrack);
+music.addEventListener('playing', () => { failures = 0; });
+music.addEventListener('error', () => { if (++failures < SOUNDTRACK.length) nextTrack(); });   // skip missing files
+$('composer').textContent = COMPOSER;
+$('volume').value = load('gwibbleVolume', 40);
+$('volume').oninput = () => { if (muted && +$('volume').value > 0) muted = false; updateVolume(); };
+$('muteBtn').onclick = () => { muted = !muted; updateVolume(); };
+$('skipBtn').onclick = () => { musicStarted = true; nextTrack(); };
+document.addEventListener('pointerdown', startMusic);
+document.addEventListener('keydown', startMusic);
+shuffleOrder(); loadTrack(); updateVolume();
 
 /* ============================ STARTUP =============================== */
 $('nameInput').value = localStorage.getItem('gwibbleName') || localStorage.getItem('scribbleName') || '';
