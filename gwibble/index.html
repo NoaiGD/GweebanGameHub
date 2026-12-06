@@ -1,0 +1,1096 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gwibble</title>
+<style>
+  :root {
+    --bg: #14161b; --panel: #1f232b; --panel2: #2a2f39; --border: #363c48;
+    --text: #e8eaf0; --muted: #9aa3b2; --accent: #5b8cff; --good: #3ecf74; --danger: #e5534b;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+  button { font: inherit; cursor: pointer; border: 0; border-radius: 6px; padding: 8px 14px; background: var(--accent); color: #fff; font-weight: 600; }
+  button.secondary { background: var(--panel2); color: var(--text); border: 1px solid var(--border); }
+  button.danger { background: var(--danger); }
+  button:disabled { opacity: .45; cursor: default; }
+  input, select, textarea { font: inherit; padding: 8px; border: 1px solid var(--border); border-radius: 6px; background: var(--panel2); color: var(--text); }
+  input::placeholder, textarea::placeholder { color: var(--muted); }
+  .hidden { display: none !important; }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+
+  /* Home */
+  #home { max-width: 380px; margin: 8vh auto; display: flex; flex-direction: column; gap: 12px; }
+  #home h1 { text-align: center; font-size: 48px; margin: 0 0 8px; display: flex; align-items: center; justify-content: center; gap: 10px; }
+  #home h1 .guy { height: 64px; width: auto; filter: drop-shadow(0 3px 4px rgba(0,0,0,.5)); }
+  #home .card { display: flex; flex-direction: column; gap: 10px; }
+  #home .row { display: flex; gap: 8px; }
+  #home .row input { flex: 1; min-width: 0; text-transform: uppercase; }
+  #status { color: var(--danger); min-height: 1.2em; font-size: 14px; }
+
+  /* Game layout */
+  #game { max-width: 1200px; margin: 0 auto; padding: 10px; display: grid; gap: 10px;
+          grid-template-columns: 200px 1fr 260px; grid-template-rows: auto 1fr; }
+  #topbar { grid-column: 1 / -1; display: flex; align-items: center; gap: 16px; padding: 10px 16px; }
+  #timer { font-size: 22px; font-weight: 700; width: 56px; text-align: center; }
+  #wordDisplay { flex: 1; text-align: center; font-size: 24px; font-weight: 700; letter-spacing: 4px; font-family: monospace; }
+  #roundInfo { font-weight: 600; color: var(--muted); }
+  #players { padding: 8px; display: flex; flex-direction: column; gap: 6px; align-self: start; }
+  .player { padding: 6px 8px; border-radius: 6px; background: var(--panel2); font-size: 14px; }
+  .player.guessed { background: #1d4a31; }
+  .player.me { font-weight: 700; }
+  .player .score { color: var(--muted); font-size: 12px; }
+  #center { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+
+  /* Board: stays white */
+  #boardWrap { position: relative; background: #fff; border-radius: 10px; overflow: hidden; }
+  #board { display: block; width: 100%; aspect-ratio: 4 / 3; touch-action: none; }
+  #preview { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  #board.can-draw { cursor: none; }
+  /* Brush cursor: white ring with black edges, visible on any color */
+  #brushCursor { position: absolute; left: 0; top: 0; pointer-events: none; border-radius: 50%; display: none;
+                 border: 2px solid #fff; box-shadow: 0 0 0 1.5px #000, inset 0 0 0 1.5px #000; transform: translate(-50%, -50%); }
+  #brushCursor::after { content: ''; position: absolute; left: 50%; top: 50%; width: 4px; height: 4px; border-radius: 50%;
+                        background: #000; box-shadow: 0 0 0 1.5px #fff; transform: translate(-50%, -50%); }
+  #overlay { position: absolute; inset: 0; background: rgba(10,12,16,.86); color: var(--text); display: flex;
+             flex-direction: column; align-items: center; justify-content: safe center; gap: 10px; padding: 16px;
+             text-align: center; overflow-y: auto; }
+  #overlay h2 { margin: 0; }
+  #overlay .choices { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+  #overlay .choices button { background: #fff; color: #222; font-size: 18px; }
+  #overlay label.setting { display: flex; gap: 8px; align-items: center; justify-content: space-between; width: 300px; }
+  #overlay ol { text-align: left; font-size: 18px; }
+  .code { font-family: monospace; font-size: 28px; letter-spacing: 4px; background: var(--panel2); padding: 4px 12px; border-radius: 6px; }
+  .sets { width: 300px; max-height: 170px; overflow-y: auto; text-align: left; background: var(--panel); border: 1px solid var(--border);
+          border-radius: 6px; padding: 6px 10px; display: flex; flex-direction: column; gap: 4px; }
+  .sets label { display: flex; gap: 8px; align-items: center; font-size: 14px; cursor: pointer; }
+  .sets .count { color: var(--muted); margin-left: auto; }
+  .warn { color: #f0b44c; margin: 0; font-size: 14px; }
+
+  /* Tools */
+  #tools { display: flex; flex-direction: column; gap: 6px; padding: 8px; }
+  .toolrow { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .tool { background: var(--panel2); color: var(--text); border: 1px solid var(--border); padding: 5px 7px; line-height: 0; }
+  .tool svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; stroke-linecap: round; }
+  .swatch { width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--border); padding: 0; }
+  .size { background: var(--panel2); color: var(--text); border: 1px solid var(--border); padding: 4px 10px; }
+  .tool.active, .swatch.active, .size.active { outline: 2px solid var(--accent); outline-offset: 1px; }
+  #colorPicker { width: 34px; height: 30px; padding: 2px; cursor: pointer; }
+
+  /* Chat */
+  #chat { display: flex; flex-direction: column; padding: 8px; height: 560px; }
+  #chatLog { flex: 1; overflow-y: auto; font-size: 14px; display: flex; flex-direction: column; gap: 2px; }
+  .msg { padding: 3px 6px; border-radius: 4px; word-wrap: break-word; }
+  .msg:nth-child(odd) { background: #262b34; }
+  .msg.sys { color: #7fa6ff; font-weight: 600; }
+  .msg.good { color: #4cd486; font-weight: 600; }
+  .msg.close { color: #f0b44c; font-weight: 600; }
+  .msg.secret { color: #4cd486; }
+  #chatForm { display: flex; gap: 6px; margin-top: 6px; }
+  #chatInput { flex: 1; min-width: 0; }
+
+  /* Word set editor */
+  dialog { background: var(--panel); color: var(--text); border: 1px solid var(--border); border-radius: 10px; width: min(420px, 92vw); }
+  dialog::backdrop { background: rgba(0,0,0,.6); }
+  dialog h3 { margin-top: 0; }
+  dialog .col { display: flex; flex-direction: column; gap: 8px; }
+  dialog textarea { height: 160px; resize: vertical; }
+  dialog .row { display: flex; gap: 8px; justify-content: flex-end; }
+  #setCount { color: var(--muted); font-size: 13px; }
+
+  /* Music player (bottom-left) */
+  body { padding-bottom: 70px; }
+  #music { position: fixed; left: 14px; bottom: 14px; z-index: 50; display: flex; align-items: center; gap: 10px;
+           background: #1b1d22; border: 1px solid var(--border); border-radius: 999px; padding: 6px 7px 6px 6px;
+           box-shadow: 0 4px 18px rgba(0,0,0,.45); }
+  #music .mbtn { width: 34px; height: 34px; border-radius: 50%; padding: 0; display: grid; place-items: center;
+                 background: var(--panel2); color: var(--text); border: 1px solid var(--border); flex: none; }
+  #music .mbtn:hover { background: #343a46; }
+  #music .mbtn svg { width: 16px; height: 16px; fill: currentColor; }
+  #music .meta { display: flex; flex-direction: column; line-height: 1.2; width: 125px; min-width: 0; }
+  #music .composer { color: #f0b232; font-size: 10px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+  #music .title { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #volume { -webkit-appearance: none; appearance: none; width: 80px; height: 4px; padding: 0; border: 0; border-radius: 4px;
+            cursor: pointer; background: linear-gradient(to right, #f0b232 var(--fill, 40%), #4e5058 var(--fill, 40%)); }
+  #volume::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; border-radius: 50%;
+                                  background: #fff; border: 0; box-shadow: 0 1px 3px rgba(0,0,0,.5); }
+  #volume::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: #fff; border: 0;
+                              box-shadow: 0 1px 3px rgba(0,0,0,.5); }
+
+  /* Back link to the Gweeban Game Hub */
+  .homelink { display: inline-flex; align-items: center; gap: 4px; color: var(--muted); text-decoration: none;
+              font-weight: 600; font-size: 14px; white-space: nowrap; }
+  .homelink:hover { color: var(--text); }
+  .homelink svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.6;
+                  stroke-linecap: round; stroke-linejoin: round; }
+  #home .homelink { align-self: center; }
+  /* Inside the hub, the hub's own music player is used */
+  body.embedded #music { display: none; }
+
+  @media (max-width: 860px) {
+    #game { grid-template-columns: 1fr; }
+    #players { flex-direction: row; flex-wrap: wrap; order: 3; }
+    #chat { height: 300px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ================= HOME SCREEN ================= -->
+<div id="home">
+  <a class="homelink" href="../" title="Back to Gweeba Avenue"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>Gweeba Avenue</a>
+  <h1><img class="guy" src="../assets/gwibble-guy.png" alt="">Gwibble</h1>
+  <div class="card">
+    <input id="nameInput" maxlength="16" placeholder="Your name">
+    <button id="createBtn">Create room</button>
+    <div class="row">
+      <input id="codeInput" maxlength="6" placeholder="Room code">
+      <button id="joinBtn" class="secondary">Join</button>
+    </div>
+    <div id="status"></div>
+  </div>
+</div>
+
+<!-- ================= GAME SCREEN ================= -->
+<div id="game" class="hidden">
+  <div id="topbar" class="card">
+    <a class="homelink" href="../" title="Back to Gweeba Avenue"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>Gweeba Avenue</a>
+    <div id="timer">–</div>
+    <div id="roundInfo"></div>
+    <div id="wordDisplay"></div>
+  </div>
+
+  <div id="players" class="card"></div>
+
+  <div id="center">
+    <div id="boardWrap">
+      <canvas id="board" width="800" height="600"></canvas>
+      <canvas id="preview" width="800" height="600"></canvas>
+      <div id="brushCursor"></div>
+      <div id="overlay"></div>
+    </div>
+    <div id="tools" class="card hidden"></div>
+  </div>
+
+  <div id="chat" class="card">
+    <div id="chatLog"></div>
+    <form id="chatForm">
+      <input id="chatInput" maxlength="100" placeholder="Type your guess…" autocomplete="off">
+      <button>Send</button>
+    </form>
+  </div>
+</div>
+
+<!-- ================= CUSTOM WORD SET EDITOR ================= -->
+<dialog id="setsDialog">
+  <h3>Custom word sets</h3>
+  <div class="col">
+    <select id="setPicker"></select>
+    <input id="setName" maxlength="30" placeholder="Set name (e.g. Inside jokes)">
+    <textarea id="setWords" placeholder="Words, separated by commas or new lines"></textarea>
+    <div id="setCount"></div>
+    <div class="row">
+      <button id="setDelete" class="danger">Delete</button>
+      <button id="setSave">Save set</button>
+      <button id="setClose" class="secondary">Done</button>
+    </div>
+  </div>
+</dialog>
+
+<!-- ================= MUSIC PLAYER ================= -->
+<div id="music">
+  <button class="mbtn" id="muteBtn" title="Mute / unmute"></button>
+  <div class="meta"><span class="composer" id="composer"></span><span class="title" id="trackTitle"></span></div>
+  <input type="range" id="volume" min="0" max="100" title="Volume">
+  <button class="mbtn" id="skipBtn" title="Next song"><svg viewBox="0 0 16 16"><path d="M2 2.5v11l8-5.5z"/><rect x="11" y="2.5" width="2.5" height="11" rx=".6"/></svg></button>
+</div>
+
+<script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
+<script>
+/* =====================================================================
+   BUILT-IN WORD SETS — edit freely. Players can also make their own
+   word sets in the lobby (saved in their browser).
+   ===================================================================== */
+const BUILTIN_SETS = {
+  animals: ['Animals', `cat, dog, fish, bird, horse, cow, pig, sheep, chicken, duck, rabbit, mouse, snake, frog, turtle,
+    lion, tiger, elephant, giraffe, monkey, zebra, bear, penguin, owl, shark, whale, octopus, spider, butterfly, bee,
+    snail, crab, dolphin, kangaroo, camel, bat, squirrel, deer, fox, wolf, jellyfish, ladybug, flamingo, peacock,
+    hedgehog, koala, panda, sloth, goat, llama`],
+  food: ['Food', `apple, banana, pizza, burger, cake, cookie, donut, ice cream, sandwich, carrot, cheese, egg, grapes,
+    pineapple, watermelon, popcorn, taco, hot dog, cupcake, pretzel, sushi, spaghetti, pancake, strawberry, cherry,
+    lemon, corn, broccoli, bacon, waffle, lollipop, milkshake, french fries, coconut, pumpkin`],
+  objects: ['Everyday objects', `chair, table, bed, lamp, door, window, clock, phone, computer, television, camera, guitar,
+    piano, drum, trumpet, book, pencil, scissors, key, lock, umbrella, glasses, hat, shoe, sock, shirt, dress, crown,
+    ring, backpack, balloon, kite, candle, ladder, hammer, saw, shovel, toothbrush, mirror, bathtub, toilet, fridge,
+    oven, microwave, spoon, fork, knife, cup, light bulb, battery, magnet, gift, bell, map, flag, anchor, headphones,
+    envelope, paintbrush`],
+  places: ['Places & nature', `house, castle, tent, igloo, bridge, lighthouse, church, pyramid, barn, skyscraper, sun, moon,
+    star, cloud, rain, snowman, rainbow, lightning, tornado, volcano, mountain, island, tree, flower, cactus, mushroom,
+    leaf, palm tree, beach, river, waterfall, desert, snowflake, campfire, cave, forest, lake, sunset, windmill, treehouse`],
+  fantasy: ['People & fantasy', `robot, ghost, alien, pirate, ninja, wizard, witch, vampire, zombie, mermaid, knight, king,
+    queen, dragon, unicorn, dinosaur, skeleton, astronaut, clown, superhero, angel, fairy, genie, chef, firefighter,
+    doctor, cowboy, scarecrow`],
+  sports: ['Sports & activities', `soccer ball, basketball, baseball, football, tennis, bowling, trophy, medal, hiking,
+    rock climbing, skiing, canoe, fishing rod, surfing, skateboard, swimming, yoga, boxing, golf, archery, karate,
+    juggling, camping, snowboard, trampoline`],
+  vehicles: ['Vehicles & space', `car, bus, train, airplane, boat, bicycle, rocket, helicopter, tractor, submarine,
+    motorcycle, ambulance, fire truck, hot air balloon, sailboat, spaceship, planet, telescope, satellite, earth, comet,
+    ufo, scooter, truck, taxi`],
+};
+
+const PEER_PREFIX = 'gwibble-gh-v1-';           // keeps room ids from colliding with other apps
+const PEER_OPTS = window.PEER_OPTS || {};        // default = free PeerJS cloud server
+const COLORS = ['#000000','#7f7f7f','#ffffff','#e74c3c','#e67e22','#f1c40f','#2ecc71',
+                '#1abc9c','#3498db','#2c3e50','#9b59b6','#e84393','#8b5a2b'];
+const SIZES = [4, 10, 20, 40];
+const SHAPES = ['line', 'rect', 'circle', 'triangle', 'star', 'cube', 'arrow'];
+
+const $ = id => document.getElementById(id);
+const EMBEDDED = window.parent !== window;            // true when opened inside the Gweeban Game Hub
+if (EMBEDDED) document.body.classList.add('embedded');
+const parseWords = text => String(text).split(/[,\n]/).map(w => w.trim().slice(0, 30)).filter(Boolean);
+
+/* ============================ STORAGE =============================== */
+function load(key, fallback) {
+  try {
+    // Falls back to the game's old name, so word sets saved before the rename still show up
+    const raw = localStorage.getItem(key) ?? localStorage.getItem(key.replace('gwibble', 'scribble'));
+    return JSON.parse(raw) ?? fallback;
+  } catch { return fallback; }
+}
+function save(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch {} }
+
+const customSets = () => load('gwibbleSets', []);
+function allSets() {
+  return [
+    ...customSets().map(s => ({ ...s, builtin: false })),
+    ...Object.entries(BUILTIN_SETS).map(([id, [name, words]]) => ({ id, name, words: parseWords(words), builtin: true }))
+  ];
+}
+
+/* ============================ NETWORK =============================== */
+let peer = null, myId = null, myName = '', roomCode = '';
+let isHost = false;
+let hostConn = null;           // client -> host connection
+const conns = {};              // host: peerId -> connection
+
+function sendToHost(msg) {
+  if (isHost) hostHandle(myId, msg);
+  else if (hostConn && hostConn.open) hostConn.send(msg);
+}
+function sendTo(id, msg) {      // host only
+  if (id === myId) clientHandle(msg);
+  else if (conns[id] && conns[id].open) conns[id].send(msg);
+}
+function broadcast(msg, exceptId) {   // host only
+  for (const p of G.players) if (p.id !== exceptId) sendTo(p.id, msg);
+}
+
+function setStatus(t) { $('status').textContent = t; }
+
+function getName() {
+  const n = $('nameInput').value.trim().slice(0, 16);
+  if (!n) { setStatus('Enter a name first.'); return null; }
+  localStorage.setItem('gwibbleName', n);
+  return n;
+}
+
+function randomCode() {
+  const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  return Array.from({ length: 5 }, () => A[Math.floor(Math.random() * A.length)]).join('');
+}
+
+function createRoom() {
+  myName = getName(); if (!myName) return;
+  setStatus('Creating room…');
+  roomCode = randomCode();
+  peer = new Peer(PEER_PREFIX + roomCode, PEER_OPTS);
+  peer.on('open', id => {
+    myId = id; isHost = true;
+    initHost();
+    peer.on('connection', conn => {
+      conn.on('open', () => { conns[conn.peer] = conn; });
+      conn.on('data', d => hostHandle(conn.peer, d));
+      conn.on('close', () => hostLeave(conn.peer));
+      conn.on('error', () => hostLeave(conn.peer));
+    });
+    showGame();
+    hostHandle(myId, { t: 'join', name: myName });
+  });
+  peer.on('error', e => {
+    if (e.type === 'unavailable-id') { peer.destroy(); createRoom(); }
+    else setStatus('Error: ' + e.type);
+  });
+  peer.on('disconnected', () => { if (!peer.destroyed) peer.reconnect(); });
+}
+
+function joinRoom() {
+  myName = getName(); if (!myName) return;
+  roomCode = $('codeInput').value.trim().toUpperCase();
+  if (!roomCode) { setStatus('Enter a room code.'); return; }
+  setStatus('Connecting…');
+  peer = new Peer(PEER_OPTS);
+  peer.on('open', id => {
+    myId = id;
+    hostConn = peer.connect(PEER_PREFIX + roomCode, { reliable: true });
+    setTimeout(() => { if (!hostConn.open) { setStatus('Room not found (or host unreachable).'); peer.destroy(); } }, 10000);
+    hostConn.on('open', () => { showGame(); hostConn.send({ t: 'join', name: myName }); });
+    hostConn.on('data', clientHandle);
+    hostConn.on('close', hostGone);
+    setInterval(() => { if (view.phase !== 'disconnected' && Date.now() - lastHostMsg > 10000) hostGone(); }, 2000);
+  });
+  peer.on('error', e => {
+    if (e.type === 'peer-unavailable') setStatus('Room not found.');
+    else setStatus('Error: ' + e.type);
+  });
+  peer.on('disconnected', () => { if (!peer.destroyed) peer.reconnect(); });
+}
+
+function hostGone() {
+  view = { phase: 'disconnected', players: [] };
+  render();
+}
+
+/* ============================ HOST LOGIC ============================ */
+let G = null;   // authoritative game state, only exists on the host
+
+function initHost() {
+  G = { players: [], phase: 'lobby', round: 0, rounds: 3, drawTime: 80,
+        drawerIdx: -1, word: '', choices: [], endsAt: 0, timeLeft: 0,
+        revealed: [], ops: [], wordPool: [] };
+  setInterval(hostTick, 250);
+  setInterval(() => {                      // heartbeat: drop players silent for 10s
+    broadcast({ t: 'ping' }, myId);
+    const now = Date.now();
+    for (const p of [...G.players])
+      if (p.id !== myId && now - (lastSeen[p.id] || now) > 10000) { conns[p.id]?.close(); hostLeave(p.id); }
+  }, 2000);
+}
+const lastSeen = {};
+
+const drawer = () => G.players[G.drawerIdx];
+const findPlayer = id => G.players.find(p => p.id === id);
+const norm = s => s.toLowerCase().replace(/[^a-z0-9]/g, '');
+
+function sysChat(text, kind = 'sys') { broadcast({ t: 'chat', text, kind }); }
+
+function hostHandle(from, m) {
+  lastSeen[from] = Date.now();
+  const p = findPlayer(from);
+  switch (m.t) {
+    case 'join': {
+      if (p) return;
+      const name = String(m.name || 'Player').slice(0, 16);
+      G.players.push({ id: from, name, score: 0, guessed: false });
+      sysChat(`${name} joined.`);
+      sendTo(from, { t: 'history', ops: G.ops });
+      broadcastState();
+      break;
+    }
+    case 'start': {
+      if (from !== myId || G.players.length < 2) return;
+      if (G.phase !== 'lobby' && G.phase !== 'gameover') return;
+      const words = [...new Set((m.words || []).map(w => String(w).trim()).filter(Boolean))];
+      if (words.length < 3) return;
+      G.wordPool = words;
+      G.rounds = clamp(+m.rounds || 3, 1, 10);
+      G.drawTime = clamp(+m.drawTime || 80, 20, 240);
+      G.players.forEach(pl => pl.score = 0);
+      G.round = 1; G.drawerIdx = -1;
+      sysChat('Game started!');
+      nextTurn();
+      break;
+    }
+    case 'pick': {
+      if (G.phase === 'choosing' && p === drawer() && G.choices.includes(m.word)) beginDrawing(m.word);
+      break;
+    }
+    case 'op': {     // a drawing operation: pen segment, shape or fill
+      if (G.phase !== 'drawing' || p !== drawer() || !m.o) return;
+      G.ops.push(m.o);
+      broadcast({ t: 'op', o: m.o }, from);
+      break;
+    }
+    case 'undo': {   // remove the drawer's last action (a whole pen stroke, shape, fill or clear)
+      if (G.phase !== 'drawing' || p !== drawer() || !G.ops.length) return;
+      const g = G.ops[G.ops.length - 1].g;
+      G.ops = G.ops.filter(o => o.g !== g);
+      broadcast({ t: 'history', ops: G.ops });
+      break;
+    }
+    case 'chat': {
+      if (p) handleChat(p, String(m.text || '').trim().slice(0, 100));
+      break;
+    }
+  }
+}
+
+function handleChat(p, text) {
+  if (!text) return;
+  const isDrawer = (G.phase === 'drawing' || G.phase === 'choosing') && p === drawer();
+
+  // Correct guess
+  if (G.phase === 'drawing' && !isDrawer && !p.guessed && norm(text) === norm(G.word)) {
+    p.guessed = true;
+    const pts = Math.max(50, Math.round(500 * G.timeLeft / G.drawTime));
+    p.score += pts;
+    drawer().score += 50;
+    sysChat(`${p.name} guessed the word! (+${pts})`, 'good');
+    sendTo(p.id, { t: 'word', word: G.word });
+    if (allGuessed()) endTurn('Everyone guessed it!');
+    else broadcastState();
+    return;
+  }
+
+  // People who know the word can only talk to each other
+  if (G.phase === 'drawing' && (isDrawer || p.guessed)) {
+    for (const q of G.players)
+      if (q.guessed || q === drawer()) sendTo(q.id, { t: 'chat', name: p.name, text, kind: 'secret' });
+    return;
+  }
+
+  broadcast({ t: 'chat', name: p.name, text });
+  if (G.phase === 'drawing' && norm(G.word).length >= 4 && levenshtein(norm(text), norm(G.word)) === 1)
+    sendTo(p.id, { t: 'chat', text: `"${text}" is close!`, kind: 'close' });
+}
+
+function allGuessed() {
+  return G.players.every((p, i) => i === G.drawerIdx || p.guessed);
+}
+
+function nextTurn() {
+  G.drawerIdx++;
+  if (G.drawerIdx >= G.players.length) { G.drawerIdx = 0; G.round++; }
+  if (G.round > G.rounds) return endGame();
+  G.players.forEach(p => p.guessed = false);
+  G.ops = []; broadcast({ t: 'clear' });
+  G.word = ''; G.revealed = [];
+  G.choices = pickWords(3);
+  G.phase = 'choosing';
+  setTimer(15);
+  sendTo(drawer().id, { t: 'choices', words: G.choices });
+  broadcastState();
+}
+
+function beginDrawing(word) {
+  G.word = word;
+  G.phase = 'drawing';
+  setTimer(G.drawTime);
+  sendTo(drawer().id, { t: 'word', word });
+  sysChat(`${drawer().name} is drawing now!`);
+  broadcastState();
+}
+
+function endTurn(reason) {
+  G.phase = 'reveal';
+  setTimer(5);
+  sysChat(G.word ? `${reason} The word was "${G.word}".` : reason);
+  broadcastState();
+}
+
+function endGame() {
+  G.phase = 'gameover';
+  const best = [...G.players].sort((a, b) => b.score - a.score)[0];
+  if (best) sysChat(`🏆 ${best.name} wins with ${best.score} points!`, 'good');
+  broadcastState();
+}
+
+function hostLeave(id) {
+  delete conns[id];
+  const i = G.players.findIndex(p => p.id === id);
+  if (i < 0) return;
+  const [p] = G.players.splice(i, 1);
+  sysChat(`${p.name} left.`);
+  if (G.phase === 'lobby' || G.phase === 'gameover') return broadcastState();
+  if (G.players.length < 2) {
+    G.phase = 'lobby'; G.ops = [];
+    broadcast({ t: 'clear' });
+    sysChat('Not enough players — back to the lobby.');
+    return broadcastState();
+  }
+  if (i < G.drawerIdx) G.drawerIdx--;
+  else if (i === G.drawerIdx) {
+    G.drawerIdx--;
+    if (G.phase === 'choosing' || G.phase === 'drawing') return endTurn('The drawer left.');
+  }
+  if (G.phase === 'drawing' && allGuessed()) return endTurn('Everyone guessed it!');
+  broadcastState();
+}
+
+function setTimer(sec) { G.endsAt = Date.now() + sec * 1000; G.timeLeft = sec; }
+
+// Uses timestamps so a throttled background tab still keeps correct time
+function hostTick() {
+  if (!['choosing', 'drawing', 'reveal'].includes(G.phase)) return;
+  const tl = Math.max(0, Math.ceil((G.endsAt - Date.now()) / 1000));
+  if (tl === G.timeLeft && tl > 0) return;
+  G.timeLeft = tl;
+  if (G.phase === 'choosing' && tl <= 0) return beginDrawing(G.choices[0]);
+  if (G.phase === 'reveal' && tl <= 0) return nextTurn();
+  if (G.phase === 'drawing') {
+    if (tl <= 0) return endTurn("Time's up!");
+    // Reveal up to 2 hint letters, at 50% and 25% time remaining
+    const letterIdx = [...G.word].map((c, i) => c === ' ' ? -1 : i).filter(i => i >= 0 && !G.revealed.includes(i));
+    const maxHints = Math.min(2, Math.floor((letterIdx.length + G.revealed.length) / 3));
+    const want = (tl <= G.drawTime * 0.5 ? 1 : 0) + (tl <= G.drawTime * 0.25 ? 1 : 0);
+    while (G.revealed.length < Math.min(want, maxHints) && letterIdx.length) {
+      G.revealed.push(letterIdx.splice(Math.floor(Math.random() * letterIdx.length), 1)[0]);
+    }
+  }
+  broadcastState();
+}
+
+function broadcastState() {
+  const d = drawer();
+  const active = G.phase === 'choosing' || G.phase === 'drawing';
+  broadcast({
+    t: 'state',
+    phase: G.phase, round: G.round, rounds: G.rounds, timeLeft: G.timeLeft,
+    drawerId: active && d ? d.id : null,
+    drawerName: active && d ? d.name : '',
+    hint: G.phase === 'drawing' ? [...G.word].map((c, i) => c === ' ' ? ' ' : G.revealed.includes(i) ? c : '_').join('') : '',
+    word: G.phase === 'reveal' ? G.word : '',
+    hostId: myId,
+    players: G.players.map(p => ({ id: p.id, name: p.name, score: p.score, guessed: p.guessed }))
+  });
+}
+
+function pickWords(n) {
+  const pool = [...G.wordPool];
+  const out = [];
+  while (out.length < n && pool.length) out.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
+  return out;
+}
+
+function clamp(v, a, b) { return Math.min(b, Math.max(a, v)); }
+
+function levenshtein(a, b) {
+  const dp = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
+  for (let j = 1; j <= b.length; j++) dp[0][j] = j;
+  for (let i = 1; i <= a.length; i++)
+    for (let j = 1; j <= b.length; j++)
+      dp[i][j] = Math.min(dp[i-1][j] + 1, dp[i][j-1] + 1, dp[i-1][j-1] + (a[i-1] === b[j-1] ? 0 : 1));
+  return dp[a.length][b.length];
+}
+
+/* ============================ CLIENT ================================ */
+let view = { phase: 'lobby', players: [] };   // latest state from host
+let myWord = null;                            // set if I'm drawing or already guessed
+let myChoices = [];
+
+let lastHostMsg = Date.now();
+function clientHandle(m) {
+  lastHostMsg = Date.now();
+  switch (m.t) {
+    case 'ping':    sendToHost({ t: 'ping' }); break;
+    case 'state':
+      if (m.phase !== 'drawing') myWord = null;
+      if (m.phase !== 'choosing') myChoices = [];
+      view = m; render(); break;
+    case 'chat':    addChat(m); break;
+    case 'op':      applyOp(m.o); break;
+    case 'clear':   clearBoard(); break;
+    case 'history': clearBoard(); m.ops.forEach(applyOp); break;
+    case 'choices': myChoices = m.words; render(); break;
+    case 'word':    myWord = m.word; render(); break;
+  }
+}
+
+/* ============================ CANVAS ================================ */
+const board = $('board'), ctx = board.getContext('2d', { willReadFrequently: true });
+const preview = $('preview'), pctx = preview.getContext('2d');
+const W = board.width, H = board.height;
+let tool = 'pen', color = '#000000', size = 10;
+let penDown = false, last = null, start = null, actionId = 0, curAction = 0;
+
+function clearBoard() {
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
+  pctx.clearRect(0, 0, W, H);
+}
+
+// Every drawing action is an "op" so it can be replayed identically on every screen.
+//   pen:   { k:'seg',   a,b → x,y, c, w }
+//   shape: { k:'shape', s:'rect'|'circle'|…, a,b → x,y, c, w }
+//   fill:  { k:'fill',  x,y, c }
+//   clear: { k:'clear' }
+// "g" groups the ops of one action (e.g. every segment of a pen stroke) so Undo removes the whole action.
+// Coordinates are 0–1 so they work at any screen size.
+function applyOp(o) {
+  if (!o) return;
+  if (o.k === 'seg') drawSeg(ctx, o);
+  else if (o.k === 'shape') drawShape(ctx, o);
+  else if (o.k === 'fill') floodFill(o);
+  else if (o.k === 'clear') clearBoard();
+}
+
+function drawSeg(c, o) {
+  c.strokeStyle = o.c; c.lineWidth = o.w; c.lineCap = 'round';
+  c.beginPath();
+  c.moveTo(o.a * W, o.b * H);
+  c.lineTo(o.x * W, o.y * H);
+  c.stroke();
+}
+
+function drawShape(c, o) {
+  const x0 = o.a * W, y0 = o.b * H, x1 = o.x * W, y1 = o.y * H;
+  const l = Math.min(x0, x1), r = Math.max(x0, x1), t = Math.min(y0, y1), b = Math.max(y0, y1);
+  const w = r - l, h = b - t, cx = (l + r) / 2, cy = (t + b) / 2;
+  c.strokeStyle = o.c; c.lineWidth = o.w; c.lineCap = 'round'; c.lineJoin = 'round';
+  c.beginPath();
+  switch (o.s) {
+    case 'line':
+      c.moveTo(x0, y0); c.lineTo(x1, y1); break;
+    case 'rect':
+      c.rect(l, t, w, h); break;
+    case 'circle':
+      c.ellipse(cx, cy, w / 2, h / 2, 0, 0, Math.PI * 2); break;
+    case 'triangle':
+      c.moveTo(cx, t); c.lineTo(r, b); c.lineTo(l, b); c.closePath(); break;
+    case 'star':
+      for (let i = 0; i < 10; i++) {
+        const ang = -Math.PI / 2 + i * Math.PI / 5, k = i % 2 ? 0.4 : 1;
+        const px = cx + Math.cos(ang) * w / 2 * k, py = cy + Math.sin(ang) * h / 2 * k;
+        i ? c.lineTo(px, py) : c.moveTo(px, py);
+      }
+      c.closePath(); break;
+    case 'cube': {
+      const d = Math.min(w, h) * 0.3;
+      c.rect(l, t + d, w - d, h - d);            // front face
+      c.rect(l + d, t, w - d, h - d);            // back face
+      c.moveTo(l, t + d);         c.lineTo(l + d, t);
+      c.moveTo(r - d, t + d);     c.lineTo(r, t);
+      c.moveTo(r - d, b);         c.lineTo(r, b - d);
+      c.moveTo(l, b);             c.lineTo(l + d, b - d);
+      break;
+    }
+    case 'arrow': {
+      const ang = Math.atan2(y1 - y0, x1 - x0), head = Math.max(14, o.w * 3);
+      c.moveTo(x0, y0); c.lineTo(x1, y1);
+      c.moveTo(x1 - head * Math.cos(ang - 0.5), y1 - head * Math.sin(ang - 0.5));
+      c.lineTo(x1, y1);
+      c.lineTo(x1 - head * Math.cos(ang + 0.5), y1 - head * Math.sin(ang + 0.5));
+      break;
+    }
+  }
+  c.stroke();
+}
+
+function floodFill(o) {
+  const x = Math.floor(o.x * W), y = Math.floor(o.y * H);
+  if (x < 0 || y < 0 || x >= W || y >= H) return;
+  const img = ctx.getImageData(0, 0, W, H), d = img.data;
+  const fr = parseInt(o.c.slice(1, 3), 16), fg = parseInt(o.c.slice(3, 5), 16), fb = parseInt(o.c.slice(5, 7), 16);
+  const s = (y * W + x) * 4, tr = d[s], tg = d[s + 1], tb = d[s + 2];
+  if (Math.abs(tr - fr) + Math.abs(tg - fg) + Math.abs(tb - fb) < 10) return;   // already that color
+  const TOL = 120;                     // how different a pixel can be and still get filled
+  const seen = new Uint8Array(W * H), stack = new Int32Array(W * H);
+  let sp = 0;
+  const paint = p => { const i = p * 4; d[i] = fr; d[i + 1] = fg; d[i + 2] = fb; d[i + 3] = 255; };
+  const visit = q => {
+    if (seen[q]) return;
+    seen[q] = 1;
+    const i = q * 4;
+    if (Math.abs(d[i] - tr) + Math.abs(d[i + 1] - tg) + Math.abs(d[i + 2] - tb) <= TOL) stack[sp++] = q;
+    else paint(q);                     // paint the 1px edge too, so no light halo is left around lines
+  };
+  visit(y * W + x);
+  while (sp) {
+    const p = stack[--sp], px = p % W;
+    paint(p);
+    if (px > 0) visit(p - 1);
+    if (px < W - 1) visit(p + 1);
+    if (p >= W) visit(p - W);
+    if (p < W * H - W) visit(p + W);
+  }
+  ctx.putImageData(img, 0, 0);
+}
+
+const canDraw = () => view.phase === 'drawing' && view.drawerId === myId;
+function pos(e) {
+  const r = board.getBoundingClientRect();
+  return { x: Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)),
+           y: Math.min(1, Math.max(0, (e.clientY - r.top) / r.height)) };
+}
+function commit(o) { o.g ??= ++actionId; applyOp(o); sendToHost({ t: 'op', o }); }
+function penTo(p) {
+  commit({ k: 'seg', a: last.x, b: last.y, x: p.x, y: p.y, c: tool === 'eraser' ? '#ffffff' : color, w: size, g: curAction });
+  last = p;
+}
+const shapeOp = (a, b) => ({ k: 'shape', s: tool, a: a.x, b: a.y, x: b.x, y: b.y, c: color, w: size });
+
+board.addEventListener('pointerdown', e => {
+  if (!canDraw()) return;
+  const p = pos(e);
+  if (tool === 'fill') return commit({ k: 'fill', x: p.x, y: p.y, c: color });
+  penDown = true; start = last = p; curAction = ++actionId;
+  board.setPointerCapture(e.pointerId);
+  if (tool === 'pen' || tool === 'eraser') penTo(p);
+});
+board.addEventListener('pointermove', e => {
+  if (!penDown || !canDraw()) return;
+  const p = pos(e);
+  if (tool === 'pen' || tool === 'eraser') penTo(p);
+  else { pctx.clearRect(0, 0, W, H); drawShape(pctx, shapeOp(start, p)); }
+});
+board.addEventListener('pointerup', e => {
+  if (penDown && SHAPES.includes(tool) && canDraw()) {
+    const p = pos(e);
+    pctx.clearRect(0, 0, W, H);
+    if (Math.abs(p.x - start.x) + Math.abs(p.y - start.y) > 0.005) commit(shapeOp(start, p));
+  }
+  penDown = false;
+});
+board.addEventListener('pointercancel', () => { penDown = false; pctx.clearRect(0, 0, W, H); });
+
+const brushCursor = $('brushCursor');
+board.addEventListener('pointermove', e => {
+  if (!canDraw() || e.pointerType === 'touch') { brushCursor.style.display = 'none'; return; }
+  const r = board.getBoundingClientRect();
+  const d = Math.max(10, (tool === 'fill' ? 6 : size) * r.width / W);
+  Object.assign(brushCursor.style, { display: 'block', width: d + 'px', height: d + 'px',
+    left: (e.clientX - r.left) + 'px', top: (e.clientY - r.top) + 'px' });
+});
+board.addEventListener('pointerleave', () => { brushCursor.style.display = 'none'; });
+
+function undo() { if (canDraw()) sendToHost({ t: 'undo' }); }
+document.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && canDraw() && document.activeElement !== $('chatInput')) {
+    e.preventDefault(); undo();
+  }
+});
+
+const ICONS = {
+  pen:      '<path d="M3 17l1.5-4.5L14 3l3 3-9.5 9.5z M12 5l3 3"/>',
+  eraser:   '<path d="M3 13l7.5-7.5 5.5 5.5-5.5 5.5H7z M7 16.5h10"/>',
+  fill:     '<path d="M3.5 9.5L9 4l6.5 6.5L10 16z M3.5 9.5h12 M17 12.5c1 1.6 1.6 2.6 1.6 3.4a1.6 1.6 0 0 1-3.2 0c0-.8.6-1.8 1.6-3.4z"/>',
+  line:     '<path d="M4 16L16 4"/>',
+  rect:     '<rect x="3" y="5" width="14" height="10"/>',
+  circle:   '<circle cx="10" cy="10" r="7"/>',
+  triangle: '<path d="M10 3l7.5 14h-15z"/>',
+  star:     '<path d="M10 2l2.3 5.2 5.6.5-4.3 3.7 1.3 5.5L10 14l-4.9 2.9 1.3-5.5-4.3-3.7 5.6-.5z"/>',
+  cube:     '<path d="M3 7h10v10H3z M3 7l4-4h10l-4 4 M17 3v10l-4 4"/>',
+  arrow:    '<path d="M3 17L16 4 M9 4h7v7"/>',
+};
+const TOOL_NAMES = { pen: 'Pen', eraser: 'Eraser', fill: 'Fill bucket', line: 'Line', rect: 'Rectangle', circle: 'Circle / ellipse',
+                     triangle: 'Triangle', star: 'Star', cube: 'Cube', arrow: 'Arrow' };
+
+function buildTools() {
+  const t = $('tools');
+  const row1 = el('div', { className: 'toolrow' }), row2 = el('div', { className: 'toolrow' });
+  t.append(row1, row2);
+  const select = (group, btn) => t.querySelectorAll(group).forEach(x => x.classList.toggle('active', x === btn));
+
+  Object.keys(ICONS).forEach(name => {
+    const b = el('button', { className: 'tool' + (name === tool ? ' active' : ''), title: TOOL_NAMES[name] });
+    b.dataset.tool = name;
+    b.innerHTML = `<svg viewBox="0 0 20 20">${ICONS[name]}</svg>`;
+    b.onclick = () => { tool = name; select('.tool', b); };
+    row1.append(b);
+  });
+  const und = el('button', { className: 'secondary', title: 'Undo (Ctrl+Z)', style: 'margin-left:auto' });
+  und.innerHTML = '<svg viewBox="0 0 20 20" style="width:16px;height:16px;vertical-align:-3px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="M7 4L3 8l4 4M3 8h8.5a5 5 0 0 1 0 10H9"/></svg> Undo';
+  und.onclick = undo;
+  const clr = el('button', { className: 'secondary', textContent: 'Clear' });
+  clr.onclick = () => { if (canDraw()) commit({ k: 'clear' }); };
+  row1.append(und, clr);
+
+  const picker = el('input', { type: 'color', id: 'colorPicker', value: color, title: 'Custom color' });
+  COLORS.forEach(c => {
+    const b = el('button', { className: 'swatch' + (c === color ? ' active' : ''), title: c });
+    b.style.background = c;
+    b.onclick = () => { color = c; picker.value = c; select('.swatch', b); };
+    row2.append(b);
+  });
+  picker.oninput = () => { color = picker.value; select('.swatch', null); };
+  row2.append(picker);
+  SIZES.forEach(s => {
+    const b = el('button', { className: 'size' + (s === size ? ' active' : ''), textContent: s });
+    b.onclick = () => { size = s; select('.size', b); };
+    row2.append(b);
+  });
+}
+
+/* ============================ UI ==================================== */
+function showGame() {
+  $('home').classList.add('hidden');
+  $('game').classList.remove('hidden');
+  location.hash = roomCode;
+  render();
+}
+
+function addChat(m) {
+  const log = $('chatLog');
+  const atBottom = log.scrollTop + log.clientHeight >= log.scrollHeight - 10;
+  const div = document.createElement('div');
+  div.className = 'msg ' + (m.kind || '');
+  if (m.name) { const b = document.createElement('b'); b.textContent = m.name + ': '; div.appendChild(b); }
+  div.appendChild(document.createTextNode(m.text));
+  log.appendChild(div);
+  if (atBottom) log.scrollTop = log.scrollHeight;
+}
+
+function el(tag, props = {}, ...kids) {
+  const e = Object.assign(document.createElement(tag), props);
+  kids.forEach(k => e.append(k));
+  return e;
+}
+
+function render() {
+  const v = view;
+  // Top bar
+  const timed = ['choosing', 'drawing', 'reveal'].includes(v.phase);
+  $('timer').textContent = timed ? v.timeLeft : '–';
+  $('roundInfo').textContent = v.round && v.phase !== 'lobby' ? `Round ${Math.min(v.round, v.rounds)} of ${v.rounds}` : '';
+  let word = '';
+  if (v.phase === 'drawing') word = myWord ? myWord.toUpperCase() : `${v.hint}  (${v.hint.replace(/ /g, '').length})`;
+  else if (v.phase === 'reveal') word = v.word.toUpperCase();
+  else if (v.phase === 'choosing') word = 'WAITING…';
+  $('wordDisplay').textContent = word;
+
+  // Players
+  const pl = $('players'); pl.innerHTML = '';
+  [...(v.players || [])].sort((a, b) => b.score - a.score).forEach((p, i) => {
+    const d = el('div', { className: 'player' + (p.guessed ? ' guessed' : '') + (p.id === myId ? ' me' : '') });
+    d.append(`#${i + 1} ${p.name}${p.id === myId ? ' (you)' : ''} ${p.id === v.drawerId ? '✏️' : ''}${p.id === v.hostId ? ' 👑' : ''}`);
+    d.append(el('div', { className: 'score', textContent: `${p.score} pts` }));
+    pl.appendChild(d);
+  });
+
+  // Tools & canvas
+  $('tools').classList.toggle('hidden', !canDraw());
+  board.classList.toggle('can-draw', canDraw());
+  if (!canDraw()) { penDown = false; pctx.clearRect(0, 0, W, H); brushCursor.style.display = 'none'; }
+  $('chatInput').placeholder = canDraw() ? 'Chat (others who guessed can see)…' : 'Type your guess…';
+
+  // Overlay
+  const o = $('overlay'); o.innerHTML = ''; o.classList.remove('hidden');
+  if (v.phase === 'disconnected') {
+    o.append(el('h2', { textContent: 'The host left the game.' }),
+             el('button', { textContent: 'Back to home', onclick: () => { location.hash = ''; location.reload(); } }));
+  } else if (v.phase === 'lobby') {
+    const link = inviteLink();
+    o.append(el('h2', { textContent: 'Room code' }), el('div', { className: 'code', textContent: roomCode }),
+             el('button', { className: 'secondary', textContent: 'Copy invite link',
+               onclick: e => { navigator.clipboard?.writeText(link); e.target.textContent = 'Copied!'; } }));
+    if (isHost) o.append(...hostSettings());
+    else o.append(el('p', { textContent: 'Waiting for the host to start…' }));
+  } else if (v.phase === 'choosing') {
+    if (v.drawerId === myId && myChoices.length) {
+      o.append(el('h2', { textContent: 'Choose a word' }));
+      const c = el('div', { className: 'choices' });
+      myChoices.forEach(w => c.append(el('button', { textContent: w, onclick: () => sendToHost({ t: 'pick', word: w }) })));
+      o.append(c);
+    } else o.append(el('h2', { textContent: `${v.drawerName} is choosing a word…` }));
+  } else if (v.phase === 'reveal') {
+    o.append(el('h2', { textContent: v.word ? `The word was: ${v.word}` : 'Turn skipped' }));
+  } else if (v.phase === 'gameover') {
+    o.append(el('h2', { textContent: 'Game over!' }));
+    const ol = el('ol');
+    [...v.players].sort((a, b) => b.score - a.score).forEach(p => ol.append(el('li', { textContent: `${p.name} — ${p.score}` })));
+    o.append(ol);
+    if (isHost) o.append(...hostSettings('Play again'));
+    else o.append(el('p', { textContent: 'Waiting for the host…' }));
+  } else {
+    o.classList.add('hidden');   // drawing phase: show the board
+  }
+}
+
+function inviteLink() {
+  // Points at the hub page, which opens Gwibble with this room code filled in
+  let hub = location.origin + location.pathname.replace(/gwibble\/(index\.html)?$/, '');
+  try { if (EMBEDDED) hub = window.parent.location.origin + window.parent.location.pathname; } catch {}
+  return hub + '#gwibble-' + roomCode;
+}
+
+/* ======================= LOBBY SETTINGS (HOST) ====================== */
+const settings = Object.assign({ rounds: 3, drawTime: 80, sets: Object.keys(BUILTIN_SETS) }, load('gwibbleSettings', {}));
+const saveSettings = () => save('gwibbleSettings', settings);
+
+function selectedWords() {
+  const words = new Map();     // de-duplicate, ignoring case
+  for (const s of allSets()) if (settings.sets.includes(s.id))
+    for (const w of s.words) if (!words.has(w.toLowerCase())) words.set(w.toLowerCase(), w);
+  return [...words.values()];
+}
+
+function hostSettings(label = 'Start game') {
+  const rounds = el('select'); [1,2,3,4,5,6,8,10].forEach(n => rounds.append(el('option', { value: n, textContent: n })));
+  rounds.value = settings.rounds; rounds.onchange = () => { settings.rounds = +rounds.value; saveSettings(); };
+  const time = el('select'); [30,45,60,80,100,120,150,180].forEach(n => time.append(el('option', { value: n, textContent: n + 's' })));
+  time.value = settings.drawTime; time.onchange = () => { settings.drawTime = +time.value; saveSettings(); };
+
+  const warn = el('p', { className: 'warn' });
+  const enough = (view.players || []).length >= 2;
+  const start = el('button', { textContent: enough ? label : 'Need 2+ players', disabled: !enough });
+  const check = () => {
+    const n = selectedWords().length;
+    warn.textContent = n < 3 ? 'Pick word sets with at least 3 words in total.' : `${n} words in the pool`;
+    start.disabled = !enough || n < 3;
+  };
+  start.onclick = () => sendToHost({ t: 'start', rounds: settings.rounds, drawTime: settings.drawTime, words: selectedWords() });
+
+  const box = el('div', { className: 'sets' });
+  for (const s of allSets()) {
+    const cb = el('input', { type: 'checkbox', checked: settings.sets.includes(s.id) });
+    cb.onchange = () => {
+      settings.sets = cb.checked ? [...settings.sets, s.id] : settings.sets.filter(id => id !== s.id);
+      saveSettings(); check();
+    };
+    box.append(el('label', {}, cb, (s.builtin ? '' : '★ ') + s.name, el('span', { className: 'count', textContent: s.words.length })));
+  }
+  const manage = el('button', { className: 'secondary', textContent: 'Make / edit custom word sets…', onclick: openSetsDialog });
+  check();
+  return [el('label', { className: 'setting' }, 'Rounds', rounds),
+          el('label', { className: 'setting' }, 'Draw time', time),
+          el('b', { textContent: 'Word sets' }), box, manage, warn, start];
+}
+
+/* ======================= CUSTOM WORD SET EDITOR ===================== */
+function openSetsDialog() { fillSetPicker(''); $('setsDialog').showModal(); }
+
+function fillSetPicker(selectId) {
+  const pick = $('setPicker'); pick.innerHTML = '';
+  pick.append(el('option', { value: '', textContent: '+ New word set' }));
+  customSets().forEach(s => pick.append(el('option', { value: s.id, textContent: `${s.name} (${s.words.length})` })));
+  pick.value = selectId;
+  loadSetIntoEditor();
+}
+function loadSetIntoEditor() {
+  const s = customSets().find(x => x.id === $('setPicker').value);
+  $('setName').value = s ? s.name : '';
+  $('setWords').value = s ? s.words.join(', ') : '';
+  $('setDelete').disabled = !s;
+  updateSetCount();
+}
+function updateSetCount() { $('setCount').textContent = parseWords($('setWords').value).length + ' words'; }
+
+$('setPicker').onchange = loadSetIntoEditor;
+$('setWords').oninput = updateSetCount;
+$('setSave').onclick = () => {
+  const name = $('setName').value.trim(), words = parseWords($('setWords').value);
+  if (!name) { $('setCount').textContent = 'Give the set a name.'; return; }
+  if (!words.length) { $('setCount').textContent = 'Add at least one word.'; return; }
+  const sets = customSets();
+  let id = $('setPicker').value;
+  if (id) Object.assign(sets.find(x => x.id === id), { name, words });
+  else {
+    id = 'c' + Date.now();
+    sets.push({ id, name, words });
+    settings.sets.push(id); saveSettings();     // new sets start switched on
+  }
+  save('gwibbleSets', sets);
+  fillSetPicker(id);
+  $('setCount').textContent = `Saved ✓ (${words.length} words)`;
+};
+$('setDelete').onclick = () => {
+  const id = $('setPicker').value; if (!id) return;
+  save('gwibbleSets', customSets().filter(x => x.id !== id));
+  settings.sets = settings.sets.filter(x => x !== id); saveSettings();
+  fillSetPicker('');
+};
+$('setClose').onclick = () => $('setsDialog').close();
+$('setsDialog').addEventListener('close', render);
+
+/* ============================ SOUNDTRACK ============================
+   Uses the hub's songs in assets/music. Each line is
+   [title shown in the player, file name without .mp3, composer if not Wong].
+   ===================================================================== */
+const COMPOSER = 'Wong';
+const SOUNDTRACK = [
+  ["A 'Laxed Zone",            'a-laxed-zone'],
+  ['Bisco',                    'bisco'],
+  ['Contour of the Soul',      'contour-of-the-soul'],
+  ['euphoric acres',           'euphoric-acres'],
+  ['Flour Tiles',              'flour-tiles'],
+  ['Funky Fresh',              'x-secret', 'Gweeba Ave'],
+  ['Ghrelin',                  'ghrelin'],
+  ['Grok',                     'grok'],
+  ['Grook',                    'grook'],
+  ['Gups & Stuff',             'gups-and-stuff'],
+  ['Highland Garden',          'highland-garden'],
+  ['Irritable Elevator',       'irritable-elevator'],
+  ["J's Epiphany",             'js-epiphany'],
+  ['Morphic Glass',            'morphic-glass'],
+  ["Mr Lagoon's Croon",        'mr-lagoons-croon'],
+  ['Nolymoly',                 'nolymoly'],
+  ['PCII',                     'pcii'],
+  ['Plywood',                  'plywood'],
+  ['Polygonal Tragedy',        'polygonal-tragedy'],
+  ['Sandy Note',               'sandy-note'],
+  ['Timeless Groove',          'timeless-groove'],
+  ['korG',                     'korg'],
+];
+
+const music = new Audio();
+let order = [], trackPos = 0, musicStarted = false, failures = 0, muted = load('gwibbleMuted', false);
+const ICON_SOUND = '<svg viewBox="0 0 16 16"><path d="M2 6h2.5L8 3v10L4.5 10H2z"/><path d="M10.5 5.2a4 4 0 0 1 0 5.6M12.4 3.4a6.5 6.5 0 0 1 0 9.2" stroke="currentColor" stroke-width="1.4" fill="none" stroke-linecap="round"/></svg>';
+const ICON_MUTED = '<svg viewBox="0 0 16 16"><path d="M2 6h2.5L8 3v10L4.5 10H2z"/><path d="M10.5 6l4 4M14.5 6l-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
+
+function shuffleOrder() {
+  const prev = order[order.length - 1];
+  order = SOUNDTRACK.map((_, i) => i);
+  for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+  if (order.length > 1 && order[0] === prev) [order[0], order[1]] = [order[1], order[0]];   // no instant repeats
+  trackPos = 0;
+}
+function loadTrack() {
+  const [title, file, by] = SOUNDTRACK[order[trackPos]];
+  $('composer').textContent = by || COMPOSER;
+  music.src = '../assets/music/' + file + '.mp3';
+  $('trackTitle').textContent = title; $('trackTitle').title = title;
+}
+function nextTrack() {
+  if (++trackPos >= order.length) shuffleOrder();
+  loadTrack();
+  if (musicStarted) music.play().catch(() => {});
+}
+function updateVolume() {
+  const v = +$('volume').value;
+  music.volume = v / 100;
+  music.muted = muted;
+  $('volume').style.setProperty('--fill', v + '%');
+  $('muteBtn').innerHTML = muted || v === 0 ? ICON_MUTED : ICON_SOUND;
+  save('gwibbleVolume', v); save('gwibbleMuted', muted);
+}
+// Browsers block sound until the player clicks or types, so the music starts on the first interaction.
+function startMusic() {
+  if (musicStarted || EMBEDDED) return;
+  musicStarted = true;
+  music.play().catch(() => { musicStarted = false; });
+}
+
+music.addEventListener('ended', nextTrack);
+music.addEventListener('playing', () => { failures = 0; });
+music.addEventListener('error', () => { if (++failures < SOUNDTRACK.length) nextTrack(); });   // skip missing files
+$('composer').textContent = COMPOSER;
+$('volume').value = load('gwibbleVolume', 40);
+$('volume').oninput = () => { if (muted && +$('volume').value > 0) muted = false; updateVolume(); };
+$('muteBtn').onclick = () => { muted = !muted; updateVolume(); };
+$('skipBtn').onclick = () => { if (!EMBEDDED) { musicStarted = true; nextTrack(); } };
+document.addEventListener('pointerdown', startMusic);
+document.addEventListener('keydown', startMusic);
+shuffleOrder(); loadTrack(); updateVolume();
+
+/* ============================ STARTUP =============================== */
+$('nameInput').value = localStorage.getItem('gwibbleName') || localStorage.getItem('scribbleName') || '';
+$('codeInput').value = location.hash.slice(1).toUpperCase();
+$('createBtn').onclick = createRoom;
+$('joinBtn').onclick = joinRoom;
+$('codeInput').addEventListener('keydown', e => { if (e.key === 'Enter') joinRoom(); });
+$('chatForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const t = $('chatInput').value.trim();
+  if (t) sendToHost({ t: 'chat', text: t });
+  $('chatInput').value = '';
+});
+window.addEventListener('pagehide', () => { if (peer) peer.destroy(); });
+// "Gweeba Avenue" links: inside the hub, ask the hub to close this game; on its own, go to the hub page
+document.querySelectorAll('.homelink').forEach(a => a.addEventListener('click', e => {
+  if (EMBEDDED) { e.preventDefault(); window.parent.postMessage('gweeba-home', '*'); }
+}));
+buildTools();
+clearBoard();
+</script>
+</body>
+</html>

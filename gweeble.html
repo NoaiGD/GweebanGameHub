@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gweeble</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: playful in-joke among friends, dressed as a Discord server
+   IDEA: Gweeble, a guessing channel inside the Telegram Hub server
+   PICTURE: the guess board itself, rows of tiles behind a gold "Father"
+   COLOUR and TYPE: Discord dark greys, gold role colour, yellow hits; Noto Sans as gg sans stand-in
+   LAYOUT: server rail, channel list, board + keyboard, member list of Fathers */
+:root{color-scheme:dark;--rail:#1e1f22;--side:#2b2d31;--bg:#313338;--hover:#393c41;--line:#3f4147;--ink:#dbdee1;--head:#f2f3f5;--mute:#949ba4;--dim:#6d6f78;--blurple:#5865f2;--green:#23a55a;--red:#f23f43;--gold:#f0c24b;--hit:#f0b232;--miss:#4e5058;--t:42px}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 "Noto Sans","gg sans","Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+button:focus-visible{outline:2px solid var(--blurple);outline-offset:2px}
+.app{display:grid;grid-template-columns:72px 232px minmax(0,1fr) 240px;height:100vh;height:100dvh}
+.rail{background:var(--rail);display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 0}
+.srv{width:48px;height:48px;border-radius:50%;background:var(--bg);display:grid;place-items:center;font-weight:700;font-size:15px;color:var(--ink);transition:border-radius .2s}
+.srv.on{border-radius:16px;background:var(--blurple);color:#fff;position:relative}
+.srv.on::before{content:"";position:absolute;left:-12px;width:4px;height:40px;border-radius:0 4px 4px 0;background:#fff}
+.sep{width:32px;height:2px;background:var(--line);border-radius:1px}
+.side{background:var(--side);display:flex;flex-direction:column}
+.sname{height:48px;padding:0 16px;display:flex;align-items:center;font-weight:700;color:var(--head);border-bottom:1px solid #1f2023;box-shadow:0 1px 0 rgba(0,0,0,.2)}
+.chs{padding:16px 8px;flex:1}
+.cat{font-size:12px;font-weight:700;color:var(--mute);padding:0 8px 4px;letter-spacing:.02em}
+.ch{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:4px;color:var(--mute);font-weight:500;margin-bottom:2px}
+.ch b{font-size:20px;font-weight:400;color:var(--dim);width:20px;text-align:center}
+.ch.on{background:#404249;color:var(--head);font-weight:700}
+.ch.on b{color:var(--head)}
+.cn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;font-size:16px}
+.ico{display:flex;gap:6px;color:#b5bac1;flex:none}
+.lk{position:relative}.lk svg{position:absolute;right:-2px;top:3px;background:var(--side);padding:1px;border-radius:2px}
+.me{background:#232428;padding:10px 8px;display:flex;align-items:center;gap:8px;font-size:14px}
+.main{display:flex;flex-direction:column;background:var(--bg)}
+.top{height:48px;flex:none;padding:0 16px;display:flex;align-items:center;gap:8px;border-bottom:1px solid #26282c;box-shadow:0 1px 0 rgba(0,0,0,.15)}
+.top h1{flex:none;margin:0;font-size:16px;color:var(--head);white-space:nowrap}
+.top h1 span{color:var(--dim);font-weight:400;font-size:22px;margin-right:4px;vertical-align:-2px}
+.topic{color:var(--mute);font-size:14px;border-left:1px solid var(--line);padding-left:10px;margin-left:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.feed{flex:1;overflow-y:auto;padding:20px 16px 8px}
+.msg{display:flex;gap:14px;max-width:760px}
+.av{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff;font-size:16px;position:relative}
+.av i{position:absolute;right:-2px;bottom:-2px;width:14px;height:14px;border-radius:50%;border:3px solid var(--side);background:var(--green)}
+.who{font-weight:600;color:var(--head)}.who small{color:var(--dim);font-weight:400;font-size:12px;margin-left:6px}
+.rules{color:var(--ink);font-size:15px;margin:2px 0 0}
+.rules em{font-style:normal;background:rgba(240,178,50,.18);color:var(--hit);padding:0 4px;border-radius:3px;font-weight:600}
+.rules s{text-decoration:none;background:#41434a;padding:0 4px;border-radius:3px;font-weight:600;color:#c4c6cc}
+.board{margin:18px 0 0 54px;display:flex;flex-direction:column;gap:7px}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-height:var(--t)}
+.fa{color:var(--gold);font-weight:800;font-size:19px;width:72px;flex:none;text-shadow:0 0 12px rgba(240,194,75,.25)}
+.row.fut .fa{opacity:.28}
+.tiles{display:flex;gap:5px}
+.tile{width:var(--t);height:var(--t);border-radius:6px;display:grid;place-items:center;font-weight:800;font-size:calc(var(--t)*.48);color:#fff;background:var(--miss);text-transform:uppercase}
+.tile.y{background:var(--hit);color:#2b1d00}
+.tile.cur{background:transparent;border:2px solid #6d6f78}
+.tile.caret{background:transparent;border:2px dashed #4e5058;animation:blink 1s steps(2) infinite}
+.tile.slot{background:transparent;border:2px dashed #3a3c42;width:calc(var(--t)*2.4)}
+.tile.flip{animation:flip .38s ease both}
+.badge{font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px;white-space:nowrap}
+.badge.up{background:rgba(88,101,242,.2);color:#a7b0ff}
+.badge.dn{background:rgba(242,63,67,.16);color:#ff8f92}
+.badge.ok{background:rgba(35,165,90,.18);color:#5ee39a}
+.badge.win{background:var(--gold);color:#2b1d00}
+@keyframes blink{50%{border-color:transparent}}
+@keyframes flip{0%{transform:rotateX(90deg)}100%{transform:none}}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.row.shake{animation:shake .25s 2}
+.end{margin:18px 0 6px 54px;background:var(--side);border-left:4px solid var(--gold);border-radius:4px;padding:12px 14px;max-width:520px;display:none}
+.end.show{display:block}
+.end p{margin:0 0 10px}.end .fa{display:inline;width:auto;font-size:inherit}
+.btn{background:var(--blurple);color:#fff;font-weight:600;font-size:14px;padding:0 16px;height:38px;border-radius:4px}
+.btn:hover{background:#4752c4}
+.kb{flex:none;padding:10px 16px 16px;display:flex;flex-direction:column;gap:6px;align-items:center}
+.kr{display:flex;gap:6px;width:100%;max-width:560px;justify-content:center}
+.k{flex:1;max-width:46px;height:52px;border-radius:6px;background:#4e5058;color:#f2f3f5;font-weight:700;font-size:15px;text-transform:uppercase}
+.k:hover{filter:brightness(1.12)}
+.k.wide{max-width:76px;flex:1.6;font-size:12px}
+.k.y{background:var(--hit);color:#2b1d00}
+.k.g{background:#2b2d31;color:#5c5e66}
+.toast{position:fixed;left:50%;top:64px;transform:translateX(-50%);background:#111214;color:var(--head);font-weight:600;font-size:14px;padding:8px 14px;border-radius:6px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:5}
+.toast.show{opacity:1}
+.mem{background:var(--side);padding:20px 8px;overflow-y:auto}
+.mcat{font-size:12px;font-weight:700;color:var(--mute);padding:0 8px 6px;letter-spacing:.02em}
+.m{display:flex;align-items:center;gap:12px;padding:5px 8px;border-radius:4px;margin-bottom:2px}
+.m:hover{background:var(--hover)}
+.m .av{width:32px;height:32px;font-size:13px}.m .av i{width:12px;height:12px;border-width:3px}
+.mn{font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mn b{color:var(--gold);font-weight:700}
+.mn span{color:var(--head)}
+.m.off{opacity:.38}.m.off .av{background:#4e5058!important}
+.stat{font-size:12px;color:var(--mute);padding:14px 8px 0;line-height:1.6}
+.timer{margin-left:auto;flex:none;display:flex;align-items:center;gap:6px;background:#1e1f22;color:var(--head);font-weight:700;font-size:14px;padding:5px 10px;border-radius:6px;font-variant-numeric:tabular-nums}
+.timer.run{color:var(--gold)}.timer.fin{color:#5ee39a}.timer.inf{color:#a7b0ff}
+.stat{display:grid;grid-template-columns:auto auto;justify-content:space-between;gap:2px 12px;font-size:13px;padding:14px 8px 4px}
+.stat dt{color:var(--mute)}.stat dd{margin:0;color:var(--head);font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.stat .note{grid-column:1/-1;color:var(--mute);font-size:12px;margin-top:6px}
+.link{color:#00a8fc;font-size:13px;padding:6px 8px;text-align:left}.link:hover{text-decoration:underline}
+.modal{position:fixed;inset:0;z-index:8;background:rgba(0,0,0,.7);display:none;place-items:center;padding:16px}
+.modal.show{display:grid}
+.mbox{background:var(--bg);border-radius:8px;width:min(440px,100%);overflow:hidden;box-shadow:0 8px 40px rgba(0,0,0,.5);animation:pop .25s ease}
+.mtop{padding:24px 20px 20px;text-align:center}
+.mtop h2{margin:0 0 8px;color:var(--gold);font-size:24px;font-weight:800}
+.mtop p{margin:0;color:var(--ink)}.mtop p b{color:var(--head)}
+.mfoot{background:var(--side);padding:14px 16px;display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.btn.sec2{background:#4e5058}.btn.sec2:hover{background:#6d6f78}
+@keyframes pop{from{transform:scale(.92);opacity:0}}
+@media(max-width:1100px){.app{grid-template-columns:72px minmax(0,1fr) 220px}.side{display:none}}
+@media(max-width:820px){.app{grid-template-columns:minmax(0,1fr);height:auto;min-height:100dvh}.rail{display:none}.mem{order:3}.main{min-height:100dvh}.feed{overflow:visible}.topic{display:none}}
+@media(max-width:600px){:root{--t:clamp(24px,7.6vw,38px)}.feed{padding:14px 10px 4px}.msg .av{display:none}.msg{gap:0}.board,.end{margin-left:0}.row{gap:4px 8px}.fa{width:100%;font-size:15px}.row.fut{display:none}.row.fut.next{display:flex}.tiles{gap:4px}.kb{padding:8px 6px 14px}.kr{gap:4px}.k{height:50px;font-size:14px}}
+.doom{position:fixed;inset:0;z-index:9;display:grid;place-items:center;pointer-events:none;background:radial-gradient(ellipse at center,rgba(0,0,0,.35),rgba(0,0,0,.8));opacity:0;transition:opacity 4s ease-in}
+.doom span{font-weight:800;font-size:clamp(48px,11vw,150px);line-height:1;color:#7a0a0a;text-align:center;padding:0 16px;text-shadow:0 0 30px rgba(140,0,0,.6),0 4px 0 #2a0000;letter-spacing:-.01em}
+.doom.show{opacity:1}
+.zpic{position:fixed;inset:0;z-index:9;display:grid;place-items:center;pointer-events:none;background:rgba(0,0,0,.75);opacity:0;transition:opacity .3s}
+.zpic img{max-width:min(90vw,560px);max-height:82vh;border-radius:8px;box-shadow:0 10px 40px rgba(0,0,0,.6)}
+.zpic.show{opacity:1;transition:opacity 4s ease-in}
+.sec b{color:var(--gold)}.sec span{color:#ff8fd8}
+@media(prefers-reduced-motion:reduce){.tile.flip,.row.shake,.tile.caret{animation:none}}
+.homelink{display:inline-flex;align-items:center;gap:4px;flex:none;color:var(--gold);font-weight:700;font-size:14px;text-decoration:none;padding:6px 10px 6px 6px;border-radius:6px;background:#1e1f22;margin-right:6px}
+.homelink:hover{background:#2b2d31}
+.homelink:focus-visible{outline:2px solid var(--blurple);outline-offset:2px}
+.lk2{display:inline-flex;align-items:center;text-decoration:none;vertical-align:top}
+@media(max-width:600px){.homelink span{display:none}.homelink{padding:6px}}
+.reset{margin-left:auto;flex:none;display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 10px;border-radius:6px;background:#1e1f22;color:var(--mute);font-weight:700;font-size:13px}
+.reset:hover{color:var(--head);background:#2b2d31}
+.reset.sure{background:#4e1b22;color:#ff8f92}
+.reset+.timer{margin-left:8px}
+@media(max-width:600px){.reset span{display:none}.reset{padding:0 8px}}
+.freakwin{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:20px;background:rgba(0,0,0,.88);opacity:0;pointer-events:none;transition:opacity 3.5s ease-in;cursor:pointer}
+.freakwin.show{opacity:1;pointer-events:auto}
+.freakwin img{max-width:min(80vw,460px);max-height:66vh;border-radius:10px;box-shadow:0 12px 50px rgba(0,0,0,.7)}
+.freakwin p{margin:0;font-weight:800;font-size:clamp(26px,5vw,48px);line-height:1.1;text-align:center;color:var(--gold);text-shadow:0 0 24px rgba(240,194,75,.45),0 3px 0 #2b1d00}
+@media(prefers-reduced-motion:reduce){.freakwin{transition:opacity .6s}}
+</style>
+</head>
+<body>
+<div class="app">
+  <nav class="rail" aria-hidden="true">
+    <div class="srv" style="background:#5865f2;color:#fff">D</div>
+    <div class="sep"></div>
+    <div class="srv on">TH</div>
+    <div class="srv">⛰</div>
+    <div class="srv">+</div>
+  </nav>
+  <aside class="side">
+    <div class="sname">Telegram Hub <svg width="18" height="18" viewBox="0 0 24 24" style="margin-left:4px"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span style="margin-left:auto;font-size:22px;font-weight:400;color:var(--mute)">+</span></div>
+    <div class="chs">
+      <div class="ch on"><b>#</b><span class="cn">the-gweeban-high-court</span><span class="ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M14 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0zM2 20c0-3.3 3.6-6 8-6s8 2.7 8 6v1H2v-1zM19 7h2v3h3v2h-3v3h-2v-3h-3v-2h3z"/></svg><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M19.4 13a7.5 7.5 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.6 7.6 0 0 0-1.7-1L15 3h-4l-.4 2.9a7.6 7.6 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.5 7.5 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.6 7.6 0 0 0 1.7 1L11 21h4l.4-2.9a7.6 7.6 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg></span></div>
+      <div class="ch"><b>#</b><span class="cn">emergency-announcements</span></div>
+      <div class="ch"><b>#</b><span class="cn">general</span></div>
+      <div class="ch"><b>#</b><span class="cn">the-dump</span></div>
+      <div class="ch"><b>#</b><span class="cn">slander-channel</span></div>
+      <div class="ch"><b>#</b><span class="cn">reactionary-randos</span></div>
+      <div class="ch"><b class="lk">#<svg width="9" height="10" viewBox="0 0 10 11" fill="currentColor"><path d="M2 5V3.5a3 3 0 0 1 6 0V5h1v6H1V5h1zm1.5 0h3V3.5a1.5 1.5 0 0 0-3 0z"/></svg></b><span class="cn">sneaky</span></div>
+    </div>
+    <div class="me"><div class="av" style="width:32px;height:32px;background:#5865f2;font-size:13px">?<i></i></div><div><div class="who" style="font-size:14px">You</div><div style="color:var(--mute);font-size:12px">guessing…</div></div></div>
+  </aside>
+
+  <main class="main">
+    <header class="top"><a class="homelink" href="index.html" title="Back to Gweeba Avenue"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg><span>Gweeba Avenue</span></a><h1><span>#</span>the-gweeban-high-court</h1><div class="topic">Name the hidden Father. Yellow = letter is in the name. No greens, no mercy.</div><button class="reset" id="resetBtn" title="Reset all Fathers found and the speedrun timer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg><span id="resetTxt">Reset</span></button><div class="timer" id="timer" title="Speedrun time"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg><span id="timeTxt">0:00.0</span></div></header>
+    <div class="feed" id="feed">
+      <div class="msg">
+        <div class="av" style="background:#5865f2">FB<i></i></div>
+        <div>
+          <div class="who">Gweeble Bot <small>Today</small></div>
+          <p class="rules"><b style="color:var(--head)">Welcome to Gweeble.</b> A Father is hiding. Type any name. Letters in his name turn <em>yellow</em>, letters not in it turn <s>gray</s>. Position doesn't matter. You're also told if his name is longer, shorter or the correct length. You get 3 guesses. Find every Father (and a few secrets) to stop the speedrun clock.</p>
+        </div>
+      </div>
+      <div class="board" id="board" aria-live="polite"></div>
+      <div class="end" id="end"><p id="endText"></p><button class="btn" id="again">New round</button> <button class="btn sec2" id="endEndless" hidden>Endless mode</button> <a class="btn sec2 lk2" href="index.html">Gweeba Avenue</a></div>
+    </div>
+    <div class="kb" id="kb"></div>
+  </main>
+
+  <aside class="mem">
+    <div class="mcat" id="foundHead">FATHERS FOUND — 0</div>
+    <div id="found"></div>
+    <div class="mcat" id="hidHead" style="margin-top:14px">STILL HIDING — 13</div>
+    <div id="hidden"></div>
+    <div class="mcat" id="secHead" style="margin-top:14px;display:none"></div>
+    <div id="secrets"></div>
+    <div class="stat" id="stat"></div>
+    <button class="link" id="newRun" hidden>Start a new speedrun</button><button class="link" id="goEndless" hidden>Play Endless mode</button>
+  </aside>
+</div>
+<div class="toast" id="toast"></div>
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle"><div class="mbox">
+  <div class="mtop"><h2 id="mTitle">Every Father found</h2><p id="mText"></p></div>
+  <div class="mfoot"><a class="btn sec2 lk2" href="index.html">Gweeba Avenue</a><button class="btn sec2" id="endless">Endless mode</button><button class="btn" id="replay">Play again</button></div>
+</div></div>
+<div class="doom" id="doom" aria-hidden="true"><span>You are a Z</span></div>
+<div class="freakwin" id="freakwin" role="dialog" aria-label="Congratulations. You Freak."><img src="assets/freakwin.jpg" alt=""><p>Congratulations. You Freak.</p></div>
+<div class="zpic" id="zpic" aria-hidden="true"><img src="assets/son.jpg" alt=""></div>
+
+<script>
+{
+const NAMES=["Wong","Bourbon","Greg","Jon","Poor","Snow","Charcoal","Alex","Danger","Geometry","Jweeba","Neb","Tyler","Gravy"];
+const HIDDEN=["Z","Freak","Sauce"];
+const COLORS=["#c27c0e","#7b3fb0","#2f8f5b","#b8432f","#1f7aa8","#5865f2","#3c3f45","#a83265","#d0612a","#4b9e9b","#6a4fd8","#2b8a3e","#8a6d3b","#9c5a1c"];
+const MAX_GUESS=3,MAX_LEN=10;
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+let found=new Set(store.get("father-found",[]));
+let stats=Object.assign({played:0,won:0,streak:0,best:0,fastest:null},store.get("father-stats",{}));
+let run=Object.assign({start:null,end:null,mode:"run"},store.get("father-run",{}));
+const saveRun=()=>store.set("father-run",run);
+const TOTAL=()=>NAMES.length+HIDDEN.length;
+const allFound=()=>NAMES.concat(HIDDEN).every(n=>found.has(n));
+function fmt(ms){if(ms==null)return"—";const t=Math.floor(ms/100),d=t%10,sec=Math.floor(t/10)%60,m=Math.floor(t/600)%60,h=Math.floor(t/36000);const ss=String(sec).padStart(2,"0");return h?`${h}:${String(m).padStart(2,"0")}:${ss}.${d}`:`${m}:${ss}.${d}`}
+function tick(){
+  const el=$("timer"),tx=$("timeTxt");
+  if(run.mode==="endless"){el.className="timer inf";tx.textContent=run.end?`Endless · ${fmt(run.end-run.start)}`:"Endless";return}
+  if(run.end){el.className="timer fin";tx.textContent=fmt(run.end-run.start);return}
+  if(run.start){el.className="timer run";tx.textContent=fmt(Date.now()-run.start);return}
+  el.className="timer";tx.textContent="0:00.0";
+}
+setInterval(tick,100);
+function showModal(){
+  const t0=run.end&&run.start?run.end-run.start:null;
+  if(t0!=null&&t0<60000&&!run.freakShown){run.freakShown=true;saveRun();const f=$("freakwin");f.classList.add("show");let shut=false;const done=()=>{if(shut)return;shut=true;f.style.transition="opacity .5s ease-out";f.classList.remove("show");setTimeout(()=>{f.style.transition="";showModal()},600)};setTimeout(()=>{f.onclick=done},1200);setTimeout(done,9000);return}
+
+  const t=run.end&&run.start?run.end-run.start:null;
+  $("mText").innerHTML=`You found all ${NAMES.length} Fathers and ${HIDDEN.length} secrets${t!=null?` in <b>${fmt(t)}</b>`:""}.`+(t!=null&&stats.fastest===t?"<br>New fastest time!":"");
+  $("modal").classList.add("show");setTimeout(()=>$("replay").focus(),30);
+}
+function startRun(){found=new Set();store.set("father-found",[]);run={start:null,end:null,mode:"run"};saveRun();$("modal").classList.remove("show");newRound()}
+let secret="",guesses=[],cur="",done=false,keyState={};
+
+function pick(){
+  const h=location.hash.slice(1).toLowerCase();
+  if(h.startsWith("rig-")){const r=NAMES.concat(HIDDEN).find(n=>n.toLowerCase()===h.slice(4));if(r)return r.toUpperCase();}
+  const all=NAMES.concat(HIDDEN);
+  const pool=all.filter(n=>!found.has(n));
+  const src=pool.length?pool:all;
+  let n;do{n=src[Math.floor(Math.random()*src.length)]}while(src.length>1&&n.toUpperCase()===secret);
+  return n.toUpperCase();
+}
+function newRound(){
+  if(run.mode==="run"&&allFound()){if(!run.end){run.end=Date.now();saveRun()}showModal();render();return}
+  secret=pick();guesses=[];cur="";done=false;keyState={};
+  $("end").classList.remove("show");
+  $("doom").classList.remove("show");$("doom").style.transition="opacity .3s";
+  sonT.forEach(clearTimeout);sonT=[];$("zpic").style.transition="";$("zpic").classList.remove("show");
+  render();renderKb();
+}
+function score(g){
+  const letters=[...g].map(c=>secret.includes(c)?"y":"g");
+  const len=g.length<secret.length?"up":g.length>secret.length?"dn":"ok";
+  return{g,letters,len,win:g===secret};
+}
+const badgeText={up:"↑ Longer",dn:"↓ Shorter",ok:"✓ Correct length"};
+
+function render(){
+  let h="";
+  guesses.forEach((s,ri)=>{
+    const last=ri===guesses.length-1;
+    h+=`<div class="row"><div class="fa">Father</div><div class="tiles">${[...s.g].map((c,i)=>`<div class="tile ${s.letters[i]==="y"?"y":""} ${last?"flip":""}" style="${last?`animation-delay:${i*60}ms`:""}">${c}</div>`).join("")}</div><span class="badge ${s.win?"win":s.len}">${s.win?"★ Found him":badgeText[s.len]}</span></div>`;
+  });
+  if(!done&&guesses.length<MAX_GUESS){
+    h+=`<div class="row" id="curRow"><div class="fa">Father</div><div class="tiles">${[...cur].map(c=>`<div class="tile cur">${c}</div>`).join("")}${cur.length<MAX_LEN?'<div class="tile caret" aria-hidden="true"></div>':""}</div></div>`;
+  }
+  const left=MAX_GUESS-guesses.length-(done?0:1);
+  for(let i=0;i<left;i++)h+=`<div class="row fut ${i===0?"next":""}"><div class="fa">Father</div><div class="tiles"><div class="tile slot"></div></div></div>`;
+  $("board").innerHTML=h;
+  renderMembers();
+}
+function renderKb(){
+  const rows=["QWERTYUIOP","ASDFGHJKL","ZXCVBNM"];
+  $("kb").innerHTML=rows.map((r,i)=>`<div class="kr">${i===2?'<button class="k wide" data-k="Enter">Enter</button>':""}${[...r].map(c=>`<button class="k ${keyState[c]||""}" data-k="${c}" aria-label="${c}">${c}</button>`).join("")}${i===2?'<button class="k wide" data-k="Backspace" aria-label="Backspace">⌫</button>':""}</div>`).join("");
+}
+function renderMembers(){
+  const av=(n,i)=>`<div class="av" style="background:${COLORS[i]}">${n[0]}<i></i></div>`;
+  const f=NAMES.map((n,i)=>[n,i]).filter(([n])=>found.has(n));
+  const hid=NAMES.length-f.length;
+  const sf=HIDDEN.filter(n=>found.has(n));
+  $("secHead").style.display=sf.length?"":"none";
+  $("secHead").textContent=`SECRETS FOUND — ${sf.length}`;
+  $("secrets").innerHTML=sf.map(n=>`<div class="m sec"><div class="av" style="background:#3a1030">${n[0]}<i></i></div><div class="mn"><b>Father</b> <span>${n}</span></div></div>`).join("");
+  $("foundHead").textContent=`FATHERS FOUND — ${f.length}`;
+  $("hidHead").textContent=`STILL HIDING — ${hid}`;
+  $("found").innerHTML=f.map(([n,i])=>`<div class="m">${av(n,i)}<div class="mn"><b>Father</b> <span>${n}</span></div></div>`).join("")||`<div class="m" style="color:var(--dim);font-size:13px">Nobody yet.</div>`;
+  $("hidden").innerHTML=Array.from({length:hid},()=>`<div class="m off"><div class="av">?</div><div class="mn"><b>Father</b> <span>???</span></div></div>`).join("");
+  const row=(k,v)=>`<dt>${k}</dt><dd>${v}</dd>`;
+  $("stat").innerHTML=`<dl class="stat" style="display:contents">${row("Played",stats.played)}${row("Won",stats.won)}${row("Streak",stats.streak)}${row("Best streak",stats.best||0)}${row("Fastest time",fmt(stats.fastest))}${row("Progress",`${found.size}/${TOTAL()}`)}</dl>`+(run.mode==="endless"?'<div class="note">Endless mode: every Father and secret is back in the pool.</div>':"");
+  $("newRun").hidden=run.mode!=="endless";$("goEndless").hidden=!(run.mode==="run"&&run.end);
+}
+function toast(t){const el=$("toast");el.textContent=t;el.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("show"),1500)}
+function shake(){const r=$("curRow");if(r){r.classList.remove("shake");void r.offsetWidth;r.classList.add("shake")}}
+
+function submit(){
+  if(done)return;
+  if(!cur.length){toast("Type a name first");shake();return}
+  if(run.mode==="run"&&!run.start){run.start=Date.now();saveRun()}
+  const s=score(cur);guesses.push(s);
+  [...cur].forEach((c,i)=>{if(s.letters[i]==="y")keyState[c]="y";else if(!keyState[c])keyState[c]="g"});
+  cur="";
+  if(s.g==="Z"&&(guesses.length===1||s.win))son();
+  if(s.win||guesses.length>=MAX_GUESS){
+    done=true;stats.played++;
+    const nm=secret[0]+secret.slice(1).toLowerCase();
+    if(s.win){stats.won++;stats.streak++;stats.best=Math.max(stats.best||0,stats.streak);found.add(nm);store.set("father-found",[...found]);
+      if(run.mode==="run"&&allFound()&&!run.end){run.end=Date.now();saveRun();const t=run.end-run.start;if(run.start&&(stats.fastest==null||t<stats.fastest))stats.fastest=t;if(secret!=="Z")setTimeout(showModal,1400)}
+      $("endText").innerHTML=`You found <span class="fa">Father</span> <b>${nm}</b> in ${guesses.length} ${guesses.length===1?"guess":"guesses"}.`;}
+    else{stats.streak=0;$("endText").innerHTML=`Out of guesses. It was <span class="fa">Father</span> <b>${nm}</b>.`;
+      const d=$("doom");d.style.transition="";setTimeout(()=>d.classList.add("show"),600);}
+    store.set("father-stats",stats);
+    $("end").classList.add("show");$("endEndless").hidden=!(run.mode==="run"&&run.end);
+  }
+  render();renderKb();
+  const f=$("feed");f.scrollTop=f.scrollHeight;
+  if(done)setTimeout(()=>$("again").focus(),50);
+}
+let sonT=[];
+function son(){
+  sonT.forEach(clearTimeout);const z=$("zpic");
+  sonT=[setTimeout(()=>{z.style.transition="";z.classList.add("show")},600),
+    setTimeout(()=>{z.style.transition="opacity 3s ease-out";z.classList.remove("show")},600+4000+2000),
+    setTimeout(()=>{z.style.transition="";newRound()},600+4000+2000+3000)];
+}
+function press(k){
+  if($("modal").classList.contains("show"))return;
+  if(done){if(k==="Enter")newRound();return}
+  if(k==="Enter")return submit();
+  if(k==="Backspace"){cur=cur.slice(0,-1);render();return}
+  if(/^[A-Z]$/.test(k)){if(cur.length>=MAX_LEN){toast(`${MAX_LEN} letters max`);shake();return}cur+=k;render()}
+}
+document.addEventListener("keydown",e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  if(e.key==="Enter"&&e.target.tagName==="BUTTON"&&!done)e.preventDefault();
+  if(e.key==="Enter"&&e.target.id==="again")return;
+  const k=e.key.length===1?e.key.toUpperCase():e.key;
+  if(k==="Enter"||k==="Backspace"||/^[A-Z]$/.test(k)){e.preventDefault();press(k)}
+});
+$("kb").addEventListener("click",e=>{const b=e.target.closest("[data-k]");if(b){press(b.dataset.k);b.blur()}});
+$("again").addEventListener("click",newRound);
+$("replay").addEventListener("click",startRun);
+$("endless").addEventListener("click",()=>{run.mode="endless";saveRun();$("modal").classList.remove("show");newRound()});
+$("newRun").addEventListener("click",startRun);
+function checkHash(){if(location.hash==="#reset-progress"){try{localStorage.removeItem("father-found");localStorage.removeItem("father-stats");localStorage.removeItem("father-run")}catch(e){}found=new Set();stats={played:0,won:0,streak:0,best:0,fastest:null};run={start:null,end:null,mode:"run"};toast("Progress reset")}newRound()}
+window.addEventListener("hashchange",checkHash);
+checkHash();
+document.querySelectorAll('a[href="index.html"]').forEach(a=>a.addEventListener('click',e=>{if(window.parent!==window){e.preventDefault();window.parent.postMessage('gweeba-home','*')}}));
+{const rb=$("resetBtn"),rt=$("resetTxt");let sureT=0;
+rb.addEventListener("click",()=>{if(!rb.classList.contains("sure")){rb.classList.add("sure");rt.textContent="Click again to reset";clearTimeout(sureT);sureT=setTimeout(()=>{rb.classList.remove("sure");rt.textContent="Reset"},3000);return}
+ clearTimeout(sureT);rb.classList.remove("sure");rt.textContent="Reset";rb.blur();startRun();tick();toast("Progress and timer reset")});}
+const toEndless=()=>{run.mode="endless";saveRun();$("modal").classList.remove("show");newRound()};
+$("goEndless").addEventListener("click",toEndless);$("endEndless").addEventListener("click",toEndless);
+}
+</script>
+</body>
+</html>
