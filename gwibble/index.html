@@ -42,12 +42,13 @@
   .avatar { width: 38px; height: 38px; object-fit: contain; flex: none; }
   /* Character picker */
   .charlabel { color: var(--muted); font-size: 13px; font-weight: 600; margin-top: 2px; }
-  #charGrid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+  #charGrid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
   #charGrid button { aspect-ratio: 1; padding: 3px; background: var(--panel2); border: 2px solid var(--border);
                      border-radius: 10px; transition: transform .1s; }
   #charGrid button:hover { transform: scale(1.06); }
   #charGrid button.active { border-color: var(--accent); background: #2a3657; }
   #charGrid img { width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none; }
+  #profilePreview .player { max-width: 220px; }
   #overlay .bigavatar { width: 110px; height: 110px; object-fit: contain; filter: drop-shadow(0 4px 8px rgba(0,0,0,.5)); }
   #overlay ol li { display: flex; align-items: center; gap: 10px; margin: 4px 0; }
   #overlay ol .avatar { width: 34px; height: 34px; }
@@ -158,6 +159,8 @@
     <input id="nameInput" maxlength="16" placeholder="Your name">
     <div class="charlabel">Pick your character</div>
     <div id="charGrid"></div>
+    <div class="charlabel">How you'll look in the player list</div>
+    <div id="profilePreview"></div>
     <button id="createBtn">Create room</button>
     <div class="row">
       <input id="codeInput" maxlength="6" placeholder="Room code">
@@ -263,8 +266,8 @@ const SHAPES = ['line', 'rect', 'circle', 'triangle', 'star', 'cube', 'arrow'];
 
 const $ = id => document.getElementById(id);
 
-// Characters live in assets/chars (c01.webp … c12.webp). Add a file and its id here to add a character.
-const CHARS = ['c01','c02','c03','c04','c05','c06','c07','c08','c09','c10','c11','c12'];
+// Characters live in assets/chars (c01.webp … c14.webp). Add a file and its id here to add a character.
+const CHARS = ['c01','c02','c03','c04','c05','c06','c07','c08','c09','c10','c11','c12','c13','c14'];
 const charSrc = id => '../assets/chars/' + (CHARS.includes(id) ? id : CHARS[0]) + '.webp';
 let myChar = localStorage.getItem('gwibbleChar');
 if (!CHARS.includes(myChar)) myChar = CHARS[Math.floor(Math.random() * CHARS.length)];
@@ -857,6 +860,21 @@ function el(tag, props = {}, ...kids) {
   return e;
 }
 
+// One row of the player list. Also used for the profile preview on the start screen.
+function playerRow(p, rank, f = {}) {
+  const d = el('div', { className: 'player' + (p.guessed ? ' guessed' : '') + (f.me ? ' me' : '') });
+  const info = el('div');
+  info.append(`#${rank} ${p.name}${f.me ? ' (you)' : ''} ${f.drawing ? '✏️' : ''}${f.host ? ' 👑' : ''}`);
+  info.append(el('div', { className: 'score', textContent: `${p.score} pts` }));
+  d.append(el('img', { className: 'avatar', src: charSrc(p.char), alt: '' }), info);
+  return d;
+}
+
+function renderPreview() {
+  const name = $('nameInput').value.trim().slice(0, 16) || 'Your name';
+  $('profilePreview').replaceChildren(playerRow({ name, char: myChar, score: 0 }, 1, { me: true }));
+}
+
 function render() {
   const v = view;
   // Top bar
@@ -872,12 +890,7 @@ function render() {
   // Players
   const pl = $('players'); pl.innerHTML = '';
   [...(v.players || [])].sort((a, b) => b.score - a.score).forEach((p, i) => {
-    const d = el('div', { className: 'player' + (p.guessed ? ' guessed' : '') + (p.id === myId ? ' me' : '') });
-    const info = el('div');
-    info.append(`#${i + 1} ${p.name}${p.id === myId ? ' (you)' : ''} ${p.id === v.drawerId ? '✏️' : ''}${p.id === v.hostId ? ' 👑' : ''}`);
-    info.append(el('div', { className: 'score', textContent: `${p.score} pts` }));
-    d.append(el('img', { className: 'avatar', src: charSrc(p.char), alt: '' }), info);
-    pl.appendChild(d);
+    pl.appendChild(playerRow(p, i + 1, { me: p.id === myId, drawing: p.id === v.drawerId, host: p.id === v.hostId }));
   });
 
   // Tools & canvas
@@ -1123,11 +1136,13 @@ function buildCharGrid() {
   CHARS.forEach(id => {
     const b = el('button', { className: id === myChar ? 'active' : '', title: 'Pick this character', type: 'button' },
                  el('img', { src: charSrc(id), alt: '' }));
-    b.onclick = () => { myChar = id; localStorage.setItem('gwibbleChar', id); buildCharGrid(); };
+    b.onclick = () => { myChar = id; localStorage.setItem('gwibbleChar', id); buildCharGrid(); renderPreview(); };
     g.append(b);
   });
 }
 buildCharGrid();
+$('nameInput').addEventListener('input', renderPreview);
+renderPreview();
 buildTools();
 clearBoard();
 </script>

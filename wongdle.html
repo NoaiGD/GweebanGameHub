@@ -428,7 +428,9 @@ function playUncursed(){
 }
 $('uncursed').onclick=playUncursed;
 function deepUI(m){const on=isDeep();const b=$('deep');b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);b.textContent=on?'Zolans Curse · active':'Zolans Curse';$('deepTag').hidden=!on;showUncursed();if(m)$('deepMsg').textContent=on?'The music sinks. Click again to lift it.':'The music rises back up.'}
-$('deep').onclick=()=>{const on=!isDeep();try{localStorage.setItem('wongdle-deep-curse',on?'1':'0')}catch(e){}stopClip();setRate();deepUI(true)};
+/* Zolans Curse horn: plays when the curse is switched on, stops if it's lifted */
+const zolanHorn=new Audio('assets/sfx/fof-horn.mp3');zolanHorn.preload='auto';zolanHorn.volume=0.8;
+$('deep').onclick=()=>{const on=!isDeep();try{localStorage.setItem('wongdle-deep-curse',on?'1':'0')}catch(e){}stopClip();setRate();deepUI(true);if(on){zolanHorn.currentTime=0;zolanHorn.play().catch(()=>{})}else zolanHorn.pause()};
 deepUI(false);setRate();
 $('listen').onclick=()=>{if(playing){stopClip();return}onEnd=stopClip;playSeg(0,0,()=>{$('listen').textContent='Pause'})};
 au.addEventListener('ended',()=>{if(segKind==='au')stopClip()});
