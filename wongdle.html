@@ -43,6 +43,14 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #c79b
 .play:hover{background:#b47cf7}
 .play:disabled{background:#4e5058;box-shadow:none;cursor:not-allowed}
 .clip{font-size:14px;color:var(--soft);min-width:90px;text-align:center}
+/* Game volume (clips + Zolans Curse horn) */
+.gvol{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:14px}
+.gvol .vbtn{width:30px;height:30px;padding:0;border-radius:50%;display:grid;place-items:center;background:var(--raised);color:var(--ink)}
+.gvol .vbtn:hover{background:#4e5058}
+.gvol input[type=range]{-webkit-appearance:none;appearance:none;width:170px;height:4px;min-height:0;padding:0;border:0;border-radius:4px;cursor:pointer;background:linear-gradient(to right,var(--teal) var(--fill,100%),#4e5058 var(--fill,100%))}
+.gvol input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:#fff;border:0;box-shadow:0 1px 3px rgba(0,0,0,.5)}
+.gvol input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#fff;border:0;box-shadow:0 1px 3px rgba(0,0,0,.5)}
+#gVolTxt{font-size:12px;font-weight:700;color:var(--soft);min-width:36px;font-variant-numeric:tabular-nums}
 .guess{position:relative;margin-top:16px}
 .guess input{width:100%;font:16px Figtree,sans-serif;min-height:48px;padding:10px 14px;border:0;border-radius:8px;background:var(--raised);color:var(--head)}
 .guess input::placeholder{color:var(--soft)}
@@ -181,6 +189,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #c79b
     <div class="bar" id="bar"><div class="open" id="open"></div><div class="fill" id="fill"></div></div>
     <div class="times"><span id="tNow">0:00</span><span id="tMax">0:16</span></div>
     <div class="ctrl"><span class="clip" id="clipTxt">1 second</span><button class="play" id="play" aria-label="Play clip"><svg id="icoPlay" width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5l11 7-11 7z"/></svg><svg id="icoStop" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" style="display:none"><rect x="6" y="6" width="12" height="12" rx="2"/></svg></button><span class="clip" id="leftTxt">6 tries</span></div>
+    <div class="gvol"><button class="vbtn" id="gMute" type="button" title="Mute / unmute the game" aria-label="Mute game sound"></button><input type="range" id="gVol" min="0" max="100" aria-label="Game volume" title="Game volume"><span id="gVolTxt">100%</span></div>
   </section>
   <div class="guess" id="guessBox">
     <div class="sugg" id="sugg" hidden></div>
@@ -282,7 +291,8 @@ const SONGS=[
  {t:"Bathroom Baby",album:"Gweeba Ave",file:"x-bathroom-baby",bonus:true,by:"Gweeba Ave",since:"2026-12-05"},
  {t:"Two Sparrows",album:"Gweeba Ave",file:"x-two-sparrows",bonus:true,by:"Gweeba Ave",since:"2026-12-05"},
  {t:"Illusionary Delusionary",album:"Gweeba Ave",file:"x-illusionary-delusionary",bonus:true,by:"Gweeba Ave",since:"2026-12-05"},
- {t:"Boss Nova",album:"Gweeba Ave",file:"x-boss-nova",bonus:true,by:"Gweeba Ave",since:"2026-12-05"}
+ {t:"Boss Nova",album:"Gweeba Ave",file:"x-boss-nova",bonus:true,by:"Gweeba Ave",since:"2026-12-05"},
+ {t:"G.W.A.",album:"Gweeba Ave",file:"x-gwa",bonus:true,by:"Gweeba Ave",since:"2026-12-07"}
 ];
 const ALBUMS=[["Nolymoly","2026 album"],["Mr Lagoon's Croon","EP"],["Singles",""],["Wong Archive",""],["Gweeba Ave",""],["???",""]];
 const CLIPS=[1,2,4,7,11,16];       // seconds unlocked per try
@@ -430,6 +440,15 @@ $('uncursed').onclick=playUncursed;
 function deepUI(m){const on=isDeep();const b=$('deep');b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);b.textContent=on?'Zolans Curse · active':'Zolans Curse';$('deepTag').hidden=!on;showUncursed();if(m)$('deepMsg').textContent=on?'The music sinks. Click again to lift it.':'The music rises back up.'}
 /* Zolans Curse horn: plays when the curse is switched on, stops if it's lifted */
 const zolanHorn=new Audio('assets/sfx/fof-horn.mp3');zolanHorn.preload='auto';zolanHorn.volume=0.8;
+/* Game volume for the clips and the horn (separate from the hub's soundtrack), saved in this browser */
+const VOLKEY='wongdle-volume',V_ON='<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',V_OFF='<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9l5 6M21 9l-5 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+let gVol=100,gMuted=false;try{const v=JSON.parse(localStorage.getItem(VOLKEY));if(v){gVol=Math.max(0,Math.min(100,+v.v||0));gMuted=!!v.m}}catch(e){}
+function applyVol(){const shown=gMuted?0:gVol,v=shown/100;au.volume=v;zolanHorn.volume=0.8*v;
+ $('gVol').value=shown;$('gVol').style.setProperty('--fill',shown+'%');$('gVolTxt').textContent=shown+'%';$('gMute').innerHTML=shown?V_ON:V_OFF;
+ try{localStorage.setItem(VOLKEY,JSON.stringify({v:gVol,m:gMuted}))}catch(e){}}
+$('gVol').addEventListener('input',e=>{gVol=+e.target.value;gMuted=false;applyVol()});
+$('gMute').onclick=()=>{if(!gVol){gVol=60;gMuted=false}else gMuted=!gMuted;applyVol()};
+applyVol();
 $('deep').onclick=()=>{const on=!isDeep();try{localStorage.setItem('wongdle-deep-curse',on?'1':'0')}catch(e){}stopClip();setRate();deepUI(true);if(on){zolanHorn.currentTime=0;zolanHorn.play().catch(()=>{})}else zolanHorn.pause()};
 deepUI(false);setRate();
 $('listen').onclick=()=>{if(playing){stopClip();return}onEnd=stopClip;playSeg(0,0,()=>{$('listen').textContent='Pause'})};
