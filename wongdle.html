@@ -314,6 +314,9 @@ const fmt=s=>`0:${String(Math.floor(s)).padStart(2,'0')}`;
 
 let mode='daily',song=null,off=0,offReady=Promise.resolve(),rnd=0,cursedOn=false,guesses=[],done=false,won=false,sel=-1,lastPractice=null;
 let stats=Object.assign({played:0,won:0,streak:0,best:0,dist:[0,0,0,0,0,0]},store.get('wongdle-stats',{}));
+/* Practice keeps its own stats, separate from the Daily */
+let pstats=Object.assign({played:0,won:0,streak:0,best:0,dist:[0,0,0,0,0,0]},store.get('wongdle-practice-stats',{}));
+const curStats=()=>mode==='daily'?stats:pstats;
 const au=new Audio();au.preload='metadata';let stopT=0,raf=0;
 
 function pickDaily(){const d=today(),pool=PLAY.filter(s=>!s.wongMode&&(!s.since||s.since<=d)&&!(s.bonus&&d>='2026-12-05'));/* Gweeba Ave songs left the Daily from Dec 5, so Dec 4's song stays the same */return pool[Math.floor(seeded('wongdle-'+d)*pool.length)]}
@@ -365,17 +368,18 @@ function render(){
   showUncursed();
   $('mDaily').classList.toggle('on',mode==='daily');$('mPractice').classList.toggle('on',mode==='practice');$('pickBtn').hidden=mode!=='practice';
   renderStats();
-  $('note').textContent=mode==='daily'?(done?'A new sWongdle drops at midnight.':'One song a day, the same for everyone.'):'Practice mode: endless random songs, not counted in stats.';
+  $('note').textContent=mode==='daily'?(done?'A new sWongdle drops at midnight.':'One song a day, the same for everyone.'):'Practice mode: endless random songs, with their own stats.';
 }
 function renderStats(){
+  const stats=curStats();
   const pct=stats.played?Math.round(stats.won/stats.played*100):0;
   $('stats').innerHTML=[['Played',stats.played],['Win %',pct],['Streak',stats.streak],['Best',stats.best]].map(([k,v])=>`<div class="stat"><b>${v}</b><span>${k}</span></div>`).join('');
-  const mx=Math.max(1,...stats.dist);const mine=mode==='daily'&&done&&won?guesses.length-1:-1;
+  const mx=Math.max(1,...stats.dist);const mine=done&&won?guesses.length-1:-1;
   $('dist').innerHTML=stats.dist.map((v,i)=>`<div><span>${i+1}</span><i class="${i===mine?'me':''}" style="width:${Math.max(8,v/mx*100)}%">${v}</i></div>`).join('');
 }
 function finish(w){
   done=true;won=w;if(w&&song.secret)markSecret(song.t);
-  if(mode==='daily'){stats.played++;if(w){stats.won++;stats.streak++;stats.best=Math.max(stats.best,stats.streak);stats.dist[guesses.length-1]++}else stats.streak=0;store.set('wongdle-stats',stats)}
+  {const st=curStats();st.played++;if(w){st.won++;st.streak++;st.best=Math.max(st.best,st.streak);st.dist[guesses.length-1]++}else st.streak=0;store.set(mode==='daily'?'wongdle-stats':'wongdle-practice-stats',st)}
   saveDaily();render();
 }
 function guess(t){
