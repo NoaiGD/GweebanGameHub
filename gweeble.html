@@ -197,7 +197,7 @@ button:focus-visible{outline:2px solid var(--blurple);outline-offset:2px}
 <div class="freakwin" id="freakwin" role="dialog" aria-label="Congratulations. You Freak."><img src="assets/freakwin.jpg" alt=""><p>Congratulations. You Freak.</p></div>
 <div class="zpic" id="zpic" aria-hidden="true"><img src="assets/son.jpg" alt=""></div>
 
-<script src="assets/profile.js?v=1"></script>
+<script src="assets/profile.js?v=3"></script>
 <script>
 {
 const gpT=o=>{try{if(window.GP)GP.track("gweeble",o)}catch(e){}};if(window.GP)GP.clock("gweeble");
@@ -315,7 +315,7 @@ function submit(){
     {const o={add:{rounds_played:1,guesses:guesses.length,[s.win?"rounds_won":"rounds_lost"]:1},streak:[{k:"streak",b:"best_streak",win:s.win}]};
      if(run.mode==="endless")o.add.endless_rounds=1;
      if(s.win){const sec=HIDDEN.includes(nm);o.add["won_in."+guesses.length]=1;if(!sec)o.add["found_by."+nm]=1;o.union={[sec?"secrets":"fathers"]:[nm]};
-      if(run.mode==="run"&&!wasEnded&&run.end&&run.start){const t=run.end-run.start;o.add.runs_completed=1;o.min={best_time:t};o.set={last_time:t};if(t<60000)o.add.sub_minute=1}}
+      if(run.mode==="run"&&!wasEnded&&run.end&&run.start){const t=run.end-run.start;o.add.runs_completed=1;o.min={best_time:t};o.set={last_time:t};{const D=new Date();o.top=[{k:"top_times",v:t,n:10,d:`${D.getFullYear()}-${String(D.getMonth()+1).padStart(2,"0")}-${String(D.getDate()).padStart(2,"0")}`}]}if(t<60000)o.add.sub_minute=1}}
      gpT(o)}
     $("end").classList.add("show");$("endEndless").hidden=!(run.mode==="run"&&run.end);
   }

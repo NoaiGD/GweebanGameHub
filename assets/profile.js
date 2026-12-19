@@ -117,6 +117,13 @@
     ls.set(QK, []);
     setMe(null);
   }
+  async function rename(name, pin) {
+    let r;
+    try { r = await req('/rest/v1/rpc/rename_profile', { method: 'POST', auth: true, body: { p_new_name: name, p_pin: pin } }); }
+    catch (e) { if (e.status === 404 || /rename_profile/.test(e.message || '')) throw new Error("Name changes aren't switched on yet."); throw e; }
+    if (!r || !r.ok) throw new Error((r && r.error) || 'Something went wrong');
+    await syncMe(); return me;
+  }
   async function setAvatar(id) {
     if (!me || !CHARS.includes(id)) return;
     await req('/rest/v1/profiles?id=eq.' + me.id + '&select=id', { method: 'PATCH', auth: true, body: { avatar: id }, prefer: 'return=representation' });
@@ -128,6 +135,7 @@
        add:{key:n}  max:{key:n}  min:{key:n}  set:{key:v}
        union:{key:[...]} or union:{key:{sub:[...]}}
        streak:[{k:'streak', b:'best_streak', win:true}]
+       top:[{k:'top_times', v:61234, n:10, d:'2026-12-18'}]   keep the n lowest values, each with its date
        guard:{key:value}   skip the whole thing if key already equals value (e.g. today's daily) */
   function applyOps(S, g, o) {
     const t = S[g] && typeof S[g] === 'object' ? S[g] : (S[g] = {});
@@ -135,6 +143,8 @@
     const put = (k, v) => { const ps = k.split('.'); let a = t;
       for (let i = 0; i < ps.length - 1; i++) { if (typeof a[ps[i]] !== 'object' || a[ps[i]] === null) a[ps[i]] = {}; a = a[ps[i]]; }
       a[ps[ps.length - 1]] = v; };
+    // Gweeble keeps each player's 10 fastest runs. Start the list from the best time saved before this existed.
+    if (g === 'gweeble' && o.top && !Array.isArray(t.top_times) && typeof t.best_time === 'number') t.top_times = [{ t: t.best_time, d: null }];
     if (o.guard) { for (const [k, v] of Object.entries(o.guard)) if (get(k) === v) return; for (const [k, v] of Object.entries(o.guard)) put(k, v); }
     for (const [k, n] of Object.entries(o.add || {})) put(k, (+get(k) || 0) + (+n || 0));
     for (const [k, n] of Object.entries(o.max || {})) { const c = get(k); if (c == null || n > c) put(k, n); }
@@ -144,6 +154,10 @@
     for (const [k, v] of Object.entries(o.union || {})) {
       if (Array.isArray(v)) put(k, uni(get(k), v));
       else for (const [sk, arr] of Object.entries(v)) put(k + '.' + sk, uni(get(k + '.' + sk), arr));
+    }
+    for (const s of o.top || []) {
+      const cur = Array.isArray(get(s.k)) ? get(s.k) : [];
+      put(s.k, cur.concat([{ t: s.v, d: s.d || null }]).filter(x => x && typeof x.t === 'number' && x.t > 0).sort((a, b) => a.t - b.t).slice(0, s.n || 10));
     }
     for (const s of o.streak || []) { const c = s.win ? (+get(s.k) || 0) + 1 : 0; put(s.k, c); if (s.b && c > (+get(s.b) || 0)) put(s.b, c); }
     // counts used by leaderboards
@@ -253,7 +267,7 @@
   /* ---------------- reading ---------------- */
   const LB = {
     gweebillion: 'v:stats->gweebillion->found_count',
-    gweeble: 'v:stats->gweeble->best_time,n:stats->gweeble->runs_completed',
+    gweeble: 'v:stats->gweeble->best_time,n:stats->gweeble->runs_completed,top:stats->gweeble->top_times',
     wongdle: 'v:stats->wongdle->daily_streak,b:stats->wongdle->daily_best_streak,last:stats->wongdle->last_daily',
     gwibble: 'v:stats->gwibble->points,w:stats->gwibble->wins,n:stats->gwibble->games'
   };
@@ -271,7 +285,7 @@
     me: () => me,
     onChange(f) { listeners.push(f); },
     onStats(f) { statListeners.push(f); },
-    create, signIn, signOut, setAvatar, syncMe, track, flush, clock, leaderboard, profile,
+    create, signIn, signOut, setAvatar, rename, syncMe, track, flush, clock, leaderboard, profile,
     players: () => req('/rest/v1/profiles?select=id,name,avatar&order=name&limit=1000'),
     config: { url: SB_URL, key: SB_KEY },
     pending: () => ls.get(QK, []).length

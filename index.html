@@ -324,6 +324,7 @@ body.cursed .heartbeat{opacity:1;animation:beat 1.4s ease-in-out infinite}
 .chargrid button:hover{background:var(--app);transform:scale(1.06)}.chargrid button.on{border-color:var(--accent);background:#2a3657}
 .chargrid img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none}
 .pfbox{margin-top:10px;background:var(--raised);padding:10px;border-radius:12px}
+.pren{max-width:none;padding:14px 16px}.pren input{background:var(--app);border-color:var(--line)}.pren[hidden]{display:none}
 .pf-card{display:flex;align-items:center;flex-wrap:wrap;gap:18px;margin-top:18px;background:var(--raised);border-radius:12px;padding:18px}
 .pf-card .big{width:96px;height:96px;border-radius:50%;background:var(--app);object-fit:contain;flex:none}
 .pf-card .pfid{flex:1 1 160px}.pf-card h2{margin:0;overflow-wrap:anywhere}.pf-card .note{margin:2px 0 0}.pf-card .actions{margin:0}
@@ -361,11 +362,25 @@ button.mem:hover{background:rgba(78,80,88,.3)}
 .mnote{margin:10px 8px;color:var(--soft);font-size:13px}
 .mshade{position:fixed;inset:56px 0 0 0;z-index:4;background:rgba(0,0,0,.45);display:none}
 @media(max-width:1359px){body.mopen .mshade{display:block}.mlist{box-shadow:-8px 0 24px rgba(0,0,0,.35)}}
+/* profile popup */
+.pmodal{position:fixed;inset:0;z-index:45;background:rgba(0,0,0,.7);display:grid;place-items:center;padding:24px 16px;animation:pfIn .15s ease}
+.pmodal[hidden]{display:none}
+.pbox{position:relative;width:min(840px,100%);max-height:calc(100vh - 48px);overflow-y:auto;background:var(--panel);border-radius:14px;padding:22px clamp(16px,3vw,28px) 26px;box-shadow:0 18px 50px rgba(0,0,0,.55)}
+.pbox>div>.pf-card:first-child,.pbox #pfPub>.pf-card:first-child{margin-top:0}
+.pbox .pfh{margin-top:4px;padding-right:40px}
+.pcw{position:sticky;top:0;height:0;z-index:3;display:flex;justify-content:flex-end}
+.pbox .pf-card{padding-right:60px}
+.pclose{margin:-8px -12px 0 0;flex:none;width:36px;height:36px;min-height:0;padding:0;border-radius:50%;background:var(--raised);color:var(--soft);font-size:16px}
+.pclose:hover{color:var(--head);background:#4e5058}
+body.pfopen{overflow:hidden}
+@keyframes pfIn{from{opacity:0}to{opacity:1}}
+@media(max-width:600px){.pmodal{padding:0;place-items:stretch}.pbox{max-height:100vh;height:100%;border-radius:0;padding-top:16px}}
 </style>
 </head>
 <body>
 <header class="top"><span class="hash">#</span><button class="toplink" id="toHome" aria-label="Back to all games"><span class="gold" id="topName">Gweeba Avenue</span></button><button class="mtoggle" id="mToggle" type="button" aria-label="Show who's online" aria-controls="mlist" aria-expanded="false" title="Who's online"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14.5 8a3 3 0 1 0-6 0 3 3 0 0 0 6 0Z"/><path d="M15.5 8a3 3 0 0 1-1 2.24 3 3 0 1 0 0-4.48 3 3 0 0 1 1 2.24Z" opacity=".55"/><path d="M5 18.2C5 15.3 7.9 13 11.5 13s6.5 2.3 6.5 5.2c0 .44-.36.8-.8.8H5.8a.8.8 0 0 1-.8-.8Z"/><path d="M19 19h1.2c.44 0 .8-.36.8-.8 0-2.2-1.6-4.1-3.9-4.8 1.15 1.13 1.9 2.66 1.9 4.4 0 .41-.1.82-.25 1.2Z" opacity=".55"/></svg><span class="cnt" id="mCount" hidden>0</span></button><button class="pchip out" id="pChip" type="button"><span>Sign in</span></button></header>
 <div class="mshade" id="mShade"></div><aside class="mlist" id="mlist" aria-label="Who's online"></aside>
+<div class="pmodal" id="pModal" hidden><div class="pbox" id="pBox" role="dialog" aria-modal="true" aria-label="Profile"><div class="pcw"><button class="pclose" id="pClose" type="button" aria-label="Close profile">✕</button></div><div id="pBody"></div></div></div>
 <div class="music" id="music" hidden><button class="mbtn" id="mPlay" aria-label="Mute music" title="Mute / unmute"><svg id="mIcoOn" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg id="mIcoOff" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" hidden><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 9.5l5 5m0-5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><div class="mtxt"><small id="mLabel">Wong</small><span id="mTitle">Click anywhere to play</span></div><input class="mvol" style="min-height:0;height:4px;padding:0;border:0;flex:none" id="mVol" type="range" min="0" max="100" step="1" value="35" aria-label="Music volume" title="Volume"><button class="mbtn" id="mNext" aria-label="Next song" title="Next song"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M5 5l9 7-9 7zM16 5h3v14h-3z"/></svg></button></div>
 <div class="gwframe" id="gwFrame" hidden></div>
 <div class="heartbeat" aria-hidden="true"></div>
@@ -378,7 +393,7 @@ button.mem:hover{background:rgba(78,80,88,.3)}
   <div class="panel" id="panel" aria-live="polite"></div>
 </div>
 
-<script src="assets/profile.js?v=2"></script>
+<script src="assets/profile.js?v=4"></script>
 <script>
 /* ================== YOUR CONTENT GOES HERE ==================
    rarity = % of players you expect to give that answer (lower = rarer).
@@ -1195,9 +1210,9 @@ const SECS=()=>cursed()?5:GAME.secondsPerPrompt;
 function toggleCurse(){const on=!cursed();curseMem=on;try{localStorage.setItem(CURSEKEY,on?'1':'0')}catch(e){}
  if(on){gpT('gweebillion',{add:{curse_on:1}});const o=$('#hurt');o.classList.remove('on');void o.offsetWidth;o.classList.add('on')}
  document.body.classList.toggle('cursed',on);if(on)curseSting();else musicSwap();home();const m=$('#curseMsg');if(m){m.textContent=on?'The curse is upon you. Every prompt now lasts 5 seconds. Click again to lift it.':'The curse is lifted. Prompts are back to '+GAME.secondsPerPrompt+' seconds.';m.classList.add('flash')}}
-function home(tab){homeTab=typeof tab==='string'?tab:'games';document.body.classList.remove('answering');clearInterval(S.timer);(S.endT||[]).forEach(clearTimeout);$('#topName').textContent='Gweeba Avenue';
+function home(tab){homeTab=typeof tab==='string'&&tab!=='profile'?tab:'games';document.body.classList.remove('answering');clearInterval(S.timer);(S.endT||[]).forEach(clearTimeout);$('#topName').textContent='Gweeba Avenue';
  const O=[GAME.wrong,...GAME.tiers];
- const tabs=`<div class="htabs" role="tablist">${[['games','Games'],['leaderboards','Leaderboards'],['profile','Profile']].map(([k,n])=>`<button type="button" role="tab" aria-selected="${k===homeTab}" data-tab="${k}" class="${k===homeTab?'on':''}">${n}</button>`).join('')}</div>`;
+ const tabs=`<div class="htabs" role="tablist">${[['games','Games'],['leaderboards','Leaderboards']].map(([k,n])=>`<button type="button" role="tab" aria-selected="${k===homeTab}" data-tab="${k}" class="${k===homeTab?'on':''}">${n}</button>`).join('')}</div>`;
  if(homeTab!=='games'){$('#panel').innerHTML=`<div class="home"><h1 class="gold">Gweeba Avenue</h1>${tabs}<div id="tabBody"></div></div>`;document.querySelectorAll('.htabs button').forEach(x=>x.onclick=()=>showTab(x.dataset.tab));renderTab();return}
  $('#panel').innerHTML=`<div class="home"><h1 class="gold">Gweeba Avenue</h1>${tabs}<div id="tabBody"><p class="pick">Pick your goop.</p>
  <div class="games">
@@ -1314,20 +1329,28 @@ let homeTab='games',lbGame='gweebillion',pfView=null,pfMode='create';
 const nz=v=>+v||0;
 const fmtMs=ms=>{if(ms==null)return'—';const t=Math.floor(ms/100),d=t%10,sec=Math.floor(t/10)%60,m=Math.floor(t/600)%60,h=Math.floor(t/36000);const ss=String(sec).padStart(2,'0');return h?`${h}:${String(m).padStart(2,'0')}:${ss}.${d}`:`${m}:${ss}.${d}`};
 const fmtDur=s=>{s=nz(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?`${h}h ${m}m`:m?`${m}m`:s?'under 1m':'0m'};
+const fmtDay=d=>{try{const [y,m,x]=d.split('-').map(Number);return new Date(y,m-1,x).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})}catch(e){return d}};
 const fmtDate=d=>{try{return new Date(d).toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'})}catch(e){return'—'}};
 const pctTxt=(a,b)=>b?Math.round(a/b*100)+'%':'—';
 const totalAnswers=()=>P.reduce((n,p)=>n+(p.any?0:new Set(p.e.map(x=>x.l)).size),0);
 const netMsg=e=>/fetch|network|load failed/i.test(e&&e.message||'')?"Couldn't reach the server. Check your connection and try again.":(e&&e.message)||'Something went wrong.';
 
 function chip(){const c=$('#pChip');if(!c)return;const m=GPok()&&GP.me();c.classList.toggle('out',!m);c.innerHTML=m?`<img src="${charImg(m.avatar)}" alt=""><span>${esc(m.name)}</span>`:'<span>Sign in</span>';c.setAttribute('aria-label',m?'Your profile':'Sign in or make a profile')}
-function showTab(t,view){if(curApp)closeGweeble();homeTab=t;if(t==='profile')pfView=view||null;home(t)}
+function showTab(t,view){if(t==='profile')return openProfile(view);if(curApp)closeGweeble();homeTab=t;home(t)}
+/* The profile opens as a popup: your own from the button at the top, anyone else's from the leaderboards or the member list */
+let pfLastFocus=null;
+function openProfile(id){const m=$('#pModal');pfView=id||null;if(m.hidden)pfLastFocus=document.activeElement;m.hidden=false;document.body.classList.add('pfopen');renderProfile($('#pBody'));$('#pBox').scrollTop=0;$('#pClose').focus()}
+function closeProfile(){const m=$('#pModal');if(m.hidden)return;m.hidden=true;document.body.classList.remove('pfopen');pfView=null;try{pfLastFocus&&pfLastFocus.focus()}catch(e){}}
+const pfOpen=()=>!$('#pModal').hidden;
 function renderTab(){const b=$('#tabBody');if(!b)return;document.querySelectorAll('.htabs button').forEach(x=>x.classList.toggle('on',x.dataset.tab===homeTab));
- if(homeTab==='leaderboards')renderLB(b);else if(homeTab==='profile')renderProfile(b)}
+ if(homeTab==='leaderboards')renderLB(b)}
 
 /* ---- leaderboards ---- */
 const LBDEF={
  gweebillion:{name:'Gweebillion',cap:()=>`Total answers found, out of ${totalAnswers()}.`,keep:r=>r.v>0,sort:(a,b)=>b.v-a.v,show:r=>`${r.v}<small>${pctTxt(r.v,totalAnswers())}</small>`},
- gweeble:{name:'Gweeble',cap:()=>'Fastest full speedrun: every Father and every secret.',keep:r=>r.v>0,sort:(a,b)=>a.v-b.v,show:r=>`${fmtMs(r.v)}<small>${nz(r.n)} run${nz(r.n)===1?'':'s'} finished</small>`},
+ gweeble:{name:'Gweeble',cap:()=>'Fastest full speedruns: every Father and every secret. Each player can hold up to 10 spots.',keep:r=>r.v>0,sort:(a,b)=>a.v-b.v,show:r=>`${fmtMs(r.v)}<small>${r.d?esc(fmtDay(r.d)):'Earlier run'}</small>`,
+  // one row per run: each player's 10 fastest (older profiles only have their best time)
+  rows:rs=>rs.flatMap(r=>{const top=Array.isArray(r.top)&&r.top.length?r.top:(typeof r.v==='number'?[{t:r.v,d:null}]:[]);return top.filter(x=>x&&typeof x.t==='number').slice(0,10).map(x=>({id:r.id,name:r.name,avatar:r.avatar,v:x.t,d:typeof x.d==='string'?x.d:null}))})},
  wongdle:{name:'sWongdle',cap:()=>'Current Daily streak.',keep:r=>true,sort:(a,b)=>b.v-a.v||nz(b.b)-nz(a.b),show:r=>`${r.v}<small>best ${nz(r.b)}</small>`},
  gwibble:{name:'Gwibble',cap:()=>'All-time points from finished games.',keep:r=>r.v>0,sort:(a,b)=>b.v-a.v,show:r=>`${r.v.toLocaleString()}<small>${nz(r.w)} win${nz(r.w)===1?'':'s'} · ${nz(r.n)} game${nz(r.n)===1?'':'s'}</small>`}
 };
@@ -1339,10 +1362,11 @@ async function renderLB(b){
  if(!GPok()){list.innerHTML="<li class=\"ld\">Leaderboards couldn't load. Refresh the page to try again.</li>";return}
  let rows;try{rows=await GP.leaderboard(g)}catch(e){if(lbGame===g&&list.isConnected)list.innerHTML=`<li class="ld">${esc(netMsg(e))}</li>`;return}
  if(lbGame!==g||!list.isConnected)return;
+ if(d.rows)rows=d.rows(rows);
  rows=rows.filter(r=>typeof r.v==='number'&&d.keep(r)).sort(d.sort);
  const me=GP.me();let rk=0,prev=null;
  list.innerHTML=rows.length?rows.map((r,i)=>{if(prev===null||d.sort(prev,r)!==0)rk=i+1;prev=r;return `<li data-id="${esc(r.id)}" class="${me&&me.id===r.id?'me':''}" tabindex="0" role="button" aria-label="${esc(r.name)}, rank ${rk}"><span class="rk r${rk}">${rk}</span><img src="${charImg(r.avatar)}" alt=""><span class="nm">${esc(r.name)}</span><span class="val">${d.show(r)}</span></li>`}).join(''):'<li class="ld">Nobody is on this board yet. Make a profile and play to get on it.</li>';
- list.querySelectorAll('li[data-id]').forEach(li=>{const go=()=>showTab('profile',li.dataset.id);li.onclick=go;li.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}});
+ list.querySelectorAll('li[data-id]').forEach(li=>{const go=()=>openProfile(li.dataset.id);li.onclick=go;li.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}});
 }
 
 /* ---- profile ---- */
@@ -1370,21 +1394,29 @@ function renderAuth(b){
   if(!/^\d{4,8}$/.test(pin)){err.textContent='Your PIN must be 4 to 8 digits.';return}
   if(create&&pin!==$('#pfPin2').value){err.textContent="The two PINs don't match.";return}
   err.textContent='';go.disabled=true;go.textContent=create?'Creating…':'Signing in…';
-  try{if(create)await GP.create(name,pin,pick);else await GP.signIn(name,pin);pfView=null;chip();if(homeTab==='profile')renderTab()}
+  try{if(create)await GP.create(name,pin,pick);else await GP.signIn(name,pin);pfView=null;chip();if(pfOpen())renderProfile($('#pBody'))}
   catch(x){err.textContent=netMsg(x);go.disabled=false;go.textContent=create?'Create profile':'Sign in'}};
 }
-function pfCard(p,mine){return `<div class="pf-card"><img class="big" src="${charImg(p.avatar)}" alt=""><div class="pfid"><h2>${esc(p.name)}</h2><p class="note">Joined ${fmtDate(p.created_at)}</p></div>${mine?'<div class="actions"><button type="button" class="sec" id="pfChar">Change character</button><button type="button" class="sec" id="pfOut">Sign out</button></div>':''}</div>${mine?'<div class="chargrid pfbox" id="pfChars" hidden></div>':''}`}
+function pfCard(p,mine){return `<div class="pf-card"><img class="big" src="${charImg(p.avatar)}" alt=""><div class="pfid"><h2>${esc(p.name)}</h2><p class="note">Joined ${fmtDate(p.created_at)}</p></div>${mine?'<div class="actions"><button type="button" class="sec" id="pfRen">Change name</button><button type="button" class="sec" id="pfChar">Change character</button><button type="button" class="sec" id="pfOut">Sign out</button></div>':''}</div>${mine?`<form class="pfbox pform pren" id="pfRenBox" hidden><label>New name<input id="pfNewName" maxlength="20" autocomplete="off" spellcheck="false" value="${esc(p.name)}"></label><label>Your PIN<input id="pfRenPin" type="password" inputmode="numeric" maxlength="8" autocomplete="current-password" placeholder="To confirm it's you"></label><div class="perr" id="pfRenErr" role="alert"></div><div class="actions" style="margin-top:0"><button id="pfRenGo">Save name</button><button type="button" class="sec" id="pfRenNo">Cancel</button></div></form><div class="chargrid pfbox" id="pfChars" hidden></div>`:''}`}
 async function renderMine(b,m){
  b.innerHTML=pfCard(m,true)+'<div id="pfStats"><p class="note">Loading stats…</p></div>';
- $('#pfChar').onclick=()=>{const g=$('#pfChars');g.hidden=!g.hidden;if(!g.hidden)charGrid(g,GP.me().avatar,async c=>{try{await GP.setAvatar(c);chip();b.querySelector('.big').src=charImg(c)}catch(e){}})};
- $('#pfOut').onclick=async e=>{const x=e.currentTarget;if(!x.classList.contains('sure')){x.classList.add('sure');x.textContent='Click again to sign out';setTimeout(()=>{if(x.isConnected){x.classList.remove('sure');x.textContent='Sign out'}},3000);return}x.disabled=true;await GP.signOut();chip();pfMode='signin';renderTab()};
+ $('#pfRen').onclick=()=>{const f=$('#pfRenBox');f.hidden=!f.hidden;$('#pfChars').hidden=true;if(!f.hidden){$('#pfRenErr').textContent='';$('#pfNewName').focus();$('#pfNewName').select()}};
+ $('#pfRenNo').onclick=()=>{$('#pfRenBox').hidden=true};
+ $('#pfRenPin').addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g,'')});
+ $('#pfRenBox').onsubmit=async e=>{e.preventDefault();const err=$('#pfRenErr'),go=$('#pfRenGo'),name=$('#pfNewName').value.trim().replace(/\s+/g,' '),pin=$('#pfRenPin').value;
+  if(name.length<2||name.length>20||!/^[A-Za-z0-9 _.'-]+$/.test(name)){err.textContent="Names are 2 to 20 letters, numbers, spaces or _ . ' -";return}
+  if(name===GP.me().name){err.textContent="That's already your name.";return}
+  if(!/^\d{4,8}$/.test(pin)){err.textContent='Type your PIN to confirm.';return}
+  err.textContent='';go.disabled=true;go.textContent='Saving…';
+  try{await GP.rename(name,pin);chip();renderProfile(b)}catch(x){err.textContent=netMsg(x);go.disabled=false;go.textContent='Save name'}};
+ $('#pfChar').onclick=()=>{const g=$('#pfChars');g.hidden=!g.hidden;$('#pfRenBox').hidden=true;if(!g.hidden)charGrid(g,GP.me().avatar,async c=>{try{await GP.setAvatar(c);chip();b.querySelector('.big').src=charImg(c)}catch(e){}})};
+ $('#pfOut').onclick=async e=>{const x=e.currentTarget;if(!x.classList.contains('sure')){x.classList.add('sure');x.textContent='Click again to sign out';setTimeout(()=>{if(x.isConnected){x.classList.remove('sure');x.textContent='Sign out'}},3000);return}x.disabled=true;await GP.signOut();chip();pfMode='signin';renderProfile(b)};
  try{await GP.flush()}catch(e){}
  let p;try{p=await GP.profile(m.id)}catch(e){const s=$('#pfStats');if(s)s.innerHTML=`<p class="note">${esc(netMsg(e))}</p>`;return}
  const s=$('#pfStats');if(!s||!p)return;s.innerHTML=statsHTML(p);
 }
 async function renderPublic(b,id){
- b.innerHTML='<button type="button" class="back" id="pfBack">← Leaderboards</button><div id="pfPub"><p class="note">Loading…</p></div>';
- $('#pfBack').onclick=()=>{pfView=null;showTab('leaderboards')};
+ b.innerHTML='<div id="pfPub"><p class="note">Loading…</p></div>';
  let p;try{p=await GP.profile(id)}catch(e){const x=$('#pfPub');if(x)x.innerHTML=`<p class="note">${esc(netMsg(e))}</p>`;return}
  const x=$('#pfPub');if(!x)return;x.innerHTML=p?pfCard(p,false)+statsHTML(p):'<p class="note">That profile no longer exists.</p>';
 }
@@ -1400,15 +1432,17 @@ function statsHTML(p){
  return `<section class="stcard wide"><h3>Badges</h3>${badges.length?`<div class="badges">${badges.map(x=>`<span class="badge">${esc(x.badge)}</span>`).join('')}</div>`:'<p class="note" style="margin:0">No badges yet.</p>'}</section><div class="statgrid">`+
  card('<span class="gold">Gweebillion</span>',[['Answers found',`${nz(gb.found_count)} / ${totalAnswers()}`],['Rounds played',nz(rounds.main)+nz(rounds.dlc)+nz(rounds.wong)],['Single prompts played',nz(rounds.pick)],['Prompts answered',nz(gb.prompts)],['Total points',nz(gb.points).toLocaleString()],['Best main-game score',best.main!=null?best.main:'—'],['Best DLC score',best.dlc!=null?best.dlc:'—'],['Best Wong Pack score',best.wong!=null?best.wong:'—'],['Best overall verdict',gb.best_verdict!=null&&O[gb.best_verdict]?esc(O[gb.best_verdict].name):'—'],
   ...O.slice().reverse().map(t=>[t===GAME.wrong?'Times you were a '+esc(t.name):esc(t.name)+' answers',nz(tiers[t.name])]),['Perfect rounds',nz(gb.perfect_rounds)],['Wrong answers typed',nz(gb.wrong_guesses)],['Skipped',nz(gb.skipped)],['Ran out of time',nz(gb.timeouts)],['Prompts under Zhucks Curse',nz(gb.cursed_prompts)],['Zhucks Curse switched on',nz(gb.curse_on)],['DLC unlocked',yes(gb.dlc_unlocked)],['Wong Pack unlocked',yes(gb.wong_unlocked)],['Time played',fmtDur(gb.seconds)]])+
- card('Gweeble',[['Fastest speedrun',fmtMs(gw.best_time)],['Speedruns finished',nz(gw.runs_completed)],['Speedruns started',nz(gw.runs_started)],['Speedruns under a minute',nz(gw.sub_minute)],['Last speedrun',fmtMs(gw.last_time)],['Rounds played',nz(gw.rounds_played)],['Rounds won',nz(gw.rounds_won)],['Win rate',pctTxt(nz(gw.rounds_won),nz(gw.rounds_played))],['Current win streak',nz(gw.streak)],['Best win streak',nz(gw.best_streak)],['Won in 1 / 2 / 3 guesses',[1,2,3].map(i=>nz((gw.won_in||{})[i])).join(' / ')],['Total guesses',nz(gw.guesses)],['Different Fathers found',nz(gw.fathers_count)],['Secrets found',nz(gw.secrets_count)],['Most-found Father',most(gw.found_by)],['Times Z was summoned',nz(gw.z_summoned)],['Endless rounds',nz(gw.endless_rounds)],['Time played',fmtDur(gw.seconds)]])+
+ card('Gweeble',[['Fastest speedrun',fmtMs(gw.best_time)],['Top 10 speedruns',Array.isArray(gw.top_times)&&gw.top_times.length?gw.top_times.map(x=>fmtMs(x.t)).join(', '):'—'],['Speedruns finished',nz(gw.runs_completed)],['Speedruns started',nz(gw.runs_started)],['Speedruns under a minute',nz(gw.sub_minute)],['Last speedrun',fmtMs(gw.last_time)],['Rounds played',nz(gw.rounds_played)],['Rounds won',nz(gw.rounds_won)],['Win rate',pctTxt(nz(gw.rounds_won),nz(gw.rounds_played))],['Current win streak',nz(gw.streak)],['Best win streak',nz(gw.best_streak)],['Won in 1 / 2 / 3 guesses',[1,2,3].map(i=>nz((gw.won_in||{})[i])).join(' / ')],['Total guesses',nz(gw.guesses)],['Different Fathers found',nz(gw.fathers_count)],['Secrets found',nz(gw.secrets_count)],['Most-found Father',most(gw.found_by)],['Times Z was summoned',nz(gw.z_summoned)],['Endless rounds',nz(gw.endless_rounds)],['Time played',fmtDur(gw.seconds)]])+
  card('sWongdle',[['Daily played',nz(wd.daily_played)],['Daily won',`${nz(wd.daily_won)} (${pctTxt(nz(wd.daily_won),nz(wd.daily_played))})`],['Current Daily streak',nz(wd.daily_streak)],['Best Daily streak',nz(wd.daily_best_streak)],['Daily wins on clip 1–6',dist(wd.daily_dist)],['Practice played',nz(wd.practice_played)],['Practice won',`${nz(wd.practice_won)} (${pctTxt(nz(wd.practice_won),nz(wd.practice_played))})`],['Best Practice streak',nz(wd.practice_best_streak)],['Practice wins on clip 1–6',dist(wd.practice_dist)],['Different songs named',nz(wd.songs_count)],['Secret songs found',nz(wd.secrets_count)],["Wins under Zolan's Curse",nz(wd.cursed_wins)],["Zolan's Curse switched on",nz(wd.curse_on)],['Guesses made',nz(wd.guesses)],['Wrong guesses',nz(wd.wrong)],['Skips',nz(wd.skips)],['Time played',fmtDur(wd.seconds)]])+
  card('Gwibble',[['All-time points',nz(gx.points).toLocaleString()],['Games finished',nz(gx.games)],['Wins',`${nz(gx.wins)} (${pctTxt(nz(gx.wins),nz(gx.games))})`],['Top-3 finishes',nz(gx.podiums)],['Best game score',nz(gx.best_game)],['Words guessed',nz(gx.words_guessed)],['Best single guess',nz(gx.best_guess)+' pts'],['Turns drawn',nz(gx.turns_drawn)],['Times your drawing was guessed',nz(gx.drawing_guesses)],['Drawings everyone guessed',nz(gx.perfect_drawings)],['Close guesses',nz(gx.close_guesses)],['Messages sent',nz(gx.messages)],['Games hosted',nz(gx.games_hosted)],['Time played',fmtDur(gx.seconds)]])+
  card('Gweeba Avenue',[['Joined',fmtDate(p.created_at)],['Total time played',fmtDur(time)],['Songs played on the radio',nz(hub.songs)],['Gweebillion opened',nz(opens.gweebillion)],['Gweeble opened',nz(opens.gweeble)],['sWongdle opened',nz(opens.wongdle)],['Gwibble opened',nz(opens.gwibble)]])+'</div>';
 }
-if(GPok()){GP.onChange(()=>{chip();if(!curApp&&homeTab==='profile'&&$('#tabBody'))renderTab()});
- GP.onStats(st=>{const s=$('#pfStats'),m=GP.me();if(s&&m&&!pfView&&homeTab==='profile')s.innerHTML=statsHTML({...m,stats:st,badges:[...s.querySelectorAll('.badge')].map(x=>({badge:x.textContent}))})});
+if(GPok()){GP.onChange(()=>{chip();if(pfOpen()&&!pfView)renderProfile($('#pBody'))});
+ GP.onStats(st=>{const s=$('#pfStats'),m=GP.me();if(s&&m&&!pfView&&pfOpen())s.innerHTML=statsHTML({...m,stats:st,badges:[...s.querySelectorAll('.badge')].map(x=>({badge:x.textContent}))})});
  GP.clock('gweebillion',()=>!curApp&&$('#topName').textContent==='Gweebillion');GP.clock('hub',()=>!curApp&&$('#topName').textContent==='Gweeba Avenue')}
-$('#pChip').onclick=()=>showTab('profile');chip();
+$('#pChip').onclick=()=>openProfile();chip();
+$('#pClose').onclick=closeProfile;$('#pModal').addEventListener('mousedown',e=>{if(e.target.id==='pModal')closeProfile()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&pfOpen()){e.preventDefault();e.stopPropagation();closeProfile()}},true);
 /* ================= Online members (Discord-style member list) =================
    Each open hub checks in on a Supabase Realtime "presence" channel. Nothing is stored:
    when a tab closes or loses connection, its entry disappears on its own. */
@@ -1441,7 +1475,7 @@ function memberLists(){
  const known=new Map((ON.players||[]).map(p=>[p.id,p]));const prof=new Map(),guests=[];let newcomer=false;
  for(const arr of Object.values(ON.state||{}))for(const p of arr||[]){
   if(!p||typeof p!=='object')continue;
-  if(typeof p.pid==='string'&&typeof p.name==='string'){if(ON.players&&!known.has(p.pid))newcomer=true;const o=prof.get(p.pid);if(!o||(o.idle&&!p.idle)||(!!o.idle===!!p.idle&&(+p.at||0)>(+o.at||0)))prof.set(p.pid,p)}
+  if(typeof p.pid==='string'&&typeof p.name==='string'){if(ON.players&&(!known.has(p.pid)||known.get(p.pid).name!==p.name))newcomer=true;const o=prof.get(p.pid);if(!o||(o.idle&&!p.idle)||(!!o.idle===!!p.idle&&(+p.at||0)>(+o.at||0)))prof.set(p.pid,p)}
   else guests.push(p)}
  const online=[...prof.entries()].map(([id,p])=>{const k=known.get(id);return{id,name:k?k.name:String(p.name).slice(0,20),avatar:k?k.avatar:p.avatar,game:GAME_NAMES[p.game]?p.game:'',idle:!!p.idle}}).sort((a,b)=>a.name.localeCompare(b.name,undefined,{sensitivity:'base'}));
  const offline=(ON.players||[]).filter(p=>!prof.has(p.id));
@@ -1467,7 +1501,7 @@ function renderMembers(){
   if(L.guests.length)h+=`<h4>Guests — ${L.guests.length}</h4>`+L.guests.slice(0,30).map(p=>memRow({game:GAME_NAMES[p.game]?p.game:'',idle:!!p.idle},'guest')).join('')+(L.guests.length>30?`<p class="mnote">and ${L.guests.length-30} more</p>`:'')}
  if(L.offline.length)h+=`<h4>Offline — ${L.offline.length}</h4>`+L.offline.map(p=>memRow(p,'off')).join('');
  el.innerHTML=h;
- el.querySelectorAll('button.mem').forEach(x=>x.onclick=()=>{if(!wideMembers())setMembersOpen(false);showTab('profile',x.dataset.id)});
+ el.querySelectorAll('button.mem').forEach(x=>x.onclick=()=>{if(!wideMembers())setMembersOpen(false);openProfile(x.dataset.id)});
 }
 $('#mToggle').onclick=()=>setMembersOpen(!document.body.classList.contains('mopen'));
 $('#mShade').onclick=()=>setMembersOpen(false);
