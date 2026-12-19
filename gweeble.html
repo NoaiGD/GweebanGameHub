@@ -197,8 +197,10 @@ button:focus-visible{outline:2px solid var(--blurple);outline-offset:2px}
 <div class="freakwin" id="freakwin" role="dialog" aria-label="Congratulations. You Freak."><img src="assets/freakwin.jpg" alt=""><p>Congratulations. You Freak.</p></div>
 <div class="zpic" id="zpic" aria-hidden="true"><img src="assets/son.jpg" alt=""></div>
 
+<script src="assets/profile.js?v=1"></script>
 <script>
 {
+const gpT=o=>{try{if(window.GP)GP.track("gweeble",o)}catch(e){}};if(window.GP)GP.clock("gweeble");
 const NAMES=["Wong","Bourbon","Greg","Jon","Poor","Snow","Charcoal","Alex","Danger","Geometry","Jweeba","Neb","Tyler","Gravy"];
 const HIDDEN=["Z","Freak","Sauce"];
 const COLORS=["#c27c0e","#7b3fb0","#2f8f5b","#b8432f","#1f7aa8","#5865f2","#3c3f45","#a83265","#d0612a","#4b9e9b","#6a4fd8","#2b8a3e","#8a6d3b","#9c5a1c"];
@@ -296,20 +298,25 @@ function shake(){const r=$("curRow");if(r){r.classList.remove("shake");void r.of
 function submit(){
   if(done)return;
   if(!cur.length){toast("Type a name first");shake();return}
-  if(run.mode==="run"&&!run.start){run.start=Date.now();saveRun()}
+  if(run.mode==="run"&&!run.start){run.start=Date.now();saveRun();gpT({add:{runs_started:1}})}
   const s=score(cur);guesses.push(s);
   [...cur].forEach((c,i)=>{if(s.letters[i]==="y")keyState[c]="y";else if(!keyState[c])keyState[c]="g"});
   cur="";
-  if(s.g==="Z"&&(guesses.length===1||s.win))son();
+  if(s.g==="Z"&&(guesses.length===1||s.win)){son();gpT({add:{z_summoned:1}})}
   if(s.win||guesses.length>=MAX_GUESS){
     done=true;stats.played++;
-    const nm=secret[0]+secret.slice(1).toLowerCase();
+    const nm=secret[0]+secret.slice(1).toLowerCase(),wasEnded=!!run.end;
     if(s.win){stats.won++;stats.streak++;stats.best=Math.max(stats.best||0,stats.streak);found.add(nm);store.set("father-found",[...found]);
       if(run.mode==="run"&&allFound()&&!run.end){run.end=Date.now();saveRun();const t=run.end-run.start;if(run.start&&(stats.fastest==null||t<stats.fastest))stats.fastest=t;if(secret!=="Z")setTimeout(showModal,1400)}
       $("endText").innerHTML=`You found <span class="fa">Father</span> <b>${nm}</b> in ${guesses.length} ${guesses.length===1?"guess":"guesses"}.`;}
     else{stats.streak=0;$("endText").innerHTML=`Out of guesses. It was <span class="fa">Father</span> <b>${nm}</b>.`;
       const d=$("doom");d.style.transition="";setTimeout(()=>d.classList.add("show"),600);}
     store.set("father-stats",stats);
+    {const o={add:{rounds_played:1,guesses:guesses.length,[s.win?"rounds_won":"rounds_lost"]:1},streak:[{k:"streak",b:"best_streak",win:s.win}]};
+     if(run.mode==="endless")o.add.endless_rounds=1;
+     if(s.win){const sec=HIDDEN.includes(nm);o.add["won_in."+guesses.length]=1;if(!sec)o.add["found_by."+nm]=1;o.union={[sec?"secrets":"fathers"]:[nm]};
+      if(run.mode==="run"&&!wasEnded&&run.end&&run.start){const t=run.end-run.start;o.add.runs_completed=1;o.min={best_time:t};o.set={last_time:t};if(t<60000)o.add.sub_minute=1}}
+     gpT(o)}
     $("end").classList.add("show");$("endEndless").hidden=!(run.mode==="run"&&run.end);
   }
   render();renderKb();

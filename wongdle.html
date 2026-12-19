@@ -214,7 +214,9 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #c79b
   <div class="lp" id="lp" hidden><button type="button" class="lpbtn" id="lpPlay" aria-label="Play or pause"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5l11 7-11 7z"/></svg></button><div class="lpmid"><div class="lptop"><b id="lpTitle"></b><span id="lpTime">0:00 / 0:00</span></div><input type="range" id="lpSeek" min="0" max="1000" value="0" step="1" aria-label="Seek through the song"></div><button type="button" class="lpx" id="lpStop" aria-label="Stop">✕</button></div>
   <div class="albums" id="albums"></div>
 </div></div>
+<script src="assets/profile.js?v=1"></script>
 <script>
+const gpT=o=>{try{if(window.GP)GP.track("wongdle",o)}catch(e){}};if(window.GP)GP.clock("wongdle");
 {
 /* ============ SONG LIST ============
    Every Wong song is a guessable title. Only songs with a file can be the answer.
@@ -380,6 +382,11 @@ function renderStats(){
 function finish(w){
   done=true;won=w;if(w&&song.secret)markSecret(song.t);
   {const st=curStats();st.played++;if(w){st.won++;st.streak++;st.best=Math.max(st.best,st.streak);st.dist[guesses.length-1]++}else st.streak=0;store.set(mode==='daily'?'wongdle-stats':'wongdle-practice-stats',st)}
+  {const n=guesses.length,sk=guesses.filter(g=>g.skip).length,wr=guesses.filter(g=>!g.skip&&!g.ok).length,p=mode==='daily'?'daily':'practice';
+   const o={add:{[p+'_played']:1,guesses:n-sk,wrong:wr,skips:sk},streak:[{k:p+'_streak',b:p+'_best_streak',win:w}]};
+   if(w){o.add[p+'_won']=1;o.add[p+'_dist.'+n]=1;o.union={songs:[song.t]};if(song.secret)o.union.secrets=[song.t];if(isDeep())o.add.cursed_wins=1}
+   if(mode==='daily')o.guard={last_daily:today()};
+   gpT(o)}
   saveDaily();render();
 }
 function guess(t){
@@ -453,7 +460,7 @@ function applyVol(){const shown=gMuted?0:gVol,v=shown/100;au.volume=v;zolanHorn.
 $('gVol').addEventListener('input',e=>{gVol=+e.target.value;gMuted=false;applyVol()});
 $('gMute').onclick=()=>{if(!gVol){gVol=60;gMuted=false}else gMuted=!gMuted;applyVol()};
 applyVol();
-$('deep').onclick=()=>{const on=!isDeep();try{localStorage.setItem('wongdle-deep-curse',on?'1':'0')}catch(e){}stopClip();setRate();deepUI(true);if(on){zolanHorn.currentTime=0;zolanHorn.play().catch(()=>{})}else zolanHorn.pause()};
+$('deep').onclick=()=>{const on=!isDeep();if(on)gpT({add:{curse_on:1}});try{localStorage.setItem('wongdle-deep-curse',on?'1':'0')}catch(e){}stopClip();setRate();deepUI(true);if(on){zolanHorn.currentTime=0;zolanHorn.play().catch(()=>{})}else zolanHorn.pause()};
 deepUI(false);setRate();
 $('listen').onclick=()=>{if(playing){stopClip();return}onEnd=stopClip;playSeg(0,0,()=>{$('listen').textContent='Pause'})};
 au.addEventListener('ended',()=>{if(segKind==='au')stopClip()});

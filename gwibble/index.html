@@ -48,7 +48,12 @@
   #charGrid button:hover { transform: scale(1.06); }
   #charGrid button.active { border-color: var(--accent); background: #2a3657; }
   #charGrid img { width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none; }
-  #profilePreview .player { max-width: 220px; }
+  #profilePreview .player { max-width: 240px; }
+  #charGrid button { position: relative; }
+  #charGrid button.mine::after { content: '★'; position: absolute; top: -7px; right: -7px; width: 20px; height: 20px; border-radius: 50%;
+    background: #f5c542; color: #1e1f22; font-size: 12px; font-weight: 800; display: grid; place-items: center; }
+  .profnote { font-size: 13px; color: var(--muted); margin: -2px 0 2px; }
+  #nameInput[readonly] { opacity: .85; cursor: default; }
   #overlay .bigavatar { width: 110px; height: 110px; object-fit: contain; filter: drop-shadow(0 4px 8px rgba(0,0,0,.5)); }
   #overlay ol li { display: flex; align-items: center; gap: 10px; margin: 4px 0; }
   #overlay ol .avatar { width: 34px; height: 34px; }
@@ -156,7 +161,8 @@
   <a class="homelink" href="../" title="Back to Gweeba Avenue"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>Gweeba Avenue</a>
   <h1><img class="guy" src="../assets/gwibble-guy.png" alt="">Gwibble</h1>
   <div class="card">
-    <input id="nameInput" maxlength="16" placeholder="Your name">
+    <input id="nameInput" maxlength="20" placeholder="Your name">
+    <div class="profnote" id="profNote"></div>
     <div class="charlabel">Pick your character</div>
     <div id="charGrid"></div>
     <div class="charlabel">How you'll look in the player list</div>
@@ -225,6 +231,7 @@
 </div>
 
 <script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
+<script src="../assets/profile.js?v=1"></script>
 <script>
 /* =====================================================================
    BUILT-IN WORD SETS — edit freely. Players can also make their own
@@ -314,9 +321,9 @@ function broadcast(msg, exceptId) {   // host only
 function setStatus(t) { $('status').textContent = t; }
 
 function getName() {
-  const n = $('nameInput').value.trim().slice(0, 16);
+  const n = $('nameInput').value.trim().slice(0, 20);
   if (!n) { setStatus('Enter a name first.'); return null; }
-  localStorage.setItem('gwibbleName', n);
+  if (!(window.GP && GP.me())) localStorage.setItem('gwibbleName', n);
   return n;
 }
 
@@ -405,7 +412,7 @@ function hostHandle(from, m) {
   switch (m.t) {
     case 'join': {
       if (p) return;
-      const name = String(m.name || 'Player').slice(0, 16);
+      const name = String(m.name || 'Player').slice(0, 20);
       G.players.push({ id: from, name, char: CHARS.includes(m.char) ? m.char : CHARS[0], score: 0, guessed: false });
       sysChat(`${name} joined.`);
       sendTo(from, { t: 'history', ops: G.ops });
@@ -608,18 +615,54 @@ function clientHandle(m) {
   lastHostMsg = Date.now();
   switch (m.t) {
     case 'ping':    sendToHost({ t: 'ping' }); break;
-    case 'state':
+    case 'state': {
       if (m.phase !== 'drawing') myWord = null;
       if (m.phase !== 'choosing') myChoices = [];
-      view = m; render(); break;
-    case 'chat':    addChat(m); break;
+      const prev = view; view = m; render(); statsOnState(prev, m); break;
+    }
+    case 'chat':    addChat(m); if (m.kind === 'close') gpT({ add: { close_guesses: 1 } }); break;
     case 'op':      applyOp(m.o); break;
     case 'clear':   clearBoard(); break;
     case 'history': clearBoard(); m.ops.forEach(applyOp); break;
     case 'choices': myChoices = m.words; render(); break;
-    case 'word':    myWord = m.word; render(); break;
+    case 'word':
+      if (view.phase === 'drawing' && view.drawerId !== myId) {
+        const me = (view.players || []).find(p => p.id === myId);
+        gpT({ add: { words_guessed: 1 } }); gpGuessFrom = me ? me.score : null;
+      }
+      myWord = m.word; render(); break;
   }
 }
+
+/* ====================== PROFILE STATS ===============================
+   Only saved for players signed in to a Gweeban profile. Each player records their own. */
+const gpT = o => { try { if (window.GP) GP.track('gwibble', o); } catch (e) {} };
+let gpGuessFrom = null;
+function statsOnState(prev, m) {
+  if (!window.GP || !GP.me()) return;
+  const players = m.players || [];
+  if (m.phase === 'drawing' && prev.phase !== 'drawing' && m.drawerId === myId) gpT({ add: { turns_drawn: 1 } });
+  if (m.phase === 'reveal' && prev.phase === 'drawing' && prev.drawerId === myId) {
+    const others = players.filter(p => p.id !== myId), n = others.filter(p => p.guessed).length;
+    if (others.length) gpT({ add: { drawing_guesses: n, ...(n === others.length ? { perfect_drawings: 1 } : {}) } });
+  }
+  if (gpGuessFrom != null) {
+    const me = players.find(p => p.id === myId);
+    if (me && me.score > gpGuessFrom) { gpT({ max: { best_guess: me.score - gpGuessFrom } }); gpGuessFrom = null; }
+  }
+  if (m.phase === 'gameover' && ['choosing', 'drawing', 'reveal'].includes(prev.phase) && players.length >= 2) {
+    const me = players.find(p => p.id === myId);
+    if (me) {
+      const top = Math.max(...players.map(p => p.score)), above = players.filter(p => p.score > me.score).length;
+      const add = { games: 1, points: me.score };
+      if (me.score === top && top > 0) add.wins = 1;
+      if (above < 3) add.podiums = 1;
+      if (isHost) add.games_hosted = 1;
+      gpT({ add, max: { best_game: me.score } });
+    }
+  }
+}
+if (window.GP) GP.clock('gwibble');
 
 /* ============================ CANVAS ================================ */
 const board = $('board'), ctx = board.getContext('2d', { willReadFrequently: true });
@@ -871,7 +914,7 @@ function playerRow(p, rank, f = {}) {
 }
 
 function renderPreview() {
-  const name = $('nameInput').value.trim().slice(0, 16) || 'Your name';
+  const name = $('nameInput').value.trim().slice(0, 20) || 'Your name';
   $('profilePreview').replaceChildren(playerRow({ name, char: myChar, score: 0 }, 1, { me: true }));
 }
 
@@ -1123,7 +1166,7 @@ $('codeInput').addEventListener('keydown', e => { if (e.key === 'Enter') joinRoo
 $('chatForm').addEventListener('submit', e => {
   e.preventDefault();
   const t = $('chatInput').value.trim();
-  if (t) sendToHost({ t: 'chat', text: t });
+  if (t) { sendToHost({ t: 'chat', text: t }); gpT({ add: { messages: 1 } }); }
   $('chatInput').value = '';
 });
 window.addEventListener('pagehide', () => { if (peer) peer.destroy(); });
@@ -1133,14 +1176,35 @@ document.querySelectorAll('.homelink').forEach(a => a.addEventListener('click', 
 }));
 function buildCharGrid() {
   const g = $('charGrid'); g.innerHTML = '';
+  const prof = window.GP && GP.me();
   CHARS.forEach(id => {
-    const b = el('button', { className: id === myChar ? 'active' : '', title: 'Pick this character', type: 'button' },
-                 el('img', { src: charSrc(id), alt: '' }));
-    b.onclick = () => { myChar = id; localStorage.setItem('gwibbleChar', id); buildCharGrid(); renderPreview(); };
+    const mine = prof && prof.avatar === id;
+    const b = el('button', { className: (id === myChar ? 'active' : '') + (mine ? ' mine' : ''), type: 'button',
+                 title: mine ? 'Your profile character' : 'Pick this character' }, el('img', { src: charSrc(id), alt: '' }));
+    b.onclick = () => { myChar = id; if (!(window.GP && GP.me())) localStorage.setItem('gwibbleChar', id); buildCharGrid(); renderPreview(); };
     g.append(b);
   });
 }
-buildCharGrid();
+// Signed-in players use their profile name, and start each visit as their profile character
+let profSeen = null;
+function applyProfile() {
+  const m = window.GP && GP.me(), ni = $('nameInput'), note = $('profNote');
+  if (m) {
+    ni.value = m.name; ni.readOnly = true; ni.title = 'Your profile name';
+    if (profSeen !== m.id + m.avatar) { profSeen = m.id + m.avatar; myChar = m.avatar; }
+    note.textContent = `Signed in as ${m.name}. ★ is your profile character; picking another only changes it for this game.`;
+  } else {
+    if (profSeen) {
+      profSeen = null; ni.value = localStorage.getItem('gwibbleName') || '';
+      const c = localStorage.getItem('gwibbleChar'); if (CHARS.includes(c)) myChar = c;
+    }
+    ni.readOnly = false; ni.title = '';
+    note.textContent = window.GP ? 'Playing as a guest. Make a profile on the Gweeba Avenue home page to save your stats.' : '';
+  }
+  buildCharGrid(); renderPreview();
+}
+applyProfile();
+if (window.GP) GP.onChange(applyProfile);
 $('nameInput').addEventListener('input', renderPreview);
 renderPreview();
 buildTools();

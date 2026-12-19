@@ -288,10 +288,57 @@ body.cursed .heartbeat{opacity:1;animation:beat 1.4s ease-in-out infinite}
 .fmini.anyq{justify-content:flex-end;color:#6d6f78;font-size:11px;font-weight:600}
 @media(max-width:520px){.fmini{width:84px}.fmini small{min-width:30px}}
 .folder .flock{margin:0;padding:16px 16px 12px;color:#949ba4;font-size:14px}
+/* profiles & leaderboards */
+.top .pchip{margin-left:auto;display:flex;align-items:center;gap:8px;min-height:38px;padding:3px 14px 3px 3px;border-radius:999px;background:var(--raised);color:var(--head);font-weight:700;font-size:14px;max-width:46vw}
+.top .pchip:hover{background:#43454c}.top .pchip.out{padding:3px 16px}
+.top .pchip img{width:32px;height:32px;border-radius:50%;background:var(--app);object-fit:contain;flex:none}
+.top .pchip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.htabs{display:flex;gap:2px;margin:14px 0 0;border-bottom:1px solid var(--line);overflow-x:auto}
+.htabs button{background:none;color:var(--soft);min-height:42px;padding:6px 16px;border-radius:8px 8px 0 0;border-bottom:3px solid transparent;flex:none}
+.htabs button:hover{background:rgba(255,255,255,.04);color:var(--ink)}
+.htabs button.on{color:var(--head);border-bottom-color:var(--accent)}
+.home .pick{margin:16px 0 0}
+.lbpick{display:flex;gap:6px;flex-wrap:wrap;margin:18px 0 4px}
+.lbpick button{min-height:36px;padding:4px 16px;background:var(--raised);color:var(--ink);border-radius:999px;font-size:14px}
+.lbpick button:hover{background:#43454c}.lbpick button.on{background:var(--accent);color:#fff}
+.lbcap{margin:6px 0 0}
+.lb{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:6px}
+.lb li{display:grid;grid-template-columns:34px 44px minmax(0,1fr) auto;align-items:center;gap:12px;padding:8px 14px 8px 8px;border-radius:10px;background:var(--raised);cursor:pointer;border:2px solid transparent}
+.lb li:hover{background:#43454c}.lb li.me{border-color:var(--accent)}
+.lb li.ld{display:block;cursor:default;color:var(--soft);padding:14px}.lb li.ld:hover{background:var(--raised)}
+.lb .rk{font-weight:800;font-size:18px;color:var(--soft);text-align:center;font-variant-numeric:tabular-nums}
+.lb .rk.r1{color:#f5c542}.lb .rk.r2{color:#c9ced6}.lb .rk.r3{color:#d08b4c}
+.lb img{width:44px;height:44px;border-radius:50%;background:var(--app);object-fit:contain}
+.lb .nm{font-weight:700;color:var(--head);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lb .val{font-weight:800;font-size:18px;font-variant-numeric:tabular-nums;color:var(--head);text-align:end;line-height:1.2}
+.lb .val small{display:block;font-weight:600;color:var(--soft);font-size:12px}
+.pfh{margin-top:22px}
+.pform{display:grid;gap:12px;max-width:480px;margin-top:16px}
+.pform label,.pflab{font-size:13px;font-weight:700;color:var(--soft);display:grid;gap:6px}
+.pform input{flex:none;width:100%}
+.perr{color:#f28b82;font-weight:600;min-height:1.5em;font-size:14px}
+.pswitch{background:none;color:#00a8fc;padding:0;min-height:0;font-weight:600;font-size:14px}.pswitch:hover{background:none;text-decoration:underline}
+.chargrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.chargrid[hidden]{display:none}
+.chargrid button{aspect-ratio:1;min-height:0;padding:3px;background:var(--app);border:2px solid var(--line);border-radius:10px;transition:transform .1s}
+.chargrid button:hover{background:var(--app);transform:scale(1.06)}.chargrid button.on{border-color:var(--accent);background:#2a3657}
+.chargrid img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none}
+.pfbox{margin-top:10px;background:var(--raised);padding:10px;border-radius:12px}
+.pf-card{display:flex;align-items:center;flex-wrap:wrap;gap:18px;margin-top:18px;background:var(--raised);border-radius:12px;padding:18px}
+.pf-card .big{width:96px;height:96px;border-radius:50%;background:var(--app);object-fit:contain;flex:none}
+.pf-card .pfid{flex:1 1 160px}.pf-card h2{margin:0;overflow-wrap:anywhere}.pf-card .note{margin:2px 0 0}.pf-card .actions{margin:0}
+.pf-card button.sure{background:#a12d2f}
+.statgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px;align-items:start}
+.stcard{background:var(--raised);border-radius:12px;padding:16px 18px}.stcard.wide{margin-top:14px}
+.stcard h3{margin:0 0 10px;color:var(--head);font-size:18px}
+.stcard dl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 12px;margin:0;font-size:14px}
+.stcard dt{color:var(--soft)}.stcard dd{margin:0;text-align:end;font-weight:700;color:var(--head);font-variant-numeric:tabular-nums}
+.badges{display:flex;flex-wrap:wrap;gap:8px}.badge{background:var(--app);border-radius:999px;padding:4px 12px;font-weight:700;font-size:14px}
+@media(max-width:600px){.statgrid{grid-template-columns:1fr}.chargrid{grid-template-columns:repeat(5,minmax(0,1fr))}.top .pchip span{max-width:28vw}.lb li{grid-template-columns:28px 38px minmax(0,1fr) auto;gap:8px}.lb img{width:38px;height:38px}}
 </style>
 </head>
 <body>
-<header class="top"><span class="hash">#</span><button class="toplink" id="toHome" aria-label="Back to all games"><span class="gold" id="topName">Gweeba Avenue</span></button></header>
+<header class="top"><span class="hash">#</span><button class="toplink" id="toHome" aria-label="Back to all games"><span class="gold" id="topName">Gweeba Avenue</span></button><button class="pchip out" id="pChip" type="button"><span>Sign in</span></button></header>
 <div class="music" id="music" hidden><button class="mbtn" id="mPlay" aria-label="Mute music" title="Mute / unmute"><svg id="mIcoOn" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg id="mIcoOff" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" hidden><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 9.5l5 5m0-5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><div class="mtxt"><small id="mLabel">Wong</small><span id="mTitle">Click anywhere to play</span></div><input class="mvol" style="min-height:0;height:4px;padding:0;border:0;flex:none" id="mVol" type="range" min="0" max="100" step="1" value="35" aria-label="Music volume" title="Volume"><button class="mbtn" id="mNext" aria-label="Next song" title="Next song"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M5 5l9 7-9 7zM16 5h3v14h-3z"/></svg></button></div>
 <div class="gwframe" id="gwFrame" hidden></div>
 <div class="heartbeat" aria-hidden="true"></div>
@@ -304,6 +351,7 @@ body.cursed .heartbeat{opacity:1;animation:beat 1.4s ease-in-out infinite}
   <div class="panel" id="panel" aria-live="polite"></div>
 </div>
 
+<script src="assets/profile.js?v=1"></script>
 <script>
 /* ================== YOUR CONTENT GOES HERE ==================
    rarity = % of players you expect to give that answer (lower = rarer).
@@ -1106,10 +1154,10 @@ const foundAll=()=>{try{return JSON.parse(localStorage.getItem(FOUNDKEY))||{}}ca
 function markFound(n,l){if(!n)return;const f=foundAll(),a=f[n]||(f[n]=[]);if(a.includes(l))return;a.push(l);try{localStorage.setItem(FOUNDKEY,JSON.stringify(f))}catch(e){}}
 const foundIn=(f,n)=>{const p=P[n-1];if(!p||p.any)return 0;const ok=new Set(p.e.map(x=>x.l));return new Set((f[n]||[]).filter(l=>ok.has(l))).size};
 const pct=(a,b)=>b?Math.floor(a/b*100):0;
-const MODE_TAG={dlc:'DLC',wong:'Wong Pack',pick:'Single prompt'};const N=()=>GAME.order.length;const DLCKEY='gweebillion-dlc';const dlcOpen=()=>{try{return localStorage.getItem(DLCKEY)==='1'}catch(e){return false}};const unlockDlc=()=>{try{localStorage.setItem(DLCKEY,'1')}catch(e){}S.dlcSession=true};const WONGKEY='gweebillion-wong';const wongOpen=()=>{try{return localStorage.getItem(WONGKEY)==='1'}catch(e){return false}};const wongOk=()=>wongOpen()||!!S.wongSession;const unlockWong=()=>{try{localStorage.setItem(WONGKEY,'1')}catch(e){}S.wongSession=true};
+const MODE_TAG={dlc:'DLC',wong:'Wong Pack',pick:'Single prompt'};const N=()=>GAME.order.length;const DLCKEY='gweebillion-dlc';const dlcOpen=()=>{try{return localStorage.getItem(DLCKEY)==='1'}catch(e){return false}};const unlockDlc=()=>{try{localStorage.setItem(DLCKEY,'1')}catch(e){}S.dlcSession=true;gpT('gweebillion',{set:{dlc_unlocked:true}})};const WONGKEY='gweebillion-wong';const wongOpen=()=>{try{return localStorage.getItem(WONGKEY)==='1'}catch(e){return false}};const wongOk=()=>wongOpen()||!!S.wongSession;const unlockWong=()=>{try{localStorage.setItem(WONGKEY,'1')}catch(e){}S.wongSession=true;gpT('gweebillion',{set:{wong_unlocked:true}})};
 
 const APPS={gweeble:['gweeble.html','Gweeble'],wongdle:['wongdle.html','sWongdle'],gwibble:['gwibble/index.html','Gwibble']};let curApp=null;
-function openApp(name,extra){const w=$('#gwFrame');let f=w.querySelector('iframe[data-app="'+name+'"]');if(!f){f=document.createElement('iframe');f.src=APPS[name][0]+(extra||'');f.title=APPS[name][1];f.dataset.app=name;w.appendChild(f)}w.querySelectorAll('iframe').forEach(x=>x.style.display=x===f?'':'none');curApp=name;w.hidden=false;document.body.classList.add('ingweeble');document.body.classList.toggle('inwongdle',name==='wongdle');if(name==='wongdle'){musicDuck(true);try{f.contentWindow.postMessage('wongdle-show','*')}catch(e){}}document.documentElement.style.overflow='hidden';try{location.hash=name}catch(e){}setTimeout(()=>{try{f.focus();f.contentWindow.focus()}catch(e){}},50)}
+function openApp(name,extra){gpT('hub',{add:{['opens.'+name]:1}});const w=$('#gwFrame');let f=w.querySelector('iframe[data-app="'+name+'"]');if(!f){f=document.createElement('iframe');f.src=APPS[name][0]+(extra||'');f.title=APPS[name][1];f.dataset.app=name;w.appendChild(f)}w.querySelectorAll('iframe').forEach(x=>x.style.display=x===f?'':'none');curApp=name;w.hidden=false;document.body.classList.add('ingweeble');document.body.classList.toggle('inwongdle',name==='wongdle');if(name==='wongdle'){musicDuck(true);try{f.contentWindow.postMessage('wongdle-show','*')}catch(e){}}document.documentElement.style.overflow='hidden';try{location.hash=name}catch(e){}setTimeout(()=>{try{f.focus();f.contentWindow.focus()}catch(e){}},50)}
 function openGweeble(){openApp('gweeble')}
 function closeGweeble(){const wd=$('#gwFrame').querySelector('iframe[data-app="wongdle"]');if(wd)try{wd.contentWindow.postMessage('wongdle-hide','*')}catch(e){}if(curApp==='wongdle')musicDuck(false);curApp=null;$('#gwFrame').hidden=true;document.body.classList.remove('ingweeble','inwongdle');document.documentElement.style.overflow='';try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}home()}
 window.addEventListener('message',e=>{if(e.data==='gweeba-home')closeGweeble()});
@@ -1118,18 +1166,20 @@ let musicSwap=()=>{},musicDuck=()=>{};const CURSEKEY='gweeba-zhucks-curse';let c
 const cursed=()=>{try{return localStorage.getItem(CURSEKEY)==='1'}catch(e){return curseMem}};
 const SECS=()=>cursed()?5:GAME.secondsPerPrompt;
 function toggleCurse(){const on=!cursed();curseMem=on;try{localStorage.setItem(CURSEKEY,on?'1':'0')}catch(e){}
- if(on){const o=$('#hurt');o.classList.remove('on');void o.offsetWidth;o.classList.add('on')}
+ if(on){gpT('gweebillion',{add:{curse_on:1}});const o=$('#hurt');o.classList.remove('on');void o.offsetWidth;o.classList.add('on')}
  document.body.classList.toggle('cursed',on);musicSwap();home();const m=$('#curseMsg');if(m){m.textContent=on?'The curse is upon you. Every prompt now lasts 5 seconds. Click again to lift it.':'The curse is lifted. Prompts are back to '+GAME.secondsPerPrompt+' seconds.';m.classList.add('flash')}}
-function home(){document.body.classList.remove('answering');clearInterval(S.timer);(S.endT||[]).forEach(clearTimeout);$('#topName').textContent='Gweeba Avenue';
+function home(tab){homeTab=typeof tab==='string'?tab:'games';document.body.classList.remove('answering');clearInterval(S.timer);(S.endT||[]).forEach(clearTimeout);$('#topName').textContent='Gweeba Avenue';
  const O=[GAME.wrong,...GAME.tiers];
- $('#panel').innerHTML=`<div class="home"><h1 class="gold">Gweeba Avenue</h1><p>Pick your goop.</p>
+ const tabs=`<div class="htabs" role="tablist">${[['games','Games'],['leaderboards','Leaderboards'],['profile','Profile']].map(([k,n])=>`<button type="button" role="tab" aria-selected="${k===homeTab}" data-tab="${k}" class="${k===homeTab?'on':''}">${n}</button>`).join('')}</div>`;
+ if(homeTab!=='games'){$('#panel').innerHTML=`<div class="home"><h1 class="gold">Gweeba Avenue</h1>${tabs}<div id="tabBody"></div></div>`;document.querySelectorAll('.htabs button').forEach(x=>x.onclick=()=>showTab(x.dataset.tab));renderTab();return}
+ $('#panel').innerHTML=`<div class="home"><h1 class="gold">Gweeba Avenue</h1>${tabs}<div id="tabBody"><p class="pick">Pick your goop.</p>
  <div class="games">
   <div class="game"><div class="art pips">${O.map(t=>`<i style="background:${t.color}"></i>`).join('')}</div><h2><span class="gold">Gweebillion</span></h2><p>Name the answer nobody else would. Rare answers rise, common ones fall from grace.</p><button class="go gb" id="playGb">Play Gweebillion</button></div>
   <div class="game"><div class="art tiles"><span class="g">F</span><span class="y">A</span><span>T</span><span class="g">H</span><span>E</span><span class="y">R</span></div><h2>Gweeble</h2><p>Guess the Father, one letter at a time.</p><button class="go" id="playGw">Play Gweeble</button></div>
   <div class="game"><div class="art wave">${[6,14,22,30,18,26,34,20,12,28,16,8].map(v=>`<i style="height:${v}px"></i>`).join('')}<img src="assets/wong.jpg" alt=""></div><h2>sWongdle</h2><p>Name the Wong song from the shortest clip.</p><button class="go wd" id="playWd">Play sWongdle</button></div>
   <div class="game"><div class="art swatches">${['#e74c3c','#f1c40f','#2ecc71','#3498db','#9b59b6','#1e1f22'].map(c=>`<i style="background:${c}"></i>`).join('')}<img src="assets/gwibble-guy.png" alt=""></div><h2>Gwibble</h2><p>Gweebans require a 4th-dimensional scribbl, hence the Gwibble.</p><button class="go gwb" id="playGwb">Play Gwibble</button></div>
- </div><div class="cursewrap"><button class="curse${cursed()?' on':''}" id="curse" aria-pressed="${cursed()}">${cursed()?'Zhucks Curse · active':'Zhucks Curse'}</button><p class="cursemsg" id="curseMsg">${cursed()?'Every prompt lasts 5 seconds. Click again to lift it.':''}</p></div></div>`;
- $('#playGb').onclick=intro;$('#playGw').onclick=openGweeble;$('#playWd').onclick=()=>openApp('wongdle');$('#playGwb').onclick=()=>openApp('gwibble');$('#curse').onclick=toggleCurse}
+ </div><div class="cursewrap"><button class="curse${cursed()?' on':''}" id="curse" aria-pressed="${cursed()}">${cursed()?'Zhucks Curse · active':'Zhucks Curse'}</button><p class="cursemsg" id="curseMsg">${cursed()?'Every prompt lasts 5 seconds. Click again to lift it.':''}</p></div></div></div>`;document.querySelectorAll('.htabs button').forEach(x=>x.onclick=()=>showTab(x.dataset.tab));
+ $('#playGb').onclick=()=>{gpT('hub',{add:{'opens.gweebillion':1}});intro()};$('#playGw').onclick=openGweeble;$('#playWd').onclick=()=>openApp('wongdle');$('#playGwb').onclick=()=>openApp('gwibble');$('#curse').onclick=toggleCurse}
 function folderProg(ids,f){let got=0,all=0;for(const n of ids){const p=P[n-1];if(!p||p.any)continue;all+=new Set(p.e.map(x=>x.l)).size;got+=foundIn(f,n)}
  const v=pct(got,all);return `<div class="fprog" title="Answers found across this folder"><div class="bar"><i style="width:${got?Math.max(v,1):0}%"></i></div><span><b>${got&&!v?'<1':v}%</b> · ${got} / ${all} answers found</span></div>`}
 function promptProg(n,f){const p=P[n-1];if(p.any)return '<span class="fmini anyq">Any answer</span>';
@@ -1153,10 +1203,12 @@ function showGal(p){document.body.classList.toggle('galq',!!p.gal);$('#galL').in
  const half=Math.ceil(pics.length/2);$('#galL').innerHTML=pics.slice(0,half).map(btn).join('');$('#galR').innerHTML=pics.slice(half).map(btn).join('');const row=$('#galRow');if(row)row.innerHTML=pics.map(btn).join('')}
 document.addEventListener('click',e=>{const b=e.target.closest('.gal button,.galrow button');if(b){const x=$('#galBox');x.querySelector('img').src=b.dataset.src;x.hidden=false;return}if(e.target.closest('#galBox')){$('#galBox').hidden=true;const i=$('#in');if(i)i.focus({preventScroll:true})}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#galBox').hidden){$('#galBox').hidden=true;const i=$('#in');if(i)i.focus({preventScroll:true})}});
-function hurt(raw){const o=$('#hurt');o.classList.remove('on');void o.offsetWidth;o.classList.add('on');const pn=$('#panel');pn.classList.remove('shake');void pn.offsetWidth;pn.classList.add('shake');const i=$('#in');i.value='';i.focus({preventScroll:true});const w=$('#wrong');if(w){const s=document.createElement('span');s.textContent=raw;w.appendChild(s)}}
+function hurt(raw){gpT('gweebillion',{add:{wrong_guesses:1}});const o=$('#hurt');o.classList.remove('on');void o.offsetWidth;o.classList.add('on');const pn=$('#panel');pn.classList.remove('shake');void pn.offsetWidth;pn.classList.add('shake');const i=$('#in');i.value='';i.focus({preventScroll:true});const w=$('#wrong');if(w){const s=document.createElement('span');s.textContent=raw;w.appendChild(s)}}
 function submit(raw){if(S.busy)return;const p=S.list[S.i];raw=String(raw).trim();const e=(raw||p.any)?match(p,raw):null;if(raw&&!e&&S.left>0){hurt(raw);return}S.busy=true;clearInterval(S.timer);document.body.classList.remove('answering');$('#galBox').hidden=true;
  if(e&&!p.any)markFound(P.indexOf(p)+1,e.l);
- const r=e?{p,raw,e,t:tierOf(e.r)}:{p,raw,t:GAME.wrong,why:S.left<=0?'Out of time.':'Skipped.'};S.res.push(r);showRes(r)}
+ const r=e?{p,raw,e,t:tierOf(e.r)}:{p,raw,t:GAME.wrong,why:S.left<=0?'Out of time.':'Skipped.'};S.res.push(r);
+ {const a={prompts:1,['tiers.'+r.t.name]:1};if(!e)a[S.left<=0?'timeouts':'skipped']=1;if(cursed())a.cursed_prompts=1;gpT('gweebillion',e&&!p.any?{add:a,union:{found:{[P.indexOf(p)+1]:[e.l]}}}:{add:a})}
+ showRes(r)}
 const ORDER=()=>[GAME.wrong,...GAME.tiers];
 const rankOf=t=>ORDER().indexOf(t);
 const ladder=(t,anim)=>ORDER().map((x,i)=>`<li class="${i<=rankOf(t)?'on':''} ${x===t?'me':''}" style="--c:${x.color};--dl:${(anim?(typeof anim==='number'?anim:1.4):0)+i*.3}s"><i></i><span>${esc(x.name)}</span></li>`).join('');
@@ -1191,6 +1243,7 @@ const cyrb53=(str,seed=7)=>{let h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;for(let i=
 const keyHTML=()=>P.map((p,i)=>`<details class="ans"><summary><span>${i+1}. ${esc(p.q)}</span><span class="your" style="color:var(--soft)">${p.any?'any answer':p.e.length+' answers'}</span></summary>${p.any?'<p class="note">Any answer made you One in a Gweebillion. Everything is beneath a Z. Even nothing.</p>':''}<ul class="list">${[...p.e].sort((a,b)=>a.r-b.r).map(a=>`<li><span>${esc(a.l)}</span><span style="color:${tierOf(a.r).color}">${esc(tierOf(a.r).name)}</span></li>`).join('')}</ul></details>`).join('');
 function end(){document.body.classList.remove('answering');(S.endT||[]).forEach(clearTimeout);S.endT=[];const max=S.list.length*Math.max(...GAME.tiers.map(t=>t.points));const text=`${GAME.title}${MODE_TAG[S.mode]?' '+MODE_TAG[S.mode]:''}: ${total()}/${max}\n`+S.res.map(r=>r.t.name).join(', ');
  const scored=S.res.filter(r=>!r.p.any),avg=scored.length?scored.reduce((s,r)=>s+r.t.points,0)/scored.length:0,O=ORDER();let fk=0;GAME.finalCutoffs.forEach((c,i)=>{if(avg>=c&&i<O.length-1)fk=i});if(S.res.every(r=>r.t===O[O.length-1]))fk=O.length-1;const ft=O[fk];const earnedW=S.mode==='dlc'&&total()>=GAME.wongUnlockPoints;const justWong=earnedW&&!wongOk();if(earnedW)unlockWong();const earned=S.mode==='main'&&total()>=GAME.dlcUnlockPoints;const justUnlocked=earned&&!(dlcOpen()||S.dlcSession);if(earned)unlockDlc();
+ {const o={add:{['rounds.'+S.mode]:1,points:total()}};if(S.mode!=='pick'){o.max={['best.'+S.mode]:total(),best_verdict:fk};if(fk===O.length-1)o.add.perfect_rounds=1}gpT('gweebillion',o)}
  $('#panel').innerHTML=`<div class="fin"><div class="meter" id="meter"><div class="fill" id="fill"></div>${O.map((x,i)=>[x,i]).reverse().map(([x,i])=>`<div class="seg" style="--c:${x.color}"><span class="${x.shimmer?'gold':''}">${esc(x.name)}</span><small>${i===O.length-1?'every prompt':GAME.finalCutoffs[i]+'+ avg'}</small></div>`).join('')}</div>
  <div class="verdict" id="verdict" style="--tc:${ft.color}"><div class="pre">Overall, you are${ft.prefix.endsWith(' a')?' a':''}</div><div class="nm"><span class="${ft.shimmer?'gold':''}">${esc(ft.name)}</span></div><p class="note">${total()} / ${max} points · ${avg.toFixed(1)} per prompt</p></div></div>
  ${justWong?'<div class="dlcwin wongwin"><b>Wong Expansion Pack unlocked</b><span>Wong has opened his vault. Find the purple button on the Gweebillion start screen.</span></div>':''}${justUnlocked?'<div class="dlcwin"><b class="gold">DLC unlocked</b><span>'+GAME.dlcOrder.length+' bonus prompts are waiting. Only the freakiest get in.</span></div>':''}
@@ -1207,7 +1260,7 @@ const au=new Audio();au.preload='none';const KEYV='gweeba-music-volume';let vol=
 const box=$('#music'),title=$('#mTitle');box.hidden=false;
 const shuffle=()=>{const q=TRACKS.map((_,i)=>i);for(let i=q.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[q[i],q[j]]=[q[j],q[i]]}if(q[0]===cur&&q.length>1)[q[0],q[1]]=[q[1],q[0]];return q};
 const ui=()=>{const lb=$('#mLabel');if(lb)lb.textContent=TRACKS===CURSED?'Wong · Cursed':'Wong';box.classList.toggle('off',muted);$('#mIcoOn').style.display=muted?'none':'';$('#mIcoOff').style.display=muted?'':'none';$('#mPlay').setAttribute('aria-label',muted?'Unmute music':'Mute music');if(cur<0)title.textContent=muted?'Music off':'Click anywhere to play';else title.textContent=TRACKS[cur][0]+(muted?' (muted)':'')};
-const next=()=>{if(!queue.length)queue=shuffle();cur=queue.shift();au.src='assets/music/'+TRACKS[cur][1]+'.mp3';ui();if(!muted)au.play().catch(()=>{})};
+const next=()=>{if(!queue.length)queue=shuffle();cur=queue.shift();gpT('hub',{add:{songs:1}});au.src='assets/music/'+TRACKS[cur][1]+'.mp3';ui();if(!muted)au.play().catch(()=>{})};
 au.addEventListener('ended',next);au.addEventListener('error',()=>setTimeout(next,500));
 let ducked=false;const kick=()=>{if(started||muted||document.body.classList.contains('inwongdle'))return;started=true;next()};musicDuck=on=>{if(on){if(!au.paused){ducked=true;au.pause()}title.textContent='Paused for sWongdle'}else{if(ducked&&!muted)au.play().catch(()=>{});ducked=false;ui()}};
 document.addEventListener('pointerdown',kick,{capture:true});document.addEventListener('keydown',kick,{capture:true});
@@ -1219,8 +1272,112 @@ vs.addEventListener('input',()=>{vol=+vs.value;au.volume=vol/100;paint();try{loc
 musicSwap=()=>{const want=cursed()?CURSED:NORMAL;if(want===TRACKS)return;TRACKS=want;queue=[];cur=-1;box.classList.toggle('cursed',TRACKS===CURSED);if(started&&!muted)next();else{au.pause();au.removeAttribute('src');ui()}};box.classList.toggle('cursed',TRACKS===CURSED);
 ui();}
 
+/* ================= Profiles & leaderboards ================= */
+const gpT=(g,o)=>{try{if(window.GP)GP.track(g,o)}catch(e){}};
+const GPok=()=>!!window.GP;
+const charImg=id=>'assets/chars/'+(/^c\d\d$/.test(id||'')?id:'c01')+'.webp';
+const CHAR_IDS=['c01','c02','c03','c04','c05','c06','c07','c08','c09','c10','c11','c12','c13','c14'];
+let homeTab='games',lbGame='gweebillion',pfView=null,pfMode='create';
+const nz=v=>+v||0;
+const fmtMs=ms=>{if(ms==null)return'—';const t=Math.floor(ms/100),d=t%10,sec=Math.floor(t/10)%60,m=Math.floor(t/600)%60,h=Math.floor(t/36000);const ss=String(sec).padStart(2,'0');return h?`${h}:${String(m).padStart(2,'0')}:${ss}.${d}`:`${m}:${ss}.${d}`};
+const fmtDur=s=>{s=nz(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?`${h}h ${m}m`:m?`${m}m`:s?'under 1m':'0m'};
+const fmtDate=d=>{try{return new Date(d).toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'})}catch(e){return'—'}};
+const pctTxt=(a,b)=>b?Math.round(a/b*100)+'%':'—';
+const totalAnswers=()=>P.reduce((n,p)=>n+(p.any?0:new Set(p.e.map(x=>x.l)).size),0);
+const netMsg=e=>/fetch|network|load failed/i.test(e&&e.message||'')?"Couldn't reach the server. Check your connection and try again.":(e&&e.message)||'Something went wrong.';
+
+function chip(){const c=$('#pChip');if(!c)return;const m=GPok()&&GP.me();c.classList.toggle('out',!m);c.innerHTML=m?`<img src="${charImg(m.avatar)}" alt=""><span>${esc(m.name)}</span>`:'<span>Sign in</span>';c.setAttribute('aria-label',m?'Your profile':'Sign in or make a profile')}
+function showTab(t,view){if(curApp)closeGweeble();homeTab=t;if(t==='profile')pfView=view||null;home(t)}
+function renderTab(){const b=$('#tabBody');if(!b)return;document.querySelectorAll('.htabs button').forEach(x=>x.classList.toggle('on',x.dataset.tab===homeTab));
+ if(homeTab==='leaderboards')renderLB(b);else if(homeTab==='profile')renderProfile(b)}
+
+/* ---- leaderboards ---- */
+const LBDEF={
+ gweebillion:{name:'Gweebillion',cap:()=>`Total answers found, out of ${totalAnswers()}.`,keep:r=>r.v>0,sort:(a,b)=>b.v-a.v,show:r=>`${r.v}<small>${pctTxt(r.v,totalAnswers())}</small>`},
+ gweeble:{name:'Gweeble',cap:()=>'Fastest full speedrun: every Father and every secret.',keep:r=>r.v>0,sort:(a,b)=>a.v-b.v,show:r=>`${fmtMs(r.v)}<small>${nz(r.n)} run${nz(r.n)===1?'':'s'} finished</small>`},
+ wongdle:{name:'sWongdle',cap:()=>'Current Daily streak.',keep:r=>true,sort:(a,b)=>b.v-a.v||nz(b.b)-nz(a.b),show:r=>`${r.v}<small>best ${nz(r.b)}</small>`},
+ gwibble:{name:'Gwibble',cap:()=>'All-time points from finished games.',keep:r=>r.v>0,sort:(a,b)=>b.v-a.v,show:r=>`${r.v.toLocaleString()}<small>${nz(r.w)} win${nz(r.w)===1?'':'s'} · ${nz(r.n)} game${nz(r.n)===1?'':'s'}</small>`}
+};
+async function renderLB(b){
+ const g=lbGame,d=LBDEF[g];
+ b.innerHTML=`<div class="lbpick">${Object.entries(LBDEF).map(([k,x])=>`<button type="button" data-g="${k}" class="${k===g?'on':''}">${x.name}</button>`).join('')}</div><p class="note lbcap">${esc(d.cap())}</p><ol class="lb" id="lbList"><li class="ld">Loading…</li></ol>`;
+ b.querySelectorAll('.lbpick button').forEach(x=>x.onclick=()=>{lbGame=x.dataset.g;renderLB(b)});
+ const list=$('#lbList');
+ if(!GPok()){list.innerHTML="<li class=\"ld\">Leaderboards couldn't load. Refresh the page to try again.</li>";return}
+ let rows;try{rows=await GP.leaderboard(g)}catch(e){if(lbGame===g&&list.isConnected)list.innerHTML=`<li class="ld">${esc(netMsg(e))}</li>`;return}
+ if(lbGame!==g||!list.isConnected)return;
+ rows=rows.filter(r=>typeof r.v==='number'&&d.keep(r)).sort(d.sort);
+ const me=GP.me();let rk=0,prev=null;
+ list.innerHTML=rows.length?rows.map((r,i)=>{if(prev===null||d.sort(prev,r)!==0)rk=i+1;prev=r;return `<li data-id="${esc(r.id)}" class="${me&&me.id===r.id?'me':''}" tabindex="0" role="button" aria-label="${esc(r.name)}, rank ${rk}"><span class="rk r${rk}">${rk}</span><img src="${charImg(r.avatar)}" alt=""><span class="nm">${esc(r.name)}</span><span class="val">${d.show(r)}</span></li>`}).join(''):'<li class="ld">Nobody is on this board yet. Make a profile and play to get on it.</li>';
+ list.querySelectorAll('li[data-id]').forEach(li=>{const go=()=>showTab('profile',li.dataset.id);li.onclick=go;li.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}});
+}
+
+/* ---- profile ---- */
+function charGrid(el,cur,onPick){el.innerHTML=CHAR_IDS.map(id=>`<button type="button" data-c="${id}" class="${id===cur?'on':''}" aria-label="Character ${+id.slice(1)}"><img src="${charImg(id)}" alt=""></button>`).join('');
+ el.querySelectorAll('button').forEach(x=>x.onclick=()=>{el.querySelectorAll('button').forEach(y=>y.classList.toggle('on',y===x));onPick(x.dataset.c)})}
+function renderProfile(b){const m=GPok()&&GP.me();if(pfView&&(!m||pfView!==m.id))return renderPublic(b,pfView);pfView=null;if(!m)return renderAuth(b);renderMine(b,m)}
+function renderAuth(b){
+ if(!GPok()){b.innerHTML="<p class=\"note\">Profiles couldn't load. Refresh the page to try again.</p>";return}
+ const create=pfMode==='create';let pick=CHAR_IDS[Math.floor(Math.random()*CHAR_IDS.length)];
+ b.innerHTML=`<h2 class="pfh">${create?'Make your profile':'Sign in to your profile'}</h2>
+ <p class="note" style="margin:0">${create?"Pick a name nobody else has and a PIN you'll remember. Use the same name and PIN to sign in on your other devices.":'Enter the name and PIN you made your profile with.'}</p>
+ <form class="pform" id="pf">
+  <label>Name<input id="pfName" maxlength="20" autocomplete="username" spellcheck="false" placeholder="2 to 20 characters"></label>
+  <label>PIN<input id="pfPin" type="password" inputmode="numeric" maxlength="8" autocomplete="${create?'new-password':'current-password'}" placeholder="4 to 8 digits"></label>
+  ${create?'<label>Confirm PIN<input id="pfPin2" type="password" inputmode="numeric" maxlength="8" autocomplete="new-password" placeholder="The same PIN again"></label><div class="pflab">Pick your character<div class="chargrid" id="pfChars"></div></div>':''}
+  <div class="perr" id="pfErr" role="alert"></div>
+  <div class="actions" style="margin-top:0"><button id="pfGo">${create?'Create profile':'Sign in'}</button></div>
+ </form>
+ <p class="note">${create?'Already made one? ':'New here? '}<button type="button" class="pswitch" id="pfSwitch">${create?'Sign in instead':'Make a profile'}</button></p>`;
+ if(create)charGrid($('#pfChars'),pick,c=>{pick=c});
+ $('#pfSwitch').onclick=()=>{pfMode=create?'signin':'create';renderAuth(b);$('#pfName').focus()};
+ $('#pfPin').addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g,'')});if(create)$('#pfPin2').addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g,'')});
+ $('#pf').onsubmit=async e=>{e.preventDefault();const err=$('#pfErr'),go=$('#pfGo');const name=$('#pfName').value.trim().replace(/\s+/g,' '),pin=$('#pfPin').value;
+  if(name.length<2||name.length>20||!/^[A-Za-z0-9 _.'-]+$/.test(name)){err.textContent="Names are 2 to 20 letters, numbers, spaces or _ . ' -";return}
+  if(!/^\d{4,8}$/.test(pin)){err.textContent='Your PIN must be 4 to 8 digits.';return}
+  if(create&&pin!==$('#pfPin2').value){err.textContent="The two PINs don't match.";return}
+  err.textContent='';go.disabled=true;go.textContent=create?'Creating…':'Signing in…';
+  try{if(create)await GP.create(name,pin,pick);else await GP.signIn(name,pin);pfView=null;chip();if(homeTab==='profile')renderTab()}
+  catch(x){err.textContent=netMsg(x);go.disabled=false;go.textContent=create?'Create profile':'Sign in'}};
+}
+function pfCard(p,mine){return `<div class="pf-card"><img class="big" src="${charImg(p.avatar)}" alt=""><div class="pfid"><h2>${esc(p.name)}</h2><p class="note">Joined ${fmtDate(p.created_at)}</p></div>${mine?'<div class="actions"><button type="button" class="sec" id="pfChar">Change character</button><button type="button" class="sec" id="pfOut">Sign out</button></div>':''}</div>${mine?'<div class="chargrid pfbox" id="pfChars" hidden></div>':''}`}
+async function renderMine(b,m){
+ b.innerHTML=pfCard(m,true)+'<div id="pfStats"><p class="note">Loading stats…</p></div>';
+ $('#pfChar').onclick=()=>{const g=$('#pfChars');g.hidden=!g.hidden;if(!g.hidden)charGrid(g,GP.me().avatar,async c=>{try{await GP.setAvatar(c);chip();b.querySelector('.big').src=charImg(c)}catch(e){}})};
+ $('#pfOut').onclick=async e=>{const x=e.currentTarget;if(!x.classList.contains('sure')){x.classList.add('sure');x.textContent='Click again to sign out';setTimeout(()=>{if(x.isConnected){x.classList.remove('sure');x.textContent='Sign out'}},3000);return}x.disabled=true;await GP.signOut();chip();pfMode='signin';renderTab()};
+ try{await GP.flush()}catch(e){}
+ let p;try{p=await GP.profile(m.id)}catch(e){const s=$('#pfStats');if(s)s.innerHTML=`<p class="note">${esc(netMsg(e))}</p>`;return}
+ const s=$('#pfStats');if(!s||!p)return;s.innerHTML=statsHTML(p);
+}
+async function renderPublic(b,id){
+ b.innerHTML='<button type="button" class="back" id="pfBack">← Leaderboards</button><div id="pfPub"><p class="note">Loading…</p></div>';
+ $('#pfBack').onclick=()=>{pfView=null;showTab('leaderboards')};
+ let p;try{p=await GP.profile(id)}catch(e){const x=$('#pfPub');if(x)x.innerHTML=`<p class="note">${esc(netMsg(e))}</p>`;return}
+ const x=$('#pfPub');if(!x)return;x.innerHTML=p?pfCard(p,false)+statsHTML(p):'<p class="note">That profile no longer exists.</p>';
+}
+function statsHTML(p){
+ const S=p.stats||{},gb=S.gweebillion||{},gw=S.gweeble||{},wd=S.wongdle||{},gx=S.gwibble||{},hub=S.hub||{};
+ const card=(t,rows)=>`<section class="stcard"><h3>${t}</h3><dl>${rows.filter(Boolean).map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl></section>`;
+ const yes=v=>v?'Yes':'No';
+ const O=[GAME.wrong,...GAME.tiers],tiers=gb.tiers||{},best=gb.best||{},rounds=gb.rounds||{};
+ const dist=o=>[1,2,3,4,5,6].map(i=>nz((o||{})[i])).join(' / ');
+ const most=o=>{const e=Object.entries(o||{}).sort((a,b)=>b[1]-a[1])[0];return e?`${esc(e[0])} (${e[1]})`:'—'};
+ const opens=hub.opens||{},time=['gweebillion','gweeble','wongdle','gwibble','hub'].reduce((n,k)=>n+nz((S[k]||{}).seconds),0);
+ const badges=p.badges||[];
+ return `<section class="stcard wide"><h3>Badges</h3>${badges.length?`<div class="badges">${badges.map(x=>`<span class="badge">${esc(x.badge)}</span>`).join('')}</div>`:'<p class="note" style="margin:0">No badges yet.</p>'}</section><div class="statgrid">`+
+ card('<span class="gold">Gweebillion</span>',[['Answers found',`${nz(gb.found_count)} / ${totalAnswers()}`],['Rounds played',nz(rounds.main)+nz(rounds.dlc)+nz(rounds.wong)],['Single prompts played',nz(rounds.pick)],['Prompts answered',nz(gb.prompts)],['Total points',nz(gb.points).toLocaleString()],['Best main-game score',best.main!=null?best.main:'—'],['Best DLC score',best.dlc!=null?best.dlc:'—'],['Best Wong Pack score',best.wong!=null?best.wong:'—'],['Best overall verdict',gb.best_verdict!=null&&O[gb.best_verdict]?esc(O[gb.best_verdict].name):'—'],
+  ...O.slice().reverse().map(t=>[t===GAME.wrong?'Times you were a '+esc(t.name):esc(t.name)+' answers',nz(tiers[t.name])]),['Perfect rounds',nz(gb.perfect_rounds)],['Wrong answers typed',nz(gb.wrong_guesses)],['Skipped',nz(gb.skipped)],['Ran out of time',nz(gb.timeouts)],['Prompts under Zhucks Curse',nz(gb.cursed_prompts)],['Zhucks Curse switched on',nz(gb.curse_on)],['DLC unlocked',yes(gb.dlc_unlocked)],['Wong Pack unlocked',yes(gb.wong_unlocked)],['Time played',fmtDur(gb.seconds)]])+
+ card('Gweeble',[['Fastest speedrun',fmtMs(gw.best_time)],['Speedruns finished',nz(gw.runs_completed)],['Speedruns started',nz(gw.runs_started)],['Speedruns under a minute',nz(gw.sub_minute)],['Last speedrun',fmtMs(gw.last_time)],['Rounds played',nz(gw.rounds_played)],['Rounds won',nz(gw.rounds_won)],['Win rate',pctTxt(nz(gw.rounds_won),nz(gw.rounds_played))],['Current win streak',nz(gw.streak)],['Best win streak',nz(gw.best_streak)],['Won in 1 / 2 / 3 guesses',[1,2,3].map(i=>nz((gw.won_in||{})[i])).join(' / ')],['Total guesses',nz(gw.guesses)],['Different Fathers found',nz(gw.fathers_count)],['Secrets found',nz(gw.secrets_count)],['Most-found Father',most(gw.found_by)],['Times Z was summoned',nz(gw.z_summoned)],['Endless rounds',nz(gw.endless_rounds)],['Time played',fmtDur(gw.seconds)]])+
+ card('sWongdle',[['Daily played',nz(wd.daily_played)],['Daily won',`${nz(wd.daily_won)} (${pctTxt(nz(wd.daily_won),nz(wd.daily_played))})`],['Current Daily streak',nz(wd.daily_streak)],['Best Daily streak',nz(wd.daily_best_streak)],['Daily wins on clip 1–6',dist(wd.daily_dist)],['Practice played',nz(wd.practice_played)],['Practice won',`${nz(wd.practice_won)} (${pctTxt(nz(wd.practice_won),nz(wd.practice_played))})`],['Best Practice streak',nz(wd.practice_best_streak)],['Practice wins on clip 1–6',dist(wd.practice_dist)],['Different songs named',nz(wd.songs_count)],['Secret songs found',nz(wd.secrets_count)],["Wins under Zolan's Curse",nz(wd.cursed_wins)],["Zolan's Curse switched on",nz(wd.curse_on)],['Guesses made',nz(wd.guesses)],['Wrong guesses',nz(wd.wrong)],['Skips',nz(wd.skips)],['Time played',fmtDur(wd.seconds)]])+
+ card('Gwibble',[['All-time points',nz(gx.points).toLocaleString()],['Games finished',nz(gx.games)],['Wins',`${nz(gx.wins)} (${pctTxt(nz(gx.wins),nz(gx.games))})`],['Top-3 finishes',nz(gx.podiums)],['Best game score',nz(gx.best_game)],['Words guessed',nz(gx.words_guessed)],['Best single guess',nz(gx.best_guess)+' pts'],['Turns drawn',nz(gx.turns_drawn)],['Times your drawing was guessed',nz(gx.drawing_guesses)],['Drawings everyone guessed',nz(gx.perfect_drawings)],['Close guesses',nz(gx.close_guesses)],['Messages sent',nz(gx.messages)],['Games hosted',nz(gx.games_hosted)],['Time played',fmtDur(gx.seconds)]])+
+ card('Gweeba Avenue',[['Joined',fmtDate(p.created_at)],['Total time played',fmtDur(time)],['Songs played on the radio',nz(hub.songs)],['Gweebillion opened',nz(opens.gweebillion)],['Gweeble opened',nz(opens.gweeble)],['sWongdle opened',nz(opens.wongdle)],['Gwibble opened',nz(opens.gwibble)]])+'</div>';
+}
+if(GPok()){GP.onChange(()=>{chip();if(!curApp&&homeTab==='profile'&&$('#tabBody'))renderTab()});
+ GP.onStats(st=>{const s=$('#pfStats'),m=GP.me();if(s&&m&&!pfView&&homeTab==='profile')s.innerHTML=statsHTML({...m,stats:st,badges:[...s.querySelectorAll('.badge')].map(x=>({badge:x.textContent}))})});
+ GP.clock('gweebillion',()=>!curApp&&$('#topName').textContent==='Gweebillion');GP.clock('hub',()=>!curApp&&$('#topName').textContent==='Gweeba Avenue')}
+$('#pChip').onclick=()=>showTab('profile');chip();
 document.body.classList.toggle('cursed',cursed());
-$('#toHome').onclick=home;
+$('#toHome').onclick=()=>{if(curApp)closeGweeble();else home()};
 const relock=()=>{if(location.hash==='#lock-wong'){try{localStorage.removeItem(WONGKEY)}catch(e){}S.wongSession=false;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}return true}if(location.hash!=='#lock-dlc')return false;try{localStorage.removeItem(DLCKEY)}catch(e){}S.dlcSession=false;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}return true};relock();window.addEventListener('hashchange',()=>{if(relock())home()});
 if(location.hash==='#gweebillion')intro();else{home();if(location.hash==='#gweeble')openGweeble();else if(location.hash==='#wongdle')openApp('wongdle');else if(/^#gwibble(-[A-Za-z0-9]+)?$/.test(location.hash)){const c=location.hash.slice(9);openApp('gwibble',c?'#'+c:'')}}
 }
