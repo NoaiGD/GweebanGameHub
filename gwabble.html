@@ -81,22 +81,22 @@ input::placeholder{color:var(--soft)}
 #boardScroll{overflow:auto;border-radius:12px;max-width:100%;-webkit-overflow-scrolling:touch}
 #boardBox{width:min(100%,calc(100vh - 250px));min-width:280px;margin:0 auto;container-type:inline-size}
 #boardScroll.zoom #boardBox{width:175%;max-width:none}
-#board{display:grid;grid-template-columns:repeat(17,1fr);gap:2px;padding:4px;background:#1a1b1e;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.35);touch-action:manipulation}
-.cell{aspect-ratio:1;border-radius:12%;background:#3a3c42;position:relative;display:grid;place-items:center;font-size:calc(100cqw / 17 * .3);
+#board{display:grid;grid-template-columns:repeat(var(--n,17),1fr);gap:2px;padding:4px;background:#1a1b1e;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.35);touch-action:manipulation}
+.cell{aspect-ratio:1;border-radius:12%;background:#3a3c42;position:relative;display:grid;place-items:center;font-size:calc(100cqw / var(--n,17) * .3);
       font-weight:800;color:rgba(255,255,255,.75);cursor:pointer;letter-spacing:-.02em}
 .cell.TW{background:#9b3a3a}.cell.DW{background:#8a4a76}.cell.TL{background:#2f5f94}.cell.DL{background:#3e7b8a}
 .cell.mid{background:#8a4a76}
-.cell.mid::before{content:'★';font-size:calc(100cqw / 17 * .55);color:#ffd75e}
+.cell.mid::before{content:'★';font-size:calc(100cqw / var(--n,17) * .55);color:#ffd75e}
 .cell.nob{background:#3a3c42!important}.cell.nob::after{content:none!important}
 .cell.TW::after{content:'TW'}.cell.DW::after{content:'DW'}.cell.TL::after{content:'TL'}.cell.DL::after{content:'DL'}
 .cell.mid::after{content:none}
-.cell .t{position:absolute;inset:0;font-size:calc(100cqw / 17 * .56);z-index:1}
+.cell .t{position:absolute;inset:0;font-size:calc(100cqw / var(--n,17) * .56);z-index:1}
 .cell .t.last{box-shadow:inset 0 -2px 0 var(--tile-edge),0 0 0 2px #f5c542,0 0 8px 2px rgba(245,197,66,.55)}
 .cell .t.staged{box-shadow:inset 0 -2px 0 var(--tile-edge),0 0 0 2px #5865f2;touch-action:none;cursor:grab;z-index:2}
 .cell .t.staged.okmove{box-shadow:inset 0 -2px 0 var(--tile-edge),0 0 0 2px #23a55a}
 .cell .t.staged.badmove{box-shadow:inset 0 -2px 0 var(--tile-edge),0 0 0 2px #f23f43}
 .cell.cursor{outline:2px solid #00a8fc;outline-offset:-1px;z-index:3}
-.cell.cursor::after{content:'▶'!important;color:#00a8fc;font-size:calc(100cqw / 17 * .5)}
+.cell.cursor::after{content:'▶'!important;color:#00a8fc;font-size:calc(100cqw / var(--n,17) * .5)}
 .cell.cursor.down::after{content:'▼'!important}
 .cell.drop{outline:2px dashed #fff;outline-offset:-2px}
 
@@ -157,6 +157,8 @@ input::placeholder{color:var(--soft)}
 #log li.play b{color:var(--head)}
 #log li.jack{color:#ffd75e;font-weight:700}
 #log li.combo{color:#f5c542}
+#log li.bingo{color:#7ee2a8;font-weight:700}
+.dictnote{color:var(--soft);font-size:13px;margin:8px 0 0}
 #log li.sys{color:#8ea1ff}
 #log li.pass{color:var(--soft)}
 .rules{font-size:14px;padding-top:6px}
@@ -233,7 +235,7 @@ dialog .row{display:flex;justify-content:center;margin-top:12px}
   .chip{padding:3px 9px;font-size:13px}
   #board{gap:1px;padding:3px;border-radius:8px}
   .cell::after{font-size:0!important}
-  .cell.cursor::after{font-size:calc(100cqw / 17 * .5)!important}
+  .cell.cursor::after{font-size:calc(100cqw / var(--n,17) * .5)!important}
   #rack{gap:4px}
   #rack .t{width:calc((100vw - 60px) / 7.6);height:calc((100vw - 60px) / 7.6);font-size:calc((100vw - 60px) / 13)}
   #actions button{min-width:0;padding:8px 8px;font-size:14px}
@@ -320,40 +322,61 @@ dialog .row{display:flex;justify-content:center;margin-top:12px}
 <script>
 /* ============================ RULES =================================
    Everything about the board, tiles and scoring lives here.
-   Change the numbers in this section to tune the game.
+   There are two modes, picked by the host when setting up the room:
+     gweeban: only Gweeban words, big 17x17 board, 12-tile racks + 2 wildcards each, length bonuses and jackpots
+     classic: normal Scrabble (15x15 board, 7-tile racks, standard tiles and scores, 50-point bingo)
+              where every English word AND every Gweeban word counts
+   Change the numbers below to tune either mode.
    ===================================================================== */
 const RULES = (() => {
-  const N = 17;                   // board is N x N squares
-  const MID = (N - 1) / 2;        // the ★ centre square
-  const RACK = 12;                // letter tiles in each rack
-  const WILDS = 2;                // wildcard tiles each player gets for the whole game
-  const BAG_SIZE = 190;           // letter tiles in the bag at the start
-  const FATHER_COMBO = 20;        // extra points for FATHER + a Father name
-  // Points per letter. Common letters in the word bank are worth less.
-  const VALUES = { A:1, E:1, I:1, L:1, N:1, O:1, R:1, S:1, T:1,
-                   B:2, G:2, H:2, U:2, Y:2,
-                   C:3, D:3, F:3, K:3, M:3, P:3,
-                   V:4, W:4,
-                   J:8, X:8, Z:8, Q:10 };
-  // Extra points for a word's length. 13+ letters is a JACKPOT.
-  const LENGTH_BONUS = { 3:0, 4:0, 5:2, 6:4, 7:6, 8:9, 9:12, 10:16, 11:20, 12:25, 13:50, 14:65, 15:80 };
-  const JACKPOT_LEN = 13;
-
-  // Bonus squares, drawn for the top-left quarter and mirrored to the other three.
-  // TW = triple word, DW = double word, TL = triple letter, DL = double letter
-  const QUARTER = {
-    TW: [[0,0],[0,8]],
-    DW: [[1,1],[2,2],[3,3],[4,4],[8,8]],
-    TL: [[1,6],[5,5],[6,1]],
-    DL: [[0,4],[3,7],[2,5],[4,8],[7,3],[7,7],[5,2],[8,4]],
+  const MODES = {
+    gweeban: {
+      name: 'Gweeban words only',
+      N: 17,                  // board is N x N squares
+      RACK: 12,               // letter tiles in each rack
+      WILDS: 2,               // wildcards each player holds (not in the bag)
+      BAG_SIZE: 190,          // letter tiles in the bag, spread to match the word bank's letters
+      VALUES: { A:1, E:1, I:1, L:1, N:1, O:1, R:1, S:1, T:1, B:2, G:2, H:2, U:2, Y:2,
+                C:3, D:3, F:3, K:3, M:3, P:3, V:4, W:4, J:8, X:8, Z:8, Q:10 },
+      LENGTH_BONUS: { 3:0, 4:0, 5:2, 6:4, 7:6, 8:9, 9:12, 10:16, 11:20, 12:25, 13:50, 14:65, 15:80 },
+      JACKPOT_LEN: 13,        // words this long are a JACKPOT
+      BINGO: 0,
+      english: false,
+      // Bonus squares for the top-left quarter; mirrored to the other three
+      QUARTER: { TW: [[0,0],[0,8]], DW: [[1,1],[2,2],[3,3],[4,4],[8,8]], TL: [[1,6],[5,5],[6,1]],
+                 DL: [[0,4],[3,7],[2,5],[4,8],[7,3],[7,7],[5,2],[8,4]] },
+    },
+    classic: {
+      name: 'Normal Scrabble + Gweeban words',
+      N: 15, RACK: 7, WILDS: 0,
+      // Standard tile set: 98 letters plus 2 blanks ('?')
+      BAG: { A:9, B:2, C:2, D:4, E:12, F:2, G:3, H:2, I:9, J:1, K:1, L:4, M:2, N:6, O:8, P:2, Q:1, R:6, S:4, T:6,
+             U:4, V:2, W:2, X:1, Y:2, Z:1, '?':2 },
+      VALUES: { A:1, B:3, C:3, D:2, E:1, F:4, G:2, H:4, I:1, J:8, K:5, L:1, M:3, N:1, O:1, P:3, Q:10, R:1, S:1, T:1,
+                U:1, V:4, W:4, X:8, Y:4, Z:10 },
+      LENGTH_BONUS: {}, JACKPOT_LEN: 99,
+      BINGO: 50,              // bonus for using all 7 tiles in one turn
+      english: true,
+      QUARTER: { TW: [[0,0],[0,7]], DW: [[1,1],[2,2],[3,3],[4,4],[7,7]], TL: [[1,5],[5,5]],
+                 DL: [[0,3],[2,6],[3,7],[6,6]] },
+    },
   };
-  const PREM = Array.from({ length: N }, () => Array(N).fill(''));
-  for (const [kind, cells] of Object.entries(QUARTER))
-    for (const [r, c] of cells)
-      for (const [a, b] of [[r, c], [c, r]])
-        for (const rr of [a, N - 1 - a]) for (const cc of [b, N - 1 - b]) PREM[rr][cc] = kind;
+  const FATHER_COMBO = 20;        // extra points for FATHER + a Father name (both modes)
 
-  let DICT = new Map(), FATHERS = new Set(), LETTER_FREQ = {};
+  const R = { MODES, FATHER_COMBO };
+  let DICT = new Map(), FATHERS = new Set(), LETTER_FREQ = {}, ENGLISH = null;
+
+  function setMode(name) {
+    const m = MODES[name] || MODES.gweeban;
+    R.mode = MODES[name] ? name : 'gweeban';
+    Object.assign(R, { N: m.N, MID: (m.N - 1) / 2, RACK: m.RACK, WILDS: m.WILDS, VALUES: m.VALUES,
+                       LENGTH_BONUS: m.LENGTH_BONUS, JACKPOT_LEN: m.JACKPOT_LEN, BINGO: m.BINGO, M: m });
+    R.PREM = Array.from({ length: m.N }, () => Array(m.N).fill(''));
+    for (const [kind, cells] of Object.entries(m.QUARTER))
+      for (const [r, c] of cells)
+        for (const [a, b] of [[r, c], [c, r]])
+          for (const rr of [a, m.N - 1 - a]) for (const cc of [b, m.N - 1 - b]) R.PREM[rr][cc] = kind;
+  }
 
   function loadWords(list) {
     DICT = new Map(); FATHERS = new Set(); LETTER_FREQ = {};
@@ -365,10 +388,18 @@ const RULES = (() => {
       for (const ch of word) LETTER_FREQ[ch] = (LETTER_FREQ[ch] || 0) + 1;
     }
   }
+  // The English list: one word per line; lines starting with # are notes
+  function loadEnglish(text) {
+    ENGLISH = new Set();
+    for (const line of text.split('\n')) { const w = line.trim(); if (w && w[0] !== '#') ENGLISH.add(w.toUpperCase()); }
+    return ENGLISH.size;
+  }
 
-  // Bag counts follow how often each letter appears in the word bank (every letter gets at least 1)
-  function bagCounts(size = BAG_SIZE) {
-    const letters = Object.keys(VALUES);
+  // How many of each tile go in the bag
+  function bagCounts() {
+    if (R.M.BAG) return Object.assign({}, R.M.BAG);
+    const size = R.M.BAG_SIZE;
+    const letters = Object.keys(R.VALUES);
     const total = letters.reduce((s, l) => s + (LETTER_FREQ[l] || 0), 0) || 1;
     const out = {}; let used = 0;
     const rema = letters.map(l => {
@@ -386,27 +417,33 @@ const RULES = (() => {
     return bag;
   }
 
-  // A line of letters is allowed if it's in the word bank, or it's FATHER followed by a Father name
+  // Is this line of letters allowed? Gweeban words, FATHER + a Father name, and (in classic mode) English words
   function checkWord(s) {
-    if (DICT.has(s)) return { kind: 'word', entry: DICT.get(s) };
-    if (s.startsWith('FATHER') && FATHERS.has(s.slice(6))) return { kind: 'combo', name: s.slice(6), entry: DICT.get(s.slice(6)) };
+    if (DICT.has(s)) return { kind: 'word', gweeban: true, entry: DICT.get(s) };
+    if (s.startsWith('FATHER') && FATHERS.has(s.slice(6))) return { kind: 'combo', gweeban: true, name: s.slice(6), entry: DICT.get(s.slice(6)) };
+    if (R.M.english && ENGLISH && ENGLISH.has(s)) return { kind: 'word', gweeban: false };
     return null;
   }
 
-  const emptyBoard = () => Array.from({ length: N }, () => Array(N).fill(null));
-  // Compact board for sending over the network: '.' = empty, UPPER = letter tile, lower = wildcard
+  const emptyBoard = () => Array.from({ length: R.N }, () => Array(R.N).fill(null));
+  // Compact board for sending over the network: '.' = empty, UPPER = letter tile, lower = wildcard/blank
   const boardToStr = b => b.map(row => row.map(t => !t ? '.' : t.wild ? t.ch.toLowerCase() : t.ch).join('')).join('');
-  const strToBoard = s => Array.from({ length: N }, (_, r) => Array.from({ length: N }, (_, c) => {
-    const ch = s[r * N + c];
-    return ch === '.' || ch == null ? null : { ch: ch.toUpperCase(), wild: ch !== ch.toUpperCase() };
-  }));
+  const strToBoard = s => {
+    const n = Math.round(Math.sqrt(s.length)) || R.N;
+    return Array.from({ length: n }, (_, r) => Array.from({ length: n }, (_, c) => {
+      const ch = s[r * n + c];
+      return ch === '.' || ch == null ? null : { ch: ch.toUpperCase(), wild: ch !== ch.toUpperCase() };
+    }));
+  };
   const boardEmpty = b => b.every(row => row.every(t => !t));
 
   /* Check a move. placed = [{r, c, ch, wild}]
-     Returns { ok:false, error } or { ok:true, score, words:[...], jackpot, combos } */
+     Returns { ok:false, error } or { ok:true, score, words:[...], jackpot, combos, bingo } */
   function scoreMove(board, placed, opts = {}) {
+    const N = R.N, MID = R.MID, VALUES = R.VALUES, PREM = R.PREM;
     const bonusSquares = opts.bonusSquares !== false;
     if (!placed.length) return { ok: false, error: 'Put some tiles on the board first.' };
+    if (board.length !== N) return { ok: false, error: 'Board size mismatch.' };
     const at = new Map();
     for (const p of placed) {
       if (!(p.r >= 0 && p.r < N && p.c >= 0 && p.c < N)) return { ok: false, error: 'That tile is off the board.' };
@@ -419,12 +456,10 @@ const RULES = (() => {
     const tile = (r, c) => (r < 0 || c < 0 || r >= N || c >= N) ? null : (at.get(r * N + c) || board[r][c]);
     const sameRow = placed.every(p => p.r === placed[0].r), sameCol = placed.every(p => p.c === placed[0].c);
     if (!sameRow && !sameCol) return { ok: false, error: 'Tiles must all be in one straight line.' };
-    // Direction of the main word: [dr, dc]
     let dir;
     if (placed.length > 1) dir = sameRow ? [0, 1] : [1, 0];
     else { const p = placed[0]; dir = (tile(p.r, p.c - 1) || tile(p.r, p.c + 1)) ? [0, 1] : [1, 0]; }
 
-    // No gaps between the first and last new tile
     const along = p => dir[0] ? p.r : p.c;
     const lo = Math.min(...placed.map(along)), hi = Math.max(...placed.map(along));
     for (let i = lo; i <= hi; i++) {
@@ -432,7 +467,6 @@ const RULES = (() => {
       if (!tile(r, c)) return { ok: false, error: 'Leave no gaps between your tiles.' };
     }
 
-    // Collect the run of tiles through (r,c) going in direction d
     const run = (r, c, d) => {
       while (tile(r - d[0], c - d[1])) { r -= d[0]; c -= d[1]; }
       const cells = [];
@@ -444,7 +478,7 @@ const RULES = (() => {
     if (main.length >= 2) runs.push(main);
     const perp = [dir[1], dir[0]];
     for (const p of placed) { const x = run(p.r, p.c, perp); if (x.length >= 2) runs.push(x); }
-    if (!runs.length) return { ok: false, error: 'Make a word of at least 3 letters.' };
+    if (!runs.length) return { ok: false, error: R.M.english ? 'Make a word of at least 2 letters.' : 'Make a word of at least 3 letters.' };
 
     const first = boardEmpty(board);
     if (first && !at.has(MID * N + MID)) return { ok: false, error: 'The first word has to cover the ★ square in the middle.' };
@@ -455,39 +489,39 @@ const RULES = (() => {
     for (const cells of runs) {
       const text = cells.map(([r, c]) => tile(r, c).ch).join('');
       const found = checkWord(text);
-      if (!found) return { ok: false, error: `${text} isn't in the Gweeban dictionary.`, bad: text };
+      if (!found) return { ok: false, error: `${text} isn't in the ${R.M.english ? 'dictionary' : 'Gweeban dictionary'}.`, bad: text };
       let sum = 0, mult = 1;
       for (const [r, c] of cells) {
         const t = tile(r, c), isNew = at.has(r * N + c);
         let v = t.wild ? 0 : (VALUES[t.ch] || 0);
         const pm = isNew && bonusSquares ? PREM[r][c] : '';
         if (pm === 'DL') v *= 2; else if (pm === 'TL') v *= 3;
-        else if (pm === 'DW' || (isNew && r === MID && c === MID && bonusSquares)) mult *= 2;
-        else if (pm === 'TW') mult *= 3;
+        else if (pm === 'DW') mult *= 2; else if (pm === 'TW') mult *= 3;
         sum += v;
       }
-      const w = { text, kind: found.kind, letters: sum * mult, bonus: 0, combo: 0, jackpot: false, cells };
+      const w = { text, kind: found.kind, gweeban: found.gweeban, letters: sum * mult, bonus: 0, combo: 0, jackpot: false, cells };
       if (found.kind === 'combo') {
-        w.bonus = (LENGTH_BONUS[6] || 0) + (LENGTH_BONUS[found.name.length] || 0);
+        w.bonus = (R.LENGTH_BONUS[6] || 0) + (R.LENGTH_BONUS[found.name.length] || 0);
         w.combo = FATHER_COMBO; w.name = found.name; w.from = found.entry && found.entry.from;
       } else {
-        w.bonus = LENGTH_BONUS[text.length] || 0;
-        w.jackpot = text.length >= JACKPOT_LEN;
+        w.bonus = R.LENGTH_BONUS[text.length] || 0;
+        w.jackpot = text.length >= R.JACKPOT_LEN;
         w.from = found.entry && found.entry.from;
       }
       w.score = w.letters + w.bonus + w.combo;
       words.push(w);
     }
-    // Main word first in the list
-    const score = words.reduce((s, w) => s + w.score, 0);
-    return { ok: true, score, words, jackpot: words.some(w => w.jackpot), combos: words.filter(w => w.kind === 'combo').length };
+    const bingo = R.BINGO > 0 && placed.length >= R.RACK;
+    const score = words.reduce((s, w) => s + w.score, 0) + (bingo ? R.BINGO : 0);
+    return { ok: true, score, words, bingo, jackpot: words.some(w => w.jackpot), combos: words.filter(w => w.kind === 'combo').length };
   }
 
-  const rackValue = letters => letters.reduce((s, l) => s + (VALUES[l] || 0), 0);
+  const rackValue = letters => letters.reduce((s, l) => s + (R.VALUES[l] || 0), 0);
 
-  return { N, MID, RACK, WILDS, BAG_SIZE, FATHER_COMBO, VALUES, LENGTH_BONUS, JACKPOT_LEN, PREM,
-           loadWords, bagCounts, newBag, checkWord, emptyBoard, boardToStr, strToBoard, boardEmpty,
-           scoreMove, rackValue, dict: () => DICT, fathers: () => FATHERS };
+  Object.assign(R, { setMode, loadWords, loadEnglish, bagCounts, newBag, checkWord, emptyBoard, boardToStr, strToBoard, boardEmpty,
+                     scoreMove, rackValue, dict: () => DICT, fathers: () => FATHERS, english: () => ENGLISH });
+  setMode('gweeban');
+  return R;
 })();
 
 </script>
@@ -496,7 +530,25 @@ const GAME_TITLE = 'Gwabble';
 const PEER_PREFIX = 'gweebscrabble-gh-v1-';     // keeps room ids from colliding with other apps
 const PEER_OPTS = window.PEER_OPTS || {};        // default = free PeerJS cloud server
 const MAX_PLAYERS = 6;
-const N = RULES.N, MID = RULES.MID;
+let N = RULES.N, MID = RULES.MID;
+// Switch the rules, board size and tile set between the two modes
+function applyMode(mode) {
+  if (mode === RULES.mode && cellEls.length === N * N) return;
+  RULES.setMode(mode);
+  N = RULES.N; MID = RULES.MID;
+  if (board.length !== N) board = RULES.emptyBoard();
+  buildBoard();
+  if (curTab !== 'log') showTab();
+}
+// The English word list for normal Scrabble mode (only downloaded when that mode is used)
+let englishLoad = null;
+function ensureEnglish() {
+  if (!englishLoad) englishLoad = fetch('assets/english-words.txt')
+    .then(r => { if (!r.ok) throw new Error(r.status); return r.text(); })
+    .then(t => { RULES.loadEnglish(t); render(); return true; })
+    .catch(() => { englishLoad = null; toast("Couldn't load the English word list (assets/english-words.txt).", 'err'); return false; });
+  return englishLoad;
+}
 const $ = id => document.getElementById(id);
 const CHARS = ['c01','c02','c03','c04','c05','c06','c07','c08','c09','c10','c11','c12','c13','c14'];
 const charSrc = id => 'assets/chars/' + (CHARS.includes(id) ? id : CHARS[0]) + '.webp';
@@ -602,7 +654,7 @@ function hostGone() {
    The host's browser runs the real game. Everyone else just sends moves and shows what the host tells them. */
 let G = null;
 const lastSeen = {};
-const DEFAULT_SETTINGS = { turnTime: 75, bonus: true, wildMode: 'refill' };
+const DEFAULT_SETTINGS = { mode: 'gweeban', turnTime: 75, bonus: true, wildMode: 'refill' };
 
 function initHost() {
   G = { phase: 'lobby', players: [], settings: Object.assign({}, DEFAULT_SETTINGS, load('scrabbleSettings', {})),
@@ -618,7 +670,7 @@ function initHost() {
 const findPlayer = id => G.players.find(p => p.id === id);
 const curPlayer = () => G.players[G.turn];
 function logLine(text, kind = 'sys') { G.log.push({ text, kind }); if (G.log.length > 80) G.log.shift(); }
-const scorelessLimit = () => Math.max(3, 2 * G.players.filter(p => !p.away).length);
+const scorelessLimit = () => Math.max(RULES.mode === 'classic' ? 6 : 3, 2 * G.players.filter(p => !p.away).length);
 
 function draw(p) { while (p.rack.length < RULES.RACK && G.bag.length) p.rack.push(G.bag.pop()); }
 
@@ -652,15 +704,18 @@ function hostHandle(from, m) {
       if (from !== myId || G.phase === 'playing') return;
       const s = m.settings || {};
       G.settings = {
+        mode: s.mode === 'classic' ? 'classic' : 'gweeban',
         turnTime: [0, 45, 60, 75, 90, 120, 180].includes(+s.turnTime) ? +s.turnTime : 75,
         bonus: s.bonus !== false,
         wildMode: s.wildMode === 'game' ? 'game' : 'refill',
       };
+      if (G.settings.mode === 'classic' && !RULES.english()) return toast('The English word list is still loading. Try again in a moment.', 'err');
       save('scrabbleSettings', G.settings);
+      applyMode(G.settings.mode);
       G.players = G.players.filter(q => !q.away);
       G.board = RULES.emptyBoard(); G.bag = RULES.newBag(); G.log = []; G.last = []; G.results = null;
       G.scoreless = 0; G.moveNo = 0;
-      for (const q of G.players) Object.assign(q, { score: 0, rack: [], wilds: RULES.WILDS, best: null, jackpots: 0, combos: 0, words: 0 });
+      for (const q of G.players) Object.assign(q, { score: 0, rack: [], wilds: RULES.WILDS, best: null, jackpots: 0, combos: 0, bingos: 0, words: 0 });
       G.players.forEach(draw);
       G.turn = Math.floor(Math.random() * G.players.length);
       G.phase = 'playing';
@@ -670,11 +725,16 @@ function hostHandle(from, m) {
     }
     case 'play': {
       if (G.phase !== 'playing' || p !== curPlayer() || !Array.isArray(m.tiles) || m.tiles.length > RULES.RACK + RULES.WILDS) return;
+      if (m.n && m.n !== N) return sendTo(from, { t: 'reject', error: 'Board mismatch, try again.' });
       const placed = m.tiles.map(x => ({ r: x.r | 0, c: x.c | 0, ch: String(x.ch || '').toUpperCase(), wild: !!x.wild }));
       // Does the player really have these tiles?
       const left = [...p.rack]; let wildsUsed = 0;
       for (const t of placed) {
-        if (t.wild) { wildsUsed++; continue; }
+        if (t.wild) {
+          const b = left.indexOf('?');
+          if (b >= 0) left.splice(b, 1); else wildsUsed++;
+          continue;
+        }
         const i = left.indexOf(t.ch);
         if (i < 0) return sendTo(from, { t: 'reject', error: "You don't have those tiles." });
         left.splice(i, 1);
@@ -685,6 +745,7 @@ function hostHandle(from, m) {
       for (const t of placed) G.board[t.r][t.c] = { ch: t.ch, wild: t.wild };
       p.rack = left;
       p.wilds = G.settings.wildMode === 'refill' ? RULES.WILDS : p.wilds - wildsUsed;
+      if (res.bingo) p.bingos = (p.bingos || 0) + 1;
       p.score += res.score; p.words += res.words.length;
       if (res.jackpot) p.jackpots++;
       p.combos += res.combos;
@@ -693,10 +754,11 @@ function hostHandle(from, m) {
       G.last = placed.map(t => t.r * N + t.c);
       G.scoreless = 0; G.moveNo++;
       draw(p);
-      const words = res.words.map(w => ({ text: w.text, from: w.from, score: w.score, kind: w.kind, name: w.name, jackpot: w.jackpot, combo: w.combo }));
-      logLine(`<b>${esc(p.name)}</b> played ${res.words.map(w => esc(w.text)).join(', ')} for <b>${res.score}</b>`, res.jackpot ? 'jack' : res.combos ? 'combo' : 'play');
+      const words = res.words.map(w => ({ text: w.text, from: w.from, score: w.score, kind: w.kind, name: w.name, jackpot: w.jackpot, combo: w.combo, gweeban: w.gweeban }));
+      logLine(`<b>${esc(p.name)}</b> played ${res.words.map(w => esc(w.text) + (w.gweeban && RULES.mode === 'classic' ? ' ★' : '')).join(', ')} for <b>${res.score}</b>${res.bingo ? ' (BINGO!)' : ''}`,
+              res.jackpot ? 'jack' : res.combos ? 'combo' : res.bingo ? 'bingo' : 'play');
       sendTo(from, { t: 'accepted' });
-      broadcast({ t: 'fx', who: p.name, whoId: p.id, char: p.char, score: res.score, words, jackpot: res.jackpot, combos: res.combos });
+      broadcast({ t: 'fx', who: p.name, whoId: p.id, char: p.char, score: res.score, words, jackpot: res.jackpot, combos: res.combos, bingo: res.bingo });
       // The game ends when the bag is empty and someone has used every letter tile
       if (!G.bag.length && !p.rack.length) return endGame(p);
       nextTurn();
@@ -707,6 +769,7 @@ function hostHandle(from, m) {
       const letters = m.letters.map(x => String(x).toUpperCase());
       if (!letters.length) return;
       if (letters.length > G.bag.length) return sendTo(from, { t: 'reject', error: `Only ${G.bag.length} tiles left in the bag.` });
+      if (RULES.mode === 'classic' && G.bag.length < RULES.RACK) return sendTo(from, { t: 'reject', error: `You can only swap while the bag has ${RULES.RACK}+ tiles.` });
       const left = [...p.rack];
       for (const l of letters) { const i = left.indexOf(l); if (i < 0) return sendTo(from, { t: 'reject', error: "You don't have those tiles." }); left.splice(i, 1); }
       p.rack = left; draw(p);
@@ -735,7 +798,7 @@ function hostHandle(from, m) {
       if (from !== myId || G.phase !== 'gameover') return;
       G.phase = 'lobby'; G.players = G.players.filter(q => !q.away);
       G.board = RULES.emptyBoard(); G.bag = []; G.last = []; G.log = []; G.results = null;
-      for (const q of G.players) Object.assign(q, { score: 0, rack: [], wilds: RULES.WILDS, best: null, jackpots: 0, combos: 0 });
+      for (const q of G.players) Object.assign(q, { score: 0, rack: [], wilds: RULES.WILDS, best: null, jackpots: 0, combos: 0, bingos: 0 });
       broadcastState();
       break;
     }
@@ -811,7 +874,7 @@ function broadcastState() {
     scoreless: G.scoreless, scorelessLimit: scorelessLimit(),
     log: G.log.slice(-60), results: G.results,
     players: G.players.map(p => ({ id: p.id, name: p.name, char: p.char, score: p.score, tiles: p.rack.length, wilds: p.wilds,
-                                   away: p.away, best: p.best, jackpots: p.jackpots, combos: p.combos })),
+                                   away: p.away, best: p.best, jackpots: p.jackpots, combos: p.combos, bingos: p.bingos || 0 })),
   };
   // Each player gets the public state plus their own rack
   for (const p of G.players) if (!p.away) sendTo(p.id, Object.assign({}, pub, { rack: p.rack, wilds: p.wilds }));
@@ -847,7 +910,10 @@ function clientHandle(m) {
 function onState(m) {
   const prevPhase = view.phase;
   view = m;
+  if (m.settings && m.phase !== 'lobby') applyMode(m.settings.mode);
+  if (m.settings && m.settings.mode === 'classic' && m.phase === 'playing') ensureEnglish();
   board = RULES.strToBoard(m.board);
+  if (board.length !== N) board = RULES.emptyBoard();
   deadline = m.left == null ? 0 : Date.now() + m.left;
   if (m.phase !== prevPhase) overlayHidden = false;
   if (m.phase !== 'playing') { clearStaging(); swapMode = false; swapSel.clear(); cursor = null; }
@@ -864,7 +930,8 @@ function onState(m) {
 
 // Keep the rack in the order the player arranged it, and add new tiles at the end
 function syncRack(letters, wilds) {
-  const pool = [...letters], kept = [];
+  wilds += letters.filter(l => l === '?').length;
+  const pool = letters.filter(l => l !== '?'), kept = [];
   for (const t of myRack) if (!t.wild) { const i = pool.indexOf(t.ch); if (i >= 0) { pool.splice(i, 1); kept.push(t); } }
   for (const ch of pool) kept.push({ id: 't' + (++tileSeq), ch });
   const ws = myRack.filter(t => t.wild).slice(0, wilds);
@@ -907,13 +974,15 @@ function submitPlay() {
   if (!myTurn() || !staged.size) return;
   const res = RULES.scoreMove(board, placedList(), { bonusSquares: view.settings?.bonus !== false });
   if (!res.ok) return toast(res.error, 'err');
-  sendToHost({ t: 'play', tiles: placedList() });
+  sendToHost({ t: 'play', tiles: placedList(), n: N });
 }
 
 /* ============================ RENDER ================================ */
 const cellEls = [];
 function buildBoard() {
   const b = $('board');
+  b.replaceChildren(); cellEls.length = 0;
+  b.style.setProperty('--n', N); $('boardBox').style.setProperty('--n', N);
   for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
     const d = el('div', { className: 'cell' });
     d.dataset.k = r * N + c;
@@ -963,8 +1032,9 @@ function render() {
     const w = preview.words[0];
     pv.innerHTML = preview.words.map(w => esc(w.text)).join(' + ') +
       (w.from && w.kind === 'word' ? ` <span class="from">(${esc(w.from)})</span>` : '') +
-      ` · ${preview.score} pts` + (preview.jackpot ? ' · JACKPOT!' : '') + (preview.combos ? ' · Father combo!' : '');
-  } else if (preview) { pv.className = 'bad'; pv.textContent = preview.error; }
+      ` · ${preview.score} pts` + (preview.jackpot ? ' · JACKPOT!' : '') + (preview.combos ? ' · Father combo!' : '') + (preview.bingo ? ' · BINGO!' : '');
+  } else if (preview && RULES.mode === 'classic' && !RULES.english()) { pv.textContent = 'Loading the dictionary…'; }
+  else if (preview) { pv.className = 'bad'; pv.textContent = preview.error; }
   else if (v.phase === 'playing' && myTurn()) pv.textContent = 'Drag tiles onto the board, or tap a tile then a square.';
   else pv.textContent = '';
 
@@ -1071,6 +1141,7 @@ function renderOverlay() {
       if (p.best) bits.push(`Best play: ${p.best.word} (${p.best.score})`);
       if (p.jackpots) bits.push(`${p.jackpots} jackpot${p.jackpots > 1 ? 's' : ''}`);
       if (p.combos) bits.push(`${p.combos} Father combo${p.combos > 1 ? 's' : ''}`);
+      if (p.bingos) bits.push(`${p.bingos} bingo${p.bingos > 1 ? 's' : ''}`);
       if (res.out === p.name && res.pool) bits.push(`+${res.pool} for going out`);
       else if (leftById[p.id]) bits.push(`−${leftById[p.id]} leftover tiles`);
       nm.append(el('small', { textContent: bits.join(' · ') || 'No words played' }));
@@ -1092,7 +1163,8 @@ function playerChips(players) {
 function settingsSummary(s) {
   if (!s) return '';
   return el('p', { className: 'note', textContent:
-    `Turn timer: ${s.turnTime ? s.turnTime + 's' : 'off'} · Bonus squares: ${s.bonus ? 'on' : 'off'} · Wildcards: ${s.wildMode === 'game' ? '2 for the whole game' : 'refill every turn'}` });
+    `Words: ${(RULES.MODES[s.mode] || RULES.MODES.gweeban).name} · Turn timer: ${s.turnTime ? s.turnTime + 's' : 'off'} · Bonus squares: ${s.bonus ? 'on' : 'off'}` +
+    (s.mode === 'classic' ? '' : ` · Wildcards: ${s.wildMode === 'game' ? '2 for the whole game' : 'refill every turn'}`) });
 }
 const hostPrefs = Object.assign({}, DEFAULT_SETTINGS, load('scrabbleSettings', {}));
 function hostSettings(label) {
@@ -1100,16 +1172,33 @@ function hostSettings(label) {
     const s = el('select');
     for (const [val, txt] of opts) s.append(el('option', { value: String(val), textContent: txt }));
     s.value = String(hostPrefs[key]);
-    s.onchange = () => { hostPrefs[key] = key === 'turnTime' ? +s.value : key === 'bonus' ? s.value === 'true' : s.value; save('scrabbleSettings', hostPrefs); };
+    s.onchange = () => {
+      hostPrefs[key] = key === 'turnTime' ? +s.value : key === 'bonus' ? s.value === 'true' : s.value; save('scrabbleSettings', hostPrefs);
+      if (key === 'mode') { if (s.value === 'classic') ensureEnglish(); render(); }
+    };
     return el('label', { className: 'set' }, title, s);
   };
   const n = (view.players || []).length;
   const start = el('button', { className: 'good', textContent: n < 2 ? 'Start solo practice' : label });
-  start.onclick = () => sendToHost({ t: 'start', settings: hostPrefs });
+  start.onclick = async () => {
+    if (hostPrefs.mode === 'classic') {
+      start.disabled = true; start.textContent = 'Loading the dictionary…';
+      const ok = await ensureEnglish();
+      start.disabled = false; start.textContent = n < 2 ? 'Start solo practice' : label;
+      if (!ok) return;
+    }
+    sendToHost({ t: 'start', settings: hostPrefs });
+  };
+  const classic = hostPrefs.mode === 'classic';
+  if (classic) ensureEnglish();
   return [
+    mk('Words', 'mode', [['gweeban', 'Gweeban words only'], ['classic', 'Normal Scrabble + Gweeban words']]),
+    el('p', { className: 'note', style: 'text-align:left', textContent: classic
+      ? 'Normal Scrabble: 15×15 board, 7 tiles each, standard tiles and scores, 50-point bingo. Any English word counts, and so does every Gweeban word.'
+      : 'Only Gweeban words count. Big 17×17 board, 12 tiles + 2 wildcards each, length bonuses and 13+ letter jackpots.' }),
     mk('Turn timer', 'turnTime', [[45, '45 seconds'], [60, '60 seconds'], [75, '75 seconds'], [90, '90 seconds'], [120, '2 minutes'], [180, '3 minutes'], [0, 'No timer']]),
     mk('Bonus squares', 'bonus', [[true, 'On'], [false, 'Off']]),
-    mk('Wildcards', 'wildMode', [['refill', 'Refill every turn'], ['game', '2 for the whole game']]),
+    classic ? '' : mk('Wildcards', 'wildMode', [['refill', 'Refill every turn'], ['game', '2 for the whole game']]),
     start,
     el('p', { className: 'note', textContent: n < 2 ? 'Share the room code so friends can join, or practise on your own.' : `${n} players · up to ${MAX_PLAYERS}` }),
   ];
@@ -1133,8 +1222,11 @@ function onFx(m) {
   } else if (m.combos) {
     const w = m.words.find(x => x.kind === 'combo');
     celebrate('combo', 'FATHER COMBO!', w.text, 'Father ' + titleCase(w.from || w.name).replace(/^Father\s+/i, '') + ` · includes +${RULES.FATHER_COMBO} combo bonus`, `+${m.score} points`, m.who + (mine ? ' (you!)' : ''), m.char);
+  } else if (m.bingo) {
+    celebrate('combo', 'BINGO!', main.text, main.from || `Used all ${RULES.RACK} tiles · includes +${RULES.BINGO} bonus`, `+${m.score} points`, m.who + (mine ? ' (you!)' : ''), m.char);
   } else {
-    toast(`${mine ? 'You' : m.who} played ${m.words.map(w => w.text).join(', ')} for ${m.score}`, mine ? 'mine' : '');
+    const gw = RULES.mode === 'classic' ? m.words.find(w => w.gweeban) : null;
+    toast(`${mine ? 'You' : m.who} played ${m.words.map(w => w.text).join(', ')} for ${m.score}` + (gw ? ` · Gweeban word: ${gw.from || gw.text}` : ''), mine ? 'mine' : '');
   }
 }
 const titleCase = s => String(s || '').replace(/\b\w/g, c => c.toUpperCase());
@@ -1171,7 +1263,12 @@ document.querySelectorAll('.tabbar button').forEach(b => b.onclick = () => {
 function showTab() {
   const body = $('tabBody');
   body.scrollTop = 0;
-  if (curTab === 'dict') { body.replaceChildren(dictEl || el('p', { textContent: 'Loading…' })); markOnBoard(); }
+  if (curTab === 'dict') {
+    body.replaceChildren(dictEl || el('p', { textContent: 'Loading…' }));
+    if (dictEl) dictEl.querySelector('.dictnote').textContent = RULES.mode === 'classic'
+      ? 'Normal English words count too. These are the extra Gweeban words.' : 'Only these words count.';
+    markOnBoard();
+  }
   else if (curTab === 'log') renderLog();
   else body.replaceChildren(rulesEl());
 }
@@ -1210,7 +1307,7 @@ function buildDict() {
   };
   bAZ.onclick = () => { dictMode = 'az'; save('scrabbleDictMode', 'az'); draw(); };
   bSrc.onclick = () => { dictMode = 'src'; save('scrabbleDictMode', 'src'); draw(); };
-  wrap.append(bar, list);
+  wrap.append(el('p', { className: 'dictnote' }), bar, list);
   dictEl = wrap; draw();
   if (curTab === 'dict') showTab();
 }
@@ -1243,22 +1340,30 @@ function renderLog() {
   if (atBottom) body.scrollTop = body.scrollHeight;
 }
 function rulesEl() {
-  const lb = RULES.LENGTH_BONUS;
+  const lb = RULES.LENGTH_BONUS, classic = RULES.mode === 'classic';
   const d = el('div', { className: 'rules' });
+  const valueRows = [...new Set(Object.values(RULES.VALUES))].sort((a, b) => a - b)
+    .map(v => `<tr><td>${v} pt${v > 1 ? 's' : ''}</td><td>${Object.keys(RULES.VALUES).filter(l => RULES.VALUES[l] === v).join(' ')}</td></tr>`).join('');
   d.innerHTML = `
+  <p style="margin:8px 0 0"><b>Mode: ${esc(RULES.M.name)}</b></p>
   <ul>
-    <li>Only words in the <b>Dictionary</b> tab count. Every line of 2+ touching tiles has to be one of them.</li>
+    ${classic
+      ? `<li>Any normal English word counts (2+ letters), <b>and</b> every word in the <b>Dictionary</b> tab. Gweeban words get a ★ in the move list.</li>`
+      : `<li>Only words in the <b>Dictionary</b> tab count. Every line of 2+ touching tiles has to be one of them.</li>`}
     <li>Place tiles in one straight line with no gaps. The first word covers the <b>★</b>; after that, every word has to connect to tiles already on the board.</li>
-    <li>You hold <b>${RULES.RACK}</b> letter tiles plus <b>${RULES.WILDS}</b> wildcards (<b>★</b>). A wildcard can be any letter but scores 0.</li>
-    <li>Score = letter values (with bonus squares) + a <b>length bonus</b>:
-      <table>${Object.entries(lb).filter(([, v]) => v).map(([k, v]) => `<tr><td>${k} letters</td><td>+${v}${+k >= RULES.JACKPOT_LEN ? ' · JACKPOT' : ''}</td></tr>`).join('')}</table></li>
-    <li><b>Father combo:</b> FATHER right before a Father name (like FATHERALEX) is allowed and scores both words plus <b>+${RULES.FATHER_COMBO}</b>. Works if either half is already on the board.</li>
-    <li><b>Swap</b> trades tiles with the bag; <b>Pass</b> skips. Both use your turn. Running out of time counts as a pass.</li>
-    <li>The game ends when the bag is empty and someone uses all their letters (they get everyone's leftover points), or when nobody scores for two full rounds.</li>
+    ${classic
+      ? `<li>You hold <b>${RULES.RACK}</b> tiles. The bag has 100 tiles including 2 blanks (<b>★</b>), which can be any letter but score 0.</li>
+         <li>Score = letter values with bonus squares. Use all ${RULES.RACK} tiles in one turn for a <b>+${RULES.BINGO} BINGO</b>.</li>`
+      : `<li>You hold <b>${RULES.RACK}</b> letter tiles plus <b>${RULES.WILDS}</b> wildcards (<b>★</b>). A wildcard can be any letter but scores 0.</li>
+         <li>Score = letter values (with bonus squares) + a <b>length bonus</b>:
+         <table>${Object.entries(lb).filter(([, v]) => v).map(([k, v]) => `<tr><td>${k} letters</td><td>+${v}${+k >= RULES.JACKPOT_LEN ? ' · JACKPOT' : ''}</td></tr>`).join('')}</table></li>`}
+    <li><b>Father combo:</b> FATHER right before a Father name (like FATHERALEX) is allowed and scores plus <b>+${RULES.FATHER_COMBO}</b>. Works if either half is already on the board.</li>
+    <li><b>Swap</b> trades tiles with the bag${classic ? ` (only while it has ${RULES.RACK}+ tiles)` : ''}; <b>Pass</b> skips. Both use your turn. Running out of time counts as a pass.</li>
+    <li>The game ends when the bag is empty and someone uses all their tiles (they get everyone's leftover points), or when nobody scores for ${classic ? 'six turns in a row (or two full rounds with lots of players)' : 'two full rounds'}.</li>
     <li>On a computer you can also click a square and type. Click it again to type downwards. Enter plays, Backspace takes a tile back.</li>
   </ul>
   <b>Letter values</b>
-  <table>${[...new Set(Object.values(RULES.VALUES))].sort((a, b) => a - b).map(v => `<tr><td>${v} pt${v > 1 ? 's' : ''}</td><td>${Object.keys(RULES.VALUES).filter(l => RULES.VALUES[l] === v).join(' ')}</td></tr>`).join('')}</table>`;
+  <table>${valueRows}</table>`;
   return d;
 }
 
@@ -1300,7 +1405,7 @@ document.addEventListener('pointerup', async e => {
     if (d.fromKey != null) { unstage(d.fromKey); render(); return; }
     if (swapMode) {
       const t = myRack.find(x => x.id === d.id);
-      if (t && !t.wild) swapSel.has(d.id) ? swapSel.delete(d.id) : swapSel.add(d.id);
+      if (t && (!t.wild || RULES.mode === 'classic')) swapSel.has(d.id) ? swapSel.delete(d.id) : swapSel.add(d.id);
     } else selected = selected === d.id ? null : d.id;
     render(); return;
   }
@@ -1381,7 +1486,7 @@ function recall() {
 }
 function doSwap() {
   if (!myTurn() || !swapSel.size) return;
-  const letters = myRack.filter(t => swapSel.has(t.id)).map(t => t.ch);
+  const letters = myRack.filter(t => swapSel.has(t.id)).map(t => t.wild ? '?' : t.ch);
   sendToHost({ t: 'swap', letters });
 }
 $('playBtn').onclick = () => swapMode ? doSwap() : submitPlay();
