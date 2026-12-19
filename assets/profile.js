@@ -7,7 +7,7 @@
   const SB_URL = window.GP_URL || 'https://stvsfvrppqlzwphkkrrx.supabase.co';
   const SB_KEY = window.GP_KEY || 'sb_publishable_dsLbpOcX8ZqQYNNvt-x7mQ_oVn8bw6i';   // publishable key: safe in the browser
   const SK = 'gp-session', MK = 'gp-me', QK = 'gp-queue', LK = 'gp-lock', IK = 'gp-imported';
-  const CHARS = ['c01','c02','c03','c04','c05','c06','c07','c08','c09','c10','c11','c12','c13','c14'];
+  const CHARS = ['c01','c02','c03','c04','c05','c06','c07','c08','c09','c10','c11','c12','c13','c14','c15','c16','c17','c18','c19','c20','c21','c22','c23'];
   const ls = {
     get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },

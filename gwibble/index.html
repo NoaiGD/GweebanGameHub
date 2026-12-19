@@ -231,7 +231,7 @@
 </div>
 
 <script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
-<script src="../assets/profile.js?v=7"></script>
+<script src="../assets/profile.js?v=8"></script>
 <script>
 /* =====================================================================
    BUILT-IN WORD SETS — edit freely. Players can also make their own
@@ -274,7 +274,7 @@ const SHAPES = ['line', 'rect', 'circle', 'triangle', 'star', 'cube', 'arrow'];
 const $ = id => document.getElementById(id);
 
 // Characters live in assets/chars (c01.webp … c14.webp). Add a file and its id here to add a character.
-const CHARS = ['c01','c02','c03','c04','c05','c06','c07','c08','c09','c10','c11','c12','c13','c14'];
+const CHARS = ['c01','c02','c03','c04','c05','c06','c07','c08','c09','c10','c11','c12','c13','c14','c15','c16','c17','c18','c19','c20','c21','c22','c23'];
 const charSrc = id => '../assets/chars/' + (CHARS.includes(id) ? id : CHARS[0]) + '.webp';
 let myChar = localStorage.getItem('gwibbleChar');
 if (!CHARS.includes(myChar)) myChar = CHARS[Math.floor(Math.random() * CHARS.length)];

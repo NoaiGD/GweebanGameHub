@@ -411,7 +411,7 @@ body.pfopen{overflow:hidden}
   <a class="privlink" href="privacy.html">privacy &amp; credits</a>
 </div>
 
-<script src="assets/profile.js?v=7"></script>
+<script src="assets/profile.js?v=8"></script>
 <script>
 /* ================== YOUR CONTENT GOES HERE ==================
    rarity = % of players you expect to give that answer (lower = rarer).
@@ -1343,7 +1343,7 @@ ui();}
 const gpT=(g,o)=>{try{if(window.GP)GP.track(g,o)}catch(e){}};
 const GPok=()=>!!window.GP;
 const charImg=id=>'assets/chars/'+(/^c\d\d$/.test(id||'')?id:'c01')+'.webp';
-const CHAR_IDS=['c01','c02','c03','c04','c05','c06','c07','c08','c09','c10','c11','c12','c13','c14'];
+const CHAR_IDS=['c01','c02','c03','c04','c05','c06','c07','c08','c09','c10','c11','c12','c13','c14','c15','c16','c17','c18','c19','c20','c21','c22','c23'];
 let homeTab='games',lbGame='gweebillion',pfView=null,pfMode='create',pfBadges=[],pfShown=[];
 const nz=v=>+v||0;
 const fmtMs=ms=>{if(ms==null)return'—';const t=Math.floor(ms/100),d=t%10,sec=Math.floor(t/10)%60,m=Math.floor(t/600)%60,h=Math.floor(t/36000);const ss=String(sec).padStart(2,'0');return h?`${h}:${String(m).padStart(2,'0')}:${ss}.${d}`:`${m}:${ss}.${d}`};
