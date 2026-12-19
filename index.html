@@ -335,10 +335,37 @@ body.cursed .heartbeat{opacity:1;animation:beat 1.4s ease-in-out infinite}
 .stcard dt{color:var(--soft)}.stcard dd{margin:0;text-align:end;font-weight:700;color:var(--head);font-variant-numeric:tabular-nums}
 .badges{display:flex;flex-wrap:wrap;gap:8px}.badge{background:var(--app);border-radius:999px;padding:4px 12px;font-weight:700;font-size:14px}
 @media(max-width:600px){.statgrid{grid-template-columns:1fr}.chargrid{grid-template-columns:repeat(5,minmax(0,1fr))}.top .pchip span{max-width:28vw}.lb li{grid-template-columns:28px 38px minmax(0,1fr) auto;gap:8px}.lb img{width:38px;height:38px}}
+/* member list (who's online) */
+.top .mtoggle{margin-left:auto;position:relative;background:none;color:var(--soft);min-height:40px;width:40px;padding:0;display:grid;place-items:center;border-radius:8px}
+.top .mtoggle:hover{color:var(--head);background:rgba(255,255,255,.06)}
+body.mopen .top .mtoggle{color:var(--head)}
+.top .mtoggle+.pchip{margin-left:4px}
+.mtoggle .cnt{position:absolute;right:-2px;bottom:2px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:#23a55a;color:#fff;font-size:11px;font-weight:800;line-height:16px;box-shadow:0 0 0 3px var(--bg)}
+.mlist{position:fixed;top:56px;right:0;bottom:0;width:min(260px,85vw);z-index:5;background:#2b2d31;padding:8px 8px 80px;overflow-y:auto;display:none;border-left:1px solid #1f2023}
+body.mopen .mlist{display:block}
+.mlist h4{margin:16px 8px 4px;color:var(--soft);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.02em}
+.mlist h4:first-child{margin-top:12px}
+.mem{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;padding:5px 8px;border-radius:6px;background:none;text-align:left;font-weight:500;color:var(--ink)}
+button.mem:hover{background:rgba(78,80,88,.3)}
+.mem.off{opacity:.35}.mem.off:hover{opacity:1}
+.mav{position:relative;flex:none;width:32px;height:32px}
+.mav img{width:32px;height:32px;border-radius:50%;background:var(--app);object-fit:contain;display:block}
+.mav .st{position:absolute;right:-3px;bottom:-3px;width:14px;height:14px;border-radius:50%;border:3px solid #2b2d31;background:#23a55a}
+.mav .st.idle{background:#f0b232}
+.mav .st.idle::after{content:'';position:absolute;width:6px;height:6px;border-radius:50%;background:#2b2d31;top:-1px;left:-1px}
+.mtx{display:grid;min-width:0;line-height:1.25}
+.mnm{color:var(--head);font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mem.guest .mnm{color:var(--soft)}
+.mtx small{color:var(--soft);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mtx small b{font-weight:700;color:var(--ink)}
+.mnote{margin:10px 8px;color:var(--soft);font-size:13px}
+.mshade{position:fixed;inset:56px 0 0 0;z-index:4;background:rgba(0,0,0,.45);display:none}
+@media(max-width:1359px){body.mopen .mshade{display:block}.mlist{box-shadow:-8px 0 24px rgba(0,0,0,.35)}}
 </style>
 </head>
 <body>
-<header class="top"><span class="hash">#</span><button class="toplink" id="toHome" aria-label="Back to all games"><span class="gold" id="topName">Gweeba Avenue</span></button><button class="pchip out" id="pChip" type="button"><span>Sign in</span></button></header>
+<header class="top"><span class="hash">#</span><button class="toplink" id="toHome" aria-label="Back to all games"><span class="gold" id="topName">Gweeba Avenue</span></button><button class="mtoggle" id="mToggle" type="button" aria-label="Show who's online" aria-controls="mlist" aria-expanded="false" title="Who's online"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14.5 8a3 3 0 1 0-6 0 3 3 0 0 0 6 0Z"/><path d="M15.5 8a3 3 0 0 1-1 2.24 3 3 0 1 0 0-4.48 3 3 0 0 1 1 2.24Z" opacity=".55"/><path d="M5 18.2C5 15.3 7.9 13 11.5 13s6.5 2.3 6.5 5.2c0 .44-.36.8-.8.8H5.8a.8.8 0 0 1-.8-.8Z"/><path d="M19 19h1.2c.44 0 .8-.36.8-.8 0-2.2-1.6-4.1-3.9-4.8 1.15 1.13 1.9 2.66 1.9 4.4 0 .41-.1.82-.25 1.2Z" opacity=".55"/></svg><span class="cnt" id="mCount" hidden>0</span></button><button class="pchip out" id="pChip" type="button"><span>Sign in</span></button></header>
+<div class="mshade" id="mShade"></div><aside class="mlist" id="mlist" aria-label="Who's online"></aside>
 <div class="music" id="music" hidden><button class="mbtn" id="mPlay" aria-label="Mute music" title="Mute / unmute"><svg id="mIcoOn" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg id="mIcoOff" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" hidden><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 9.5l5 5m0-5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><div class="mtxt"><small id="mLabel">Wong</small><span id="mTitle">Click anywhere to play</span></div><input class="mvol" style="min-height:0;height:4px;padding:0;border:0;flex:none" id="mVol" type="range" min="0" max="100" step="1" value="35" aria-label="Music volume" title="Volume"><button class="mbtn" id="mNext" aria-label="Next song" title="Next song"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M5 5l9 7-9 7zM16 5h3v14h-3z"/></svg></button></div>
 <div class="gwframe" id="gwFrame" hidden></div>
 <div class="heartbeat" aria-hidden="true"></div>
@@ -351,7 +378,7 @@ body.cursed .heartbeat{opacity:1;animation:beat 1.4s ease-in-out infinite}
   <div class="panel" id="panel" aria-live="polite"></div>
 </div>
 
-<script src="assets/profile.js?v=1"></script>
+<script src="assets/profile.js?v=2"></script>
 <script>
 /* ================== YOUR CONTENT GOES HERE ==================
    rarity = % of players you expect to give that answer (lower = rarer).
@@ -1376,6 +1403,73 @@ if(GPok()){GP.onChange(()=>{chip();if(!curApp&&homeTab==='profile'&&$('#tabBody'
  GP.onStats(st=>{const s=$('#pfStats'),m=GP.me();if(s&&m&&!pfView&&homeTab==='profile')s.innerHTML=statsHTML({...m,stats:st,badges:[...s.querySelectorAll('.badge')].map(x=>({badge:x.textContent}))})});
  GP.clock('gweebillion',()=>!curApp&&$('#topName').textContent==='Gweebillion');GP.clock('hub',()=>!curApp&&$('#topName').textContent==='Gweeba Avenue')}
 $('#pChip').onclick=()=>showTab('profile');chip();
+/* ================= Online members (Discord-style member list) =================
+   Each open hub checks in on a Supabase Realtime "presence" channel. Nothing is stored:
+   when a tab closes or loses connection, its entry disappears on its own. */
+const ON={ch:null,live:false,err:false,state:{},key:Math.random().toString(36).slice(2)+Date.now().toString(36),sig:'',players:null,playersAt:0};
+const GAME_NAMES={gweebillion:'Gweebillion',gweeble:'Gweeble',wongdle:'sWongdle',gwibble:'Gwibble'};
+const SJS='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js';
+const wideMembers=()=>innerWidth>=1360;
+function membersOpen(){try{const v=localStorage.getItem('hub-members');return v===null?wideMembers():v==='1'}catch(e){return wideMembers()}}
+function setMembersOpen(o){try{localStorage.setItem('hub-members',o?'1':'0')}catch(e){}document.body.classList.toggle('mopen',o);$('#mToggle').setAttribute('aria-expanded',o);if(o){loadPlayers();renderMembers()}}
+function myActivity(){if(curApp)return curApp;return $('#topName').textContent==='Gweebillion'?'gweebillion':''}
+function myPresence(){const m=GPok()&&GP.me();return{pid:m?m.id:null,name:m?m.name:null,avatar:m?m.avatar:null,game:myActivity(),idle:document.visibilityState!=='visible',at:Date.now()}}
+async function pushPresence(){if(!ON.ch||!ON.live)return;const p=myPresence(),sig=JSON.stringify({...p,at:0});if(sig===ON.sig)return;ON.sig=sig;try{await ON.ch.track(p)}catch(e){ON.sig=''}}
+function loadScript(src){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.append(s)})}
+async function startOnline(){
+ if(!GPok()||!GP.config)return;
+ try{if(!window.supabase)await loadScript(SJS)}catch(e){ON.err=true;renderMembers();return}
+ try{
+  const sb=window.supabase.createClient(GP.config.url,GP.config.key,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
+  const ch=sb.channel('gweeban-online',{config:{presence:{key:ON.key}}});
+  ch.on('presence',{event:'sync'},()=>{ON.state=ch.presenceState();renderMembers()});
+  ch.subscribe(st=>{if(st==='SUBSCRIBED'){ON.live=true;ON.err=false;ON.sig='';pushPresence()}else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT'||st==='CLOSED'){ON.live=false;renderMembers()}});
+  ON.ch=ch;
+  setInterval(pushPresence,2000);
+  document.addEventListener('visibilitychange',pushPresence);
+  if(GPok())GP.onChange(()=>pushPresence());
+ }catch(e){ON.err=true;renderMembers()}
+}
+async function loadPlayers(force){if(!GPok()||!GP.players)return;if(!force&&ON.players&&Date.now()-ON.playersAt<120000)return;ON.playersAt=Date.now();try{ON.players=await GP.players();renderMembers()}catch(e){}}
+function memberLists(){
+ const known=new Map((ON.players||[]).map(p=>[p.id,p]));const prof=new Map(),guests=[];let newcomer=false;
+ for(const arr of Object.values(ON.state||{}))for(const p of arr||[]){
+  if(!p||typeof p!=='object')continue;
+  if(typeof p.pid==='string'&&typeof p.name==='string'){if(ON.players&&!known.has(p.pid))newcomer=true;const o=prof.get(p.pid);if(!o||(o.idle&&!p.idle)||(!!o.idle===!!p.idle&&(+p.at||0)>(+o.at||0)))prof.set(p.pid,p)}
+  else guests.push(p)}
+ const online=[...prof.entries()].map(([id,p])=>{const k=known.get(id);return{id,name:k?k.name:String(p.name).slice(0,20),avatar:k?k.avatar:p.avatar,game:GAME_NAMES[p.game]?p.game:'',idle:!!p.idle}}).sort((a,b)=>a.name.localeCompare(b.name,undefined,{sensitivity:'base'}));
+ const offline=(ON.players||[]).filter(p=>!prof.has(p.id));
+ if(newcomer&&Date.now()-ON.playersAt>10000)setTimeout(()=>loadPlayers(true),0);   // someone new made a profile: refresh the list
+ return{online,guests,offline};
+}
+const GUEST_AV='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" fill="#5865f2"/><circle cx="16" cy="12.5" r="5.5" fill="#fff"/><path d="M6 27c1.5-5.5 5.6-8 10-8s8.5 2.5 10 8z" fill="#fff"/></svg>');
+function memRow(p,kind){
+ const av=kind==='guest'?GUEST_AV:charImg(p.avatar),st=kind==='off'?'':`<i class="st ${p.idle?'idle':'on'}" aria-hidden="true"></i>`;
+ const act=kind!=='off'&&p.game?`<small>Playing <b>${esc(GAME_NAMES[p.game])}</b></small>`:'';
+ const label=kind==='guest'?'Guest':esc(p.name);
+ const inner=`<span class="mav"><img src="${av}" alt="">${st}</span><span class="mtx"><span class="mnm">${label}</span>${act}</span>`;
+ return kind==='guest'?`<div class="mem guest">${inner}</div>`:`<button type="button" class="mem${kind==='off'?' off':''}" data-id="${esc(p.id)}" aria-label="${esc(p.name)}, ${kind==='off'?'offline':p.idle?'idle':'online'}${p.game?', playing '+esc(GAME_NAMES[p.game]):''}">${inner}</button>`;
+}
+function renderMembers(){
+ const L=memberLists(),n=L.online.length+L.guests.length,b=$('#mCount');
+ if(b){b.textContent=n>99?'99+':n;b.hidden=!ON.live||!n}
+ const el=$('#mlist');if(!el||!document.body.classList.contains('mopen'))return;
+ let h='';
+ if(ON.err)h+='<p class="mnote">Couldn\'t connect to see who\'s online.</p>';
+ else if(!ON.live)h+='<p class="mnote">Connecting…</p>';
+ if(ON.live){h+=`<h4>Online — ${L.online.length}</h4>`+(L.online.length?L.online.map(p=>memRow(p,'on')).join(''):'<p class="mnote">No one with a profile is on.</p>');
+  if(L.guests.length)h+=`<h4>Guests — ${L.guests.length}</h4>`+L.guests.slice(0,30).map(p=>memRow({game:GAME_NAMES[p.game]?p.game:'',idle:!!p.idle},'guest')).join('')+(L.guests.length>30?`<p class="mnote">and ${L.guests.length-30} more</p>`:'')}
+ if(L.offline.length)h+=`<h4>Offline — ${L.offline.length}</h4>`+L.offline.map(p=>memRow(p,'off')).join('');
+ el.innerHTML=h;
+ el.querySelectorAll('button.mem').forEach(x=>x.onclick=()=>{if(!wideMembers())setMembersOpen(false);showTab('profile',x.dataset.id)});
+}
+$('#mToggle').onclick=()=>setMembersOpen(!document.body.classList.contains('mopen'));
+$('#mShade').onclick=()=>setMembersOpen(false);
+addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('mopen')&&!wideMembers())setMembersOpen(false)});
+setMembersOpen(membersOpen());
+setInterval(()=>{if(document.body.classList.contains('mopen'))loadPlayers()},30000);
+setTimeout(startOnline,800);
+
 document.body.classList.toggle('cursed',cursed());
 $('#toHome').onclick=()=>{if(curApp)closeGweeble();else home()};
 const relock=()=>{if(location.hash==='#lock-wong'){try{localStorage.removeItem(WONGKEY)}catch(e){}S.wongSession=false;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}return true}if(location.hash!=='#lock-dlc')return false;try{localStorage.removeItem(DLCKEY)}catch(e){}S.dlcSession=false;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}return true};relock();window.addEventListener('hashchange',()=>{if(relock())home()});

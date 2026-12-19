@@ -272,6 +272,8 @@
     onChange(f) { listeners.push(f); },
     onStats(f) { statListeners.push(f); },
     create, signIn, signOut, setAvatar, syncMe, track, flush, clock, leaderboard, profile,
+    players: () => req('/rest/v1/profiles?select=id,name,avatar&order=name&limit=1000'),
+    config: { url: SB_URL, key: SB_KEY },
     pending: () => ls.get(QK, []).length
   };
 
