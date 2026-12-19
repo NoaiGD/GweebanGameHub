@@ -1287,8 +1287,8 @@ const au=new Audio();au.preload='none';const KEYV='gweeba-music-volume';let vol=
 const box=$('#music'),title=$('#mTitle');box.hidden=false;
 const shuffle=()=>{const q=TRACKS.map((_,i)=>i);for(let i=q.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[q[i],q[j]]=[q[j],q[i]]}if(q[0]===cur&&q.length>1)[q[0],q[1]]=[q[1],q[0]];return q};
 const ui=()=>{const lb=$('#mLabel');if(lb)lb.textContent=TRACKS===CURSED?'Wong · Cursed':'Wong';box.classList.toggle('off',muted);$('#mIcoOn').style.display=muted?'none':'';$('#mIcoOff').style.display=muted?'':'none';$('#mPlay').setAttribute('aria-label',muted?'Unmute music':'Mute music');if(cur<0)title.textContent=muted?'Music off':'Click anywhere to play';else title.textContent=TRACKS[cur][0]+(muted?' (muted)':'')};
-const next=()=>{if(!queue.length)queue=shuffle();cur=queue.shift();gpT('hub',{add:{songs:1}});au.src='assets/music/'+TRACKS[cur][1]+'.mp3';ui();if(!muted)au.play().catch(()=>{})};
-au.addEventListener('ended',next);au.addEventListener('error',()=>setTimeout(next,500));
+const next=()=>{if(!queue.length)queue=shuffle();cur=queue.shift();au.src='assets/music/'+TRACKS[cur][1]+'.mp3';ui();if(!muted)au.play().catch(()=>{})};
+au.addEventListener('ended',()=>{gpT('hub',{add:{songs:1}});next()});au.addEventListener('error',()=>setTimeout(next,500));
 let ducked=false;const kick=()=>{if(started||muted||document.body.classList.contains('inwongdle'))return;started=true;next()};musicDuck=on=>{if(on){if(!au.paused){ducked=true;au.pause()}title.textContent='Paused for sWongdle'}else{if(ducked&&!muted)au.play().catch(()=>{});ducked=false;ui()}};
 document.addEventListener('pointerdown',kick,{capture:true});document.addEventListener('keydown',kick,{capture:true});
 $('#mPlay').addEventListener('click',e=>{e.stopPropagation();muted=!muted;try{localStorage.setItem(KEYM,muted?'1':'0')}catch(er){}if(muted)au.pause();else{if(!started){started=true;next()}else au.play().catch(()=>{})}ui()});
