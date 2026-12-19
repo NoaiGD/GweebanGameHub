@@ -242,9 +242,31 @@ dialog .row{display:flex;justify-content:center;margin-top:12px}
   .toast{font-size:13px;padding:5px 10px}
   #toasts{top:6px}
 }
+/* spoiler warning */
+#spoilWarn{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:16px;background:rgba(10,10,12,.82);backdrop-filter:blur(3px)}
+#spoilWarn[hidden]{display:none}
+.sw-box{max-width:460px;width:100%;text-align:center;background:var(--panel);border:2px solid var(--bad);border-radius:14px;padding:26px 24px 22px;box-shadow:0 0 40px rgba(242,63,67,.35);animation:swIn .25s ease}
+.sw-sign{width:56px;height:56px;margin:0 auto 10px;border-radius:50%;background:var(--bad);color:#fff;font:800 34px/56px Figtree,system-ui,sans-serif;box-shadow:0 0 22px rgba(242,63,67,.6)}
+.sw-box h2{margin:0 0 8px;color:var(--bad);font-size:28px;letter-spacing:.12em}
+.sw-box p{margin:0 0 16px;color:var(--head);font-size:17px;line-height:1.45}
+.sw-again{display:inline-flex;align-items:center;gap:8px;color:var(--soft);font-size:14px;margin-bottom:16px;cursor:pointer}
+.sw-again input{min-height:0;width:18px;height:18px;padding:0;accent-color:var(--bad)}
+.sw-btns{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+@keyframes swIn{from{transform:scale(.92);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.sw-box{animation:none}}
 </style>
 </head>
 <body>
+<!-- Spoiler warning, shown when the game opens -->
+<div id="spoilWarn" role="alertdialog" aria-modal="true" aria-labelledby="spoilTitle" aria-describedby="spoilText" hidden>
+  <div class="sw-box">
+    <div class="sw-sign" aria-hidden="true">!</div>
+    <h2 id="spoilTitle">WARNING</h2>
+    <p id="spoilText">Playing the Gwabble may spoil the Gweebillion! Gweeban knowledge is 4th dimensional and cannot be forgotten.</p>
+    <label class="sw-again"><input type="checkbox" id="spoilNever"> Don't warn me again</label>
+    <div class="sw-btns"><button class="danger" id="spoilGo">I accept the knowledge</button><button class="sec" id="spoilBack">Back to Gweeba Avenue</button></div>
+  </div>
+</div>
 
 <!-- ================= HOME SCREEN ================= -->
 <div id="home">
@@ -1575,6 +1597,21 @@ function applyProfile() {
   }
   buildCharGrid();
 }
+// Spoiler warning: shown each time the game opens, unless the player ticked "Don't warn me again"
+(() => {
+  const w = $('spoilWarn');
+  let never = false; try { never = localStorage.getItem('gwabbleSpoilOk') === '1'; } catch {}
+  if (never) return;
+  w.hidden = false; setTimeout(() => $('spoilGo').focus(), 50);
+  const close = () => { try { if ($('spoilNever').checked) localStorage.setItem('gwabbleSpoilOk', '1'); } catch {} w.hidden = true; };
+  $('spoilGo').onclick = close;
+  $('spoilBack').onclick = () => { w.hidden = true; if (EMBEDDED) window.parent.postMessage('gweeba-home', '*'); else location.href = './'; };
+  // The hub keeps the game open in the background, so warn again each time it's reopened
+  if (EMBEDDED) {
+    const fe = window.frameElement; let shown = true;
+    setInterval(() => { try { const vis = !!(fe && fe.getClientRects().length); if (vis && !shown && view.phase === 'lobby' && !peer) { let n = false; try { n = localStorage.getItem('gwabbleSpoilOk') === '1'; } catch {} if (!n) { $('spoilNever').checked = false; w.hidden = false; } } shown = vis; } catch {} }, 400);
+  }
+})();
 // "Gweeba Avenue" links: inside the hub, ask the hub to close this game; on its own, go to the hub page
 document.querySelectorAll('.homelink').forEach(a => a.addEventListener('click', e => {
   if (view.phase === 'playing' && !confirm('Leave this game?')) { e.preventDefault(); return; }
