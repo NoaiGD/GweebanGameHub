@@ -1343,8 +1343,8 @@ const fmtDur=s=>{s=nz(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60);retu
 let BCAT=new Map();
 const bcolor=c=>/^#[0-9a-fA-F]{6}$/.test(c||'')?c:'#f5c542';
 const bids=a=>(Array.isArray(a)?a:[]).map(x=>typeof x==='string'?x:x&&x.badge).filter(Boolean);
-// Badge icons: art lives in assets/badges/<id>.svg. Badges without art show their first letter in their colour.
-const BICONS={dev:'assets/badges/dev.svg'};
+// Badge icons: art lives in assets/badges/ and is listed in BICONS. Badges without art show their first letter in their colour.
+const BICONS={dev:'assets/badges/dev.webp'};
 const MAXSHOWN=5;
 const bIcon=(id,cls)=>{const b=BCAT.get(id)||{id,name:id,description:'',color:'#949ba4'};const tip=esc(b.name+(b.description?' · '+b.description:''));
  return BICONS[id]?`<img class="bico ${cls||''}" src="${BICONS[id]}" alt="${esc(b.name)}" title="${tip}">`:`<span class="bico txt ${cls||''}" style="--bc:${bcolor(b.color)}" title="${tip}" role="img" aria-label="${esc(b.name)}">${esc((b.name||'?').slice(0,1))}</span>`};
