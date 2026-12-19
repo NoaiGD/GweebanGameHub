@@ -242,6 +242,10 @@ dialog .row{display:flex;justify-content:center;margin-top:12px}
   .toast{font-size:13px;padding:5px 10px}
   #toasts{top:6px}
 }
+/* lobby leave button */
+#overlay .leave{margin-top:6px}
+/* board locked */
+.lockmsg{margin:0 0 6px;padding:8px 12px;border-radius:8px;background:rgba(240,178,50,.15);color:var(--warn);font-weight:700}
 /* spoiler warning */
 #spoilWarn{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:16px;background:rgba(10,10,12,.82);backdrop-filter:blur(3px)}
 #spoilWarn[hidden]{display:none}
@@ -540,8 +544,48 @@ const RULES = (() => {
 
   const rackValue = letters => letters.reduce((s, l) => s + (R.VALUES[l] || 0), 0);
 
+  /* Late-game check (Gweeban-words mode): could someone holding these tiles place ANY word?
+     Tries every Gweeban word, and FATHER + a Father name, in every row and column: it has to fit the
+     letters already there, connect, and every crossing word it makes has to be a real Gweeban word. */
+  function canPlay(board, letters, wilds) {
+    const N = R.N;
+    if (boardEmpty(board)) return true;
+    const have = {}; for (const l of letters) have[l] = (have[l] || 0) + 1;
+    const at = (r, c) => (r >= 0 && c >= 0 && r < N && c < N) ? board[r][c] : null;
+    const words = [...DICT.keys(), ...[...FATHERS].map(f => 'FATHER' + f)];
+    for (const w of words) {
+      const L = w.length;
+      if (L > N) continue;
+      for (const horiz of [true, false]) for (let line = 0; line < N; line++) for (let st = 0; st + L <= N; st++) {
+        const cell = k => horiz ? [line, st + k] : [st + k, line];
+        if (at(...cell(-1)) || at(...cell(L))) continue;
+        const need = {}; let fresh = 0, touch = false, ok = true;
+        for (let k = 0; k < L && ok; k++) {
+          const [r, c] = cell(k), t = board[r][c];
+          if (t) { if (t.ch !== w[k]) ok = false; else touch = true; }
+          else { need[w[k]] = (need[w[k]] || 0) + 1; fresh++; }
+        }
+        if (!ok || !fresh) continue;
+        let short = 0; for (const l in need) short += Math.max(0, need[l] - (have[l] || 0));
+        if (short > wilds) continue;
+        const dr = horiz ? 1 : 0, dc = horiz ? 0 : 1;
+        for (let k = 0; k < L && ok; k++) {
+          const [r, c] = cell(k);
+          if (board[r][c]) continue;
+          let a = '', b = '', rr = r - dr, cc = c - dc;
+          while (at(rr, cc)) { a = at(rr, cc).ch + a; rr -= dr; cc -= dc; }
+          rr = r + dr; cc = c + dc;
+          while (at(rr, cc)) { b += at(rr, cc).ch; rr += dr; cc += dc; }
+          if (a || b) { touch = true; if (!checkWord(a + w[k] + b)) ok = false; }
+        }
+        if (ok && touch) return true;
+      }
+    }
+    return false;
+  }
+
   Object.assign(R, { setMode, loadWords, loadEnglish, bagCounts, newBag, checkWord, emptyBoard, boardToStr, strToBoard, boardEmpty,
-                     scoreMove, rackValue, dict: () => DICT, fathers: () => FATHERS, english: () => ENGLISH });
+                     scoreMove, rackValue, canPlay, dict: () => DICT, fathers: () => FATHERS, english: () => ENGLISH });
   setMode('gweeban');
   return R;
 })();
@@ -831,9 +875,24 @@ function startTurn() {
   G.endsAt = G.settings.turnTime ? Date.now() + G.settings.turnTime * 1000 : 0;
   broadcastState();
 }
+// Gweeban-words mode: the board is locked only when NO play is possible with any tiles left in the game:
+// every player's rack plus everything still in the bag (players could swap for those), plus wildcards.
+function boardLocked() {
+  if (!G.settings || G.settings.mode !== 'gweeban') return false;
+  const active = G.players.filter(q => !q.away);
+  if (!active.length) return false;
+  const tiles = [...G.bag, ...active.flatMap(q => q.rack)];
+  const wilds = Math.max(0, ...active.map(q => q.wilds || 0));
+  return !RULES.canPlay(G.board, tiles, wilds);
+}
 function nextTurn() {
   if (G.scoreless >= scorelessLimit()) {
     logLine('Nobody could play for two full rounds.');
+    return endGame(null);
+  }
+  if (boardLocked()) {
+    G.locked = true;
+    logLine('🔒 The board is locked! No Gweeban word fits anywhere.', 'jack');
     return endGame(null);
   }
   const n = G.players.length;
@@ -861,7 +920,8 @@ function endGame(outPlayer) {
     return { id: q.id, left };
   });
   if (outPlayer) outPlayer.score += pool;
-  G.results = { out: outPlayer ? outPlayer.name : null, pool, left: res };
+  G.results = { out: outPlayer ? outPlayer.name : null, pool, left: res, locked: !!G.locked };
+  G.locked = false;
   G.phase = 'gameover'; G.endsAt = 0;
   const best = [...G.players].sort((a, b) => b.score - a.score)[0];
   if (outPlayer) logLine(`${esc(outPlayer.name)} used every tile and gets +${pool} from the leftovers.`);
@@ -900,6 +960,15 @@ function broadcastState() {
   };
   // Each player gets the public state plus their own rack
   for (const p of G.players) if (!p.away) sendTo(p.id, Object.assign({}, pub, { rack: p.rack, wilds: p.wilds }));
+}
+
+// Leave the lobby and go back to Gwabble's start screen (the host leaving closes the room for everyone)
+function leaveLobby() {
+  const others = (view.players || []).filter(p => p.id !== myId).length;
+  if (isHost && others && !confirm('Leave the room? This closes it for everyone in it.')) return;
+  try { sessionStorage.setItem('gwabbleSkipWarn', '1'); } catch {}
+  try { if (peer) peer.destroy(); } catch {}
+  location.hash = ''; location.reload();
 }
 
 /* ============================ CLIENT ================================ */
@@ -1149,11 +1218,13 @@ function renderOverlay() {
     box.append(copy, playerChips(v.players || []));
     if (isHost) box.append(...hostSettings('Start game'));
     else box.append(el('p', { className: 'note', textContent: 'Waiting for the host to start…' }), settingsSummary(v.settings));
+    box.append(el('button', { className: 'sec leave', textContent: '← Leave room', onclick: leaveLobby }));
     return;
   }
   if (v.phase === 'gameover') {
     const ranked = [...(v.players || [])].sort((a, b) => b.score - a.score);
     box.append(el('h2', { className: 'gold', textContent: 'Game over!', style: 'font-size:34px' }));
+    if (v.results && v.results.locked) box.append(el('p', { className: 'lockmsg', textContent: '🔒 The board is locked! No Gweeban word fits anywhere.' }));
     if (ranked[0]) box.append(el('img', { className: 'big', src: charSrc(ranked[0].char), alt: '' }));
     const ol = el('ol');
     const res = v.results || {}, leftById = Object.fromEntries((res.left || []).map(x => [x.id, x.left]));
@@ -1601,7 +1672,8 @@ function applyProfile() {
 (() => {
   const w = $('spoilWarn');
   let never = false; try { never = localStorage.getItem('gwabbleSpoilOk') === '1'; } catch {}
-  if (never) return;
+  let skip = false; try { skip = sessionStorage.getItem('gwabbleSkipWarn') === '1'; sessionStorage.removeItem('gwabbleSkipWarn'); } catch {}
+  if (never || skip) return;
   w.hidden = false; setTimeout(() => $('spoilGo').focus(), 50);
   const close = () => { try { if ($('spoilNever').checked) localStorage.setItem('gwabbleSpoilOk', '1'); } catch {} w.hidden = true; };
   $('spoilGo').onclick = close;
