@@ -136,6 +136,7 @@
        union:{key:[...]} or union:{key:{sub:[...]}}
        streak:[{k:'streak', b:'best_streak', win:true}]
        top:[{k:'top_times', v:61234, n:10, d:'2026-12-18'}]   keep the n lowest values, each with its date
+       best:[{k:'best_move', v:87, item:{word:'SLAYER'}}]       keep the item with the highest v
        guard:{key:value}   skip the whole thing if key already equals value (e.g. today's daily) */
   function applyOps(S, g, o) {
     const t = S[g] && typeof S[g] === 'object' ? S[g] : (S[g] = {});
@@ -159,12 +160,17 @@
       const cur = Array.isArray(get(s.k)) ? get(s.k) : [];
       put(s.k, cur.concat([{ t: s.v, d: s.d || null }]).filter(x => x && typeof x.t === 'number' && x.t > 0).sort((a, b) => a.t - b.t).slice(0, s.n || 10));
     }
+    for (const s of o.best || []) {
+      const cur = get(s.k);
+      if (typeof s.v === 'number' && (!cur || typeof cur.v !== 'number' || s.v > cur.v)) put(s.k, Object.assign({}, s.item || {}, { v: s.v }));
+    }
     for (const s of o.streak || []) { const c = s.win ? (+get(s.k) || 0) + 1 : 0; put(s.k, c); if (s.b && c > (+get(s.b) || 0)) put(s.b, c); }
     // counts used by leaderboards
     if (g === 'gweebillion' && t.found) t.found_count = Object.values(t.found).reduce((n, a) => n + (Array.isArray(a) ? a.length : 0), 0);
     if (g === 'gweeble' && t.fathers) t.fathers_count = t.fathers.length;
     if (g === 'gweeble' && t.secrets) t.secrets_count = t.secrets.length;
     if (g === 'wongdle' && t.songs) t.songs_count = t.songs.length;
+    if (g === 'gwabble' && t.gweeban_list) t.gweeban_count = t.gweeban_list.length;
     if (g === 'wongdle' && t.secrets) t.secrets_count = t.secrets.length;
   }
 
@@ -269,7 +275,8 @@
     gweebillion: 'v:stats->gweebillion->found_count',
     gweeble: 'v:stats->gweeble->best_time,n:stats->gweeble->runs_completed,top:stats->gweeble->top_times',
     wongdle: 'v:stats->wongdle->daily_streak,b:stats->wongdle->daily_best_streak,last:stats->wongdle->last_daily',
-    gwibble: 'v:stats->gwibble->points,w:stats->gwibble->wins,n:stats->gwibble->games'
+    gwibble: 'v:stats->gwibble->points,w:stats->gwibble->wins,n:stats->gwibble->games',
+    gwabble: 'v:stats->gwabble->points,w:stats->gwabble->wins,n:stats->gwabble->games'
   };
   const leaderboard = game => req('/rest/v1/profiles?select=id,name,avatar,' + LB[game] + ',badges_earned(badge)&limit=1000');
   // The list of every badge (name, colour, whether it shows next to names). Empty until the badge setup has been run.

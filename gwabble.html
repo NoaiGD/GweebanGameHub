@@ -318,7 +318,7 @@ dialog .row{display:flex;justify-content:center;margin-top:12px}
 </dialog>
 
 <script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
-<script src="assets/profile.js?v=3"></script>
+<script src="assets/profile.js?v=7"></script>
 <script>
 /* ============================ RULES =================================
    Everything about the board, tiles and scoring lives here.
@@ -902,7 +902,7 @@ function clientHandle(m) {
     case 'accepted': clearStaging(); swapMode = false; swapSel.clear(); break;
     case 'reject': toast(m.error, 'err'); break;
     case 'timeout': toast("Time's up! Your turn was skipped.", 'err'); break;
-    case 'fx': onFx(m); break;
+    case 'fx': onFx(m); statsOnFx(m); break;
     case 'full': setStatus('That room is full.'); location.hash = ''; setTimeout(() => location.reload(), 1500); break;
   }
 }
@@ -919,6 +919,7 @@ function onState(m) {
   if (m.phase !== 'playing') { clearStaging(); swapMode = false; swapSel.clear(); cursor = null; }
   // Tiles you had laid out on a square someone else just used go back to your rack
   for (const k of [...staged.keys()]) if (board[Math.floor(k / N)][k % N]) unstage(k);
+  if (prevPhase === 'playing' && m.phase === 'gameover') statsOnGameOver(m);
   if (m.phase === 'lobby') myRack = []; else syncRack(m.rack || [], m.wilds || 0);
   if (m.turnId !== lastTurnId) {
     lastTurnId = m.turnId;
@@ -1203,7 +1204,12 @@ function hostSettings(label) {
     el('p', { className: 'note', textContent: n < 2 ? 'Share the room code so friends can join, or practise on your own.' : `${n} players · up to ${MAX_PLAYERS}` }),
   ];
 }
-function inviteLink() { return location.origin + location.pathname + '#' + roomCode; }
+function inviteLink() {
+  // Points at the hub page, which opens Gwabble with this room code filled in
+  let hub = location.origin + location.pathname.replace(/gwabble\.html$/, '');
+  try { if (EMBEDDED) hub = window.parent.location.origin + window.parent.location.pathname; } catch {}
+  return hub + '#gwabble-' + roomCode;
+}
 
 /* ---------- Toasts and celebrations ---------- */
 function toast(text, kind = '') {
@@ -1213,6 +1219,38 @@ function toast(text, kind = '') {
   while ($('toasts').children.length > 2) $('toasts').firstChild.remove();
 }
 let fxT = 0;
+/* ====================== PROFILE STATS ===============================
+   Only saved for players signed in to a Gweeban profile. Each player records their own moves and result.
+   All-time points (the leaderboard) only count games with 2 or more players; solo practice is kept separately. */
+const gpT = o => { try { if (window.GP && GP.me()) GP.track('gwabble', o); } catch (e) {} };
+if (window.GP) GP.clock('gwabble');
+function statsOnFx(m) {
+  if (m.whoId !== myId || !Array.isArray(m.words)) return;
+  const words = m.words, add = { moves: 1, words: words.length, move_points: m.score || 0 };
+  const gw = words.filter(w => w.gweeban).map(w => w.text);
+  if (gw.length) add.gweeban_words = gw.length;
+  const jp = words.filter(w => w.jackpot).length; if (jp) add.jackpots = jp;
+  if (m.combos) add.combos = m.combos;
+  if (m.bingo) add.bingos = 1;
+  const top = [...words].sort((a, b) => b.score - a.score)[0], long = [...words].sort((a, b) => b.text.length - a.text.length)[0];
+  const best = [];
+  if (top) best.push({ k: 'best_move', v: m.score || 0, item: { word: top.text } });
+  if (long) best.push({ k: 'longest_word', v: long.text.length, item: { word: long.text } });
+  gpT({ add, best, ...(gw.length ? { union: { gweeban_list: gw } } : {}) });
+}
+function statsOnGameOver(m) {
+  const players = m.players || [], me = players.find(p => p.id === myId);
+  if (!me) return;
+  if (players.length < 2) { gpT({ add: { solo_games: 1 }, max: { solo_best: me.score } }); return; }
+  const mode = m.settings && m.settings.mode === 'classic' ? 'classic' : 'gweeban';
+  const topScore = Math.max(...players.map(p => p.score)), above = players.filter(p => p.score > me.score).length;
+  const add = { games: 1, points: me.score, ['games_' + mode]: 1 };
+  if (me.score === topScore && players.some(p => p.score < topScore)) add.wins = 1;   // top score, and not an all-way tie
+  if (above < 3) add.podiums = 1;
+  if (isHost) add.games_hosted = 1;
+  gpT({ add, max: { best_game: me.score } });
+}
+
 function onFx(m) {
   const mine = m.whoId === myId;
   const main = m.words[0];
@@ -1487,7 +1525,7 @@ function recall() {
 function doSwap() {
   if (!myTurn() || !swapSel.size) return;
   const letters = myRack.filter(t => swapSel.has(t.id)).map(t => t.wild ? '?' : t.ch);
-  sendToHost({ t: 'swap', letters });
+  sendToHost({ t: 'swap', letters }); gpT({ add: { swaps: 1 } });
 }
 $('playBtn').onclick = () => swapMode ? doSwap() : submitPlay();
 $('recallBtn').onclick = recall;
@@ -1497,7 +1535,7 @@ $('shuffleBtn').onclick = () => {
   myRack = [...L, ...W]; render();
 };
 $('swapBtn').onclick = () => { clearStaging(); swapMode = true; swapSel.clear(); render(); };
-$('passBtn').onclick = () => { if (myTurn() && confirm('Pass your turn?')) sendToHost({ t: 'pass' }); };
+$('passBtn').onclick = () => { if (myTurn() && confirm('Pass your turn?')) { sendToHost({ t: 'pass' }); gpT({ add: { passes: 1 } }); } };
 $('zoomBtn').onclick = () => { $('zoomBtn').classList.toggle('on', $('boardScroll').classList.toggle('zoom')); };
 $('endBtn').onclick = () => { if (confirm('End the game now? Scores are final.')) sendToHost({ t: 'end' }); };
 
