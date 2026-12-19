@@ -334,7 +334,17 @@ body.cursed .heartbeat{opacity:1;animation:beat 1.4s ease-in-out infinite}
 .stcard h3{margin:0 0 10px;color:var(--head);font-size:18px}
 .stcard dl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 12px;margin:0;font-size:14px}
 .stcard dt{color:var(--soft)}.stcard dd{margin:0;text-align:end;font-weight:700;color:var(--head);font-variant-numeric:tabular-nums}
-.badges{display:flex;flex-wrap:wrap;gap:8px}.badge{background:var(--app);border-radius:999px;padding:4px 12px;font-weight:700;font-size:14px}
+.badges{display:grid;gap:8px}.bdg{display:flex;align-items:center;gap:12px;background:var(--app);border-radius:10px;padding:10px 12px;font-size:14px;color:var(--ink)}.bdg .ntag{margin:0;font-size:12px;padding:2px 8px}
+.ntag{display:inline-block;margin-left:6px;padding:0 5px;border-radius:4px;background:linear-gradient(135deg,color-mix(in srgb,var(--bc,#f5c542) 55%,#fff) 0%,var(--bc,#f5c542) 45%,color-mix(in srgb,var(--bc,#f5c542) 70%,#000) 100%);color:#1e1f22;font-size:10px;font-weight:800;letter-spacing:.05em;line-height:15px;vertical-align:2px;white-space:nowrap;text-transform:uppercase;box-shadow:0 0 6px color-mix(in srgb,var(--bc,#f5c542) 45%,transparent)}
+.bicos{display:inline-flex;gap:3px;margin-left:6px;vertical-align:-3px}
+.bico{width:16px;height:16px;flex:none;display:inline-block}
+.bico.txt{border-radius:50%;background:var(--bc);color:#1e1f22;font-size:10px;font-weight:800;line-height:16px;text-align:center}
+.bico.big{width:32px;height:32px}.bico.txt.big{font-size:16px;line-height:32px}
+.bdg .btx{display:grid;flex:1;min-width:0;line-height:1.3}.bdg .btx b{color:var(--head)}.bdg .btx span{color:var(--soft);font-size:13px}
+.bshow{min-height:32px;padding:4px 12px;font-size:13px;background:var(--raised);color:var(--soft);flex:none}
+.bshow.on{background:#23a55a;color:#fff}
+.bnote{margin:0 0 10px}
+.pf-card h2 .ntag{font-size:12px;line-height:18px;padding:0 7px;vertical-align:5px;margin-left:8px}
 @media(max-width:600px){.statgrid{grid-template-columns:1fr}.chargrid{grid-template-columns:repeat(5,minmax(0,1fr))}.top .pchip span{max-width:28vw}.lb li{grid-template-columns:28px 38px minmax(0,1fr) auto;gap:8px}.lb img{width:38px;height:38px}}
 /* member list (who's online) */
 .top .mtoggle{margin-left:auto;position:relative;background:none;color:var(--soft);min-height:40px;width:40px;padding:0;display:grid;place-items:center;border-radius:8px}
@@ -393,7 +403,7 @@ body.pfopen{overflow:hidden}
   <div class="panel" id="panel" aria-live="polite"></div>
 </div>
 
-<script src="assets/profile.js?v=4"></script>
+<script src="assets/profile.js?v=6"></script>
 <script>
 /* ================== YOUR CONTENT GOES HERE ==================
    rarity = % of players you expect to give that answer (lower = rarer).
@@ -1325,10 +1335,22 @@ const gpT=(g,o)=>{try{if(window.GP)GP.track(g,o)}catch(e){}};
 const GPok=()=>!!window.GP;
 const charImg=id=>'assets/chars/'+(/^c\d\d$/.test(id||'')?id:'c01')+'.webp';
 const CHAR_IDS=['c01','c02','c03','c04','c05','c06','c07','c08','c09','c10','c11','c12','c13','c14'];
-let homeTab='games',lbGame='gweebillion',pfView=null,pfMode='create';
+let homeTab='games',lbGame='gweebillion',pfView=null,pfMode='create',pfBadges=[],pfShown=[];
 const nz=v=>+v||0;
 const fmtMs=ms=>{if(ms==null)return'—';const t=Math.floor(ms/100),d=t%10,sec=Math.floor(t/10)%60,m=Math.floor(t/600)%60,h=Math.floor(t/36000);const ss=String(sec).padStart(2,'0');return h?`${h}:${String(m).padStart(2,'0')}:${ss}.${d}`:`${m}:${ss}.${d}`};
 const fmtDur=s=>{s=nz(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?`${h}h ${m}m`:m?`${m}m`:s?'under 1m':'0m'};
+/* badges: BCAT is the badge list from the database; a badge with by_name also shows as a small label next to the name */
+let BCAT=new Map();
+const bcolor=c=>/^#[0-9a-fA-F]{6}$/.test(c||'')?c:'#f5c542';
+const bids=a=>(Array.isArray(a)?a:[]).map(x=>typeof x==='string'?x:x&&x.badge).filter(Boolean);
+// Badge icons: art lives in assets/badges/<id>.svg. Badges without art show their first letter in their colour.
+const BICONS={dev:'assets/badges/dev.svg'};
+const MAXSHOWN=5;
+const bIcon=(id,cls)=>{const b=BCAT.get(id)||{id,name:id,description:'',color:'#949ba4'};const tip=esc(b.name+(b.description?' · '+b.description:''));
+ return BICONS[id]?`<img class="bico ${cls||''}" src="${BICONS[id]}" alt="${esc(b.name)}" title="${tip}">`:`<span class="bico txt ${cls||''}" style="--bc:${bcolor(b.color)}" title="${tip}" role="img" aria-label="${esc(b.name)}">${esc((b.name||'?').slice(0,1))}</span>`};
+// The badges a player chose to show (max 5), keeping only ones they really have
+const shownBadges=p=>{const have=new Set(bids(p.badges_earned||p.badges));return (Array.isArray(p.sb)?p.sb:[]).filter(id=>typeof id==='string'&&have.has(id)).slice(0,MAXSHOWN)};
+const nameBadges=p=>{const l=shownBadges(p);return l.length?`<span class="bicos">${l.map(id=>bIcon(id)).join('')}</span>`:''};
 const fmtDay=d=>{try{const [y,m,x]=d.split('-').map(Number);return new Date(y,m-1,x).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})}catch(e){return d}};
 const fmtDate=d=>{try{return new Date(d).toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'})}catch(e){return'—'}};
 const pctTxt=(a,b)=>b?Math.round(a/b*100)+'%':'—';
@@ -1350,7 +1372,7 @@ const LBDEF={
  gweebillion:{name:'Gweebillion',cap:()=>`Total answers found, out of ${totalAnswers()}.`,keep:r=>r.v>0,sort:(a,b)=>b.v-a.v,show:r=>`${r.v}<small>${pctTxt(r.v,totalAnswers())}</small>`},
  gweeble:{name:'Gweeble',cap:()=>'Fastest full speedruns: every Father and every secret. Each player can hold up to 10 spots.',keep:r=>r.v>0,sort:(a,b)=>a.v-b.v,show:r=>`${fmtMs(r.v)}<small>${r.d?esc(fmtDay(r.d)):'Earlier run'}</small>`,
   // one row per run: each player's 10 fastest (older profiles only have their best time)
-  rows:rs=>rs.flatMap(r=>{const top=Array.isArray(r.top)&&r.top.length?r.top:(typeof r.v==='number'?[{t:r.v,d:null}]:[]);return top.filter(x=>x&&typeof x.t==='number').slice(0,10).map(x=>({id:r.id,name:r.name,avatar:r.avatar,v:x.t,d:typeof x.d==='string'?x.d:null}))})},
+  rows:rs=>rs.flatMap(r=>{const top=Array.isArray(r.top)&&r.top.length?r.top:(typeof r.v==='number'?[{t:r.v,d:null}]:[]);return top.filter(x=>x&&typeof x.t==='number').slice(0,10).map(x=>({id:r.id,name:r.name,avatar:r.avatar,badges_earned:r.badges_earned,v:x.t,d:typeof x.d==='string'?x.d:null}))})},
  wongdle:{name:'sWongdle',cap:()=>'Current Daily streak.',keep:r=>true,sort:(a,b)=>b.v-a.v||nz(b.b)-nz(a.b),show:r=>`${r.v}<small>best ${nz(r.b)}</small>`},
  gwibble:{name:'Gwibble',cap:()=>'All-time points from finished games.',keep:r=>r.v>0,sort:(a,b)=>b.v-a.v,show:r=>`${r.v.toLocaleString()}<small>${nz(r.w)} win${nz(r.w)===1?'':'s'} · ${nz(r.n)} game${nz(r.n)===1?'':'s'}</small>`}
 };
@@ -1413,7 +1435,7 @@ async function renderMine(b,m){
  $('#pfOut').onclick=async e=>{const x=e.currentTarget;if(!x.classList.contains('sure')){x.classList.add('sure');x.textContent='Click again to sign out';setTimeout(()=>{if(x.isConnected){x.classList.remove('sure');x.textContent='Sign out'}},3000);return}x.disabled=true;await GP.signOut();chip();pfMode='signin';renderProfile(b)};
  try{await GP.flush()}catch(e){}
  let p;try{p=await GP.profile(m.id)}catch(e){const s=$('#pfStats');if(s)s.innerHTML=`<p class="note">${esc(netMsg(e))}</p>`;return}
- const s=$('#pfStats');if(!s||!p)return;s.innerHTML=statsHTML(p);
+ const s=$('#pfStats');if(!s||!p)return;pfBadges=p.badges||[];pfShown=shownBadges({badges:pfBadges,sb:((p.stats||{}).hub||{}).shown_badges});s.innerHTML=statsHTML(p);
 }
 async function renderPublic(b,id){
  b.innerHTML='<div id="pfPub"><p class="note">Loading…</p></div>';
@@ -1429,7 +1451,9 @@ function statsHTML(p){
  const most=o=>{const e=Object.entries(o||{}).sort((a,b)=>b[1]-a[1])[0];return e?`${esc(e[0])} (${e[1]})`:'—'};
  const opens=hub.opens||{},time=['gweebillion','gweeble','wongdle','gwibble','hub'].reduce((n,k)=>n+nz((S[k]||{}).seconds),0);
  const badges=p.badges||[];
- return `<section class="stcard wide"><h3>Badges</h3>${badges.length?`<div class="badges">${badges.map(x=>`<span class="badge">${esc(x.badge)}</span>`).join('')}</div>`:'<p class="note" style="margin:0">No badges yet.</p>'}</section><div class="statgrid">`+
+ return `<section class="stcard wide"><h3>Badges</h3>${badges.length?(()=>{const mine=GPok()&&GP.me()&&GP.me().id===p.id,shown=shownBadges({badges,sb:(S.hub||{}).shown_badges});const ids=bids(badges).sort((a,b)=>((BCAT.get(a)||{}).sort??999)-((BCAT.get(b)||{}).sort??999));
+  return `${mine?`<p class="note bnote">Pick up to ${MAXSHOWN} to show next to your name in the member list. <b id="bCount">${shown.length} of ${MAXSHOWN}</b></p>`:''}<div class="badges">${ids.map(id=>{const c=BCAT.get(id)||{name:id,description:''};const on=shown.includes(id);
+   return `<div class="bdg">${bIcon(id,'big')}<span class="btx"><b>${esc(c.name)}</b>${c.description?`<span>${esc(c.description)}</span>`:''}</span>${mine?`<button type="button" class="bshow${on?' on':''}" data-b="${esc(id)}" aria-pressed="${on}">${on?'Shown':'Show'}</button>`:''}</div>`}).join('')}</div>`})():'<p class="note" style="margin:0">No badges yet.</p>'}</section><div class="statgrid">`+
  card('<span class="gold">Gweebillion</span>',[['Answers found',`${nz(gb.found_count)} / ${totalAnswers()}`],['Rounds played',nz(rounds.main)+nz(rounds.dlc)+nz(rounds.wong)],['Single prompts played',nz(rounds.pick)],['Prompts answered',nz(gb.prompts)],['Total points',nz(gb.points).toLocaleString()],['Best main-game score',best.main!=null?best.main:'—'],['Best DLC score',best.dlc!=null?best.dlc:'—'],['Best Wong Pack score',best.wong!=null?best.wong:'—'],['Best overall verdict',gb.best_verdict!=null&&O[gb.best_verdict]?esc(O[gb.best_verdict].name):'—'],
   ...O.slice().reverse().map(t=>[t===GAME.wrong?'Times you were a '+esc(t.name):esc(t.name)+' answers',nz(tiers[t.name])]),['Perfect rounds',nz(gb.perfect_rounds)],['Wrong answers typed',nz(gb.wrong_guesses)],['Skipped',nz(gb.skipped)],['Ran out of time',nz(gb.timeouts)],['Prompts under Zhucks Curse',nz(gb.cursed_prompts)],['Zhucks Curse switched on',nz(gb.curse_on)],['DLC unlocked',yes(gb.dlc_unlocked)],['Wong Pack unlocked',yes(gb.wong_unlocked)],['Time played',fmtDur(gb.seconds)]])+
  card('Gweeble',[['Fastest speedrun',fmtMs(gw.best_time)],['Top 10 speedruns',Array.isArray(gw.top_times)&&gw.top_times.length?gw.top_times.map(x=>fmtMs(x.t)).join(', '):'—'],['Speedruns finished',nz(gw.runs_completed)],['Speedruns started',nz(gw.runs_started)],['Speedruns under a minute',nz(gw.sub_minute)],['Last speedrun',fmtMs(gw.last_time)],['Rounds played',nz(gw.rounds_played)],['Rounds won',nz(gw.rounds_won)],['Win rate',pctTxt(nz(gw.rounds_won),nz(gw.rounds_played))],['Current win streak',nz(gw.streak)],['Best win streak',nz(gw.best_streak)],['Won in 1 / 2 / 3 guesses',[1,2,3].map(i=>nz((gw.won_in||{})[i])).join(' / ')],['Total guesses',nz(gw.guesses)],['Different Fathers found',nz(gw.fathers_count)],['Secrets found',nz(gw.secrets_count)],['Most-found Father',most(gw.found_by)],['Times Z was summoned',nz(gw.z_summoned)],['Endless rounds',nz(gw.endless_rounds)],['Time played',fmtDur(gw.seconds)]])+
@@ -1438,9 +1462,14 @@ function statsHTML(p){
  card('Gweeba Avenue',[['Joined',fmtDate(p.created_at)],['Total time played',fmtDur(time)],['Songs played on the radio',nz(hub.songs)],['Gweebillion opened',nz(opens.gweebillion)],['Gweeble opened',nz(opens.gweeble)],['sWongdle opened',nz(opens.wongdle)],['Gwibble opened',nz(opens.gwibble)]])+'</div>';
 }
 if(GPok()){GP.onChange(()=>{chip();if(pfOpen()&&!pfView)renderProfile($('#pBody'))});
- GP.onStats(st=>{const s=$('#pfStats'),m=GP.me();if(s&&m&&!pfView&&pfOpen())s.innerHTML=statsHTML({...m,stats:st,badges:[...s.querySelectorAll('.badge')].map(x=>({badge:x.textContent}))})});
+ GP.onStats(st=>{const s=$('#pfStats'),m=GP.me();if(s&&m&&!pfView&&pfOpen())s.innerHTML=statsHTML({...m,stats:{...st,hub:{...(st.hub||{}),shown_badges:pfShown}},badges:pfBadges})});
  GP.clock('gweebillion',()=>!curApp&&$('#topName').textContent==='Gweebillion');GP.clock('hub',()=>!curApp&&$('#topName').textContent==='Gweeba Avenue')}
 $('#pChip').onclick=()=>openProfile();chip();
+$('#pBody').addEventListener('click',e=>{const x=e.target.closest('.bshow');if(!x||!GPok()||!GP.me())return;const id=x.dataset.b;
+ if(pfShown.includes(id))pfShown=pfShown.filter(b=>b!==id);else{if(pfShown.length>=MAXSHOWN){const n=$('#bCount');if(n){n.textContent=`You can show ${MAXSHOWN} at most`;setTimeout(()=>{if(n.isConnected)n.textContent=`${pfShown.length} of ${MAXSHOWN}`},1800)}return}pfShown=[...pfShown,id]}
+ GP.track('hub',{set:{shown_badges:pfShown}});GP.flush().then(()=>{if(typeof loadPlayers==='function')loadPlayers(true)}).catch(()=>{});
+ document.querySelectorAll('#pBody .bshow').forEach(b=>{const on=pfShown.includes(b.dataset.b);b.classList.toggle('on',on);b.textContent=on?'Shown':'Show';b.setAttribute('aria-pressed',on)});const n=$('#bCount');if(n)n.textContent=`${pfShown.length} of ${MAXSHOWN}`});
+if(GPok()&&GP.badgeCatalog)GP.badgeCatalog().then(list=>{if(!Array.isArray(list)||!list.length)return;BCAT=new Map(list.map(b=>[b.id,b]));if(homeTab==='leaderboards'&&!curApp)renderTab();if(pfOpen())renderProfile($('#pBody'));if(typeof renderMembers==='function')renderMembers()}).catch(()=>{});
 $('#pClose').onclick=closeProfile;$('#pModal').addEventListener('mousedown',e=>{if(e.target.id==='pModal')closeProfile()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&pfOpen()){e.preventDefault();e.stopPropagation();closeProfile()}},true);
 /* ================= Online members (Discord-style member list) =================
@@ -1470,14 +1499,14 @@ async function startOnline(){
   if(GPok())GP.onChange(()=>pushPresence());
  }catch(e){ON.err=true;renderMembers()}
 }
-async function loadPlayers(force){if(!GPok()||!GP.players)return;if(!force&&ON.players&&Date.now()-ON.playersAt<120000)return;ON.playersAt=Date.now();try{ON.players=await GP.players();renderMembers()}catch(e){}}
+async function loadPlayers(force){if(!GPok()||!GP.players)return;if(!force&&ON.players&&Date.now()-ON.playersAt<60000)return;ON.playersAt=Date.now();try{ON.players=await GP.players();renderMembers()}catch(e){}}
 function memberLists(){
  const known=new Map((ON.players||[]).map(p=>[p.id,p]));const prof=new Map(),guests=[];let newcomer=false;
  for(const arr of Object.values(ON.state||{}))for(const p of arr||[]){
   if(!p||typeof p!=='object')continue;
   if(typeof p.pid==='string'&&typeof p.name==='string'){if(ON.players&&(!known.has(p.pid)||known.get(p.pid).name!==p.name))newcomer=true;const o=prof.get(p.pid);if(!o||(o.idle&&!p.idle)||(!!o.idle===!!p.idle&&(+p.at||0)>(+o.at||0)))prof.set(p.pid,p)}
   else guests.push(p)}
- const online=[...prof.entries()].map(([id,p])=>{const k=known.get(id);return{id,name:k?k.name:String(p.name).slice(0,20),avatar:k?k.avatar:p.avatar,game:GAME_NAMES[p.game]?p.game:'',idle:!!p.idle}}).sort((a,b)=>a.name.localeCompare(b.name,undefined,{sensitivity:'base'}));
+ const online=[...prof.entries()].map(([id,p])=>{const k=known.get(id);return{id,name:k?k.name:String(p.name).slice(0,20),avatar:k?k.avatar:p.avatar,badges_earned:k?k.badges_earned:[],sb:k?k.sb:[],game:GAME_NAMES[p.game]?p.game:'',idle:!!p.idle}}).sort((a,b)=>a.name.localeCompare(b.name,undefined,{sensitivity:'base'}));
  const offline=(ON.players||[]).filter(p=>!prof.has(p.id));
  if(newcomer&&Date.now()-ON.playersAt>10000)setTimeout(()=>loadPlayers(true),0);   // someone new made a profile: refresh the list
  return{online,guests,offline};
@@ -1486,7 +1515,7 @@ const GUEST_AV='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.
 function memRow(p,kind){
  const av=kind==='guest'?GUEST_AV:charImg(p.avatar),st=kind==='off'?'':`<i class="st ${p.idle?'idle':'on'}" aria-hidden="true"></i>`;
  const act=kind!=='off'&&p.game?`<small>Playing <b>${esc(GAME_NAMES[p.game])}</b></small>`:'';
- const label=kind==='guest'?'Guest':esc(p.name);
+ const label=kind==='guest'?'Guest':esc(p.name)+nameBadges(p);
  const inner=`<span class="mav"><img src="${av}" alt="">${st}</span><span class="mtx"><span class="mnm">${label}</span>${act}</span>`;
  return kind==='guest'?`<div class="mem guest">${inner}</div>`:`<button type="button" class="mem${kind==='off'?' off':''}" data-id="${esc(p.id)}" aria-label="${esc(p.name)}, ${kind==='off'?'offline':p.idle?'idle':'online'}${p.game?', playing '+esc(GAME_NAMES[p.game]):''}">${inner}</button>`;
 }

@@ -271,7 +271,13 @@
     wongdle: 'v:stats->wongdle->daily_streak,b:stats->wongdle->daily_best_streak,last:stats->wongdle->last_daily',
     gwibble: 'v:stats->gwibble->points,w:stats->gwibble->wins,n:stats->gwibble->games'
   };
-  const leaderboard = game => req('/rest/v1/profiles?select=id,name,avatar,' + LB[game] + '&limit=1000');
+  const leaderboard = game => req('/rest/v1/profiles?select=id,name,avatar,' + LB[game] + ',badges_earned(badge)&limit=1000');
+  // The list of every badge (name, colour, whether it shows next to names). Empty until the badge setup has been run.
+  let catalog = null;
+  function badgeCatalog() {
+    return catalog || (catalog = req('/rest/v1/badge_catalog?select=id,name,description,color,by_name,sort&order=sort')
+      .catch(() => { setTimeout(() => { catalog = null; }, 60000); return []; }));
+  }
   async function profile(id) {
     const [p, b] = await Promise.all([
       req('/rest/v1/profiles?select=id,name,avatar,stats,created_at&id=eq.' + encodeURIComponent(id)),
@@ -286,7 +292,8 @@
     onChange(f) { listeners.push(f); },
     onStats(f) { statListeners.push(f); },
     create, signIn, signOut, setAvatar, rename, syncMe, track, flush, clock, leaderboard, profile,
-    players: () => req('/rest/v1/profiles?select=id,name,avatar&order=name&limit=1000'),
+    players: () => req('/rest/v1/profiles?select=id,name,avatar,sb:stats->hub->shown_badges,badges_earned(badge)&order=name&limit=1000'),
+    badgeCatalog,
     config: { url: SB_URL, key: SB_KEY },
     pending: () => ls.get(QK, []).length
   };
