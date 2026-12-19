@@ -1189,12 +1189,12 @@ function openGweeble(){openApp('gweeble')}
 function closeGweeble(){const wd=$('#gwFrame').querySelector('iframe[data-app="wongdle"]');if(wd)try{wd.contentWindow.postMessage('wongdle-hide','*')}catch(e){}if(curApp==='wongdle')musicDuck(false);curApp=null;$('#gwFrame').hidden=true;document.body.classList.remove('ingweeble','inwongdle');document.documentElement.style.overflow='';try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}home()}
 window.addEventListener('message',e=>{if(e.data==='gweeba-home')closeGweeble()});
 document.addEventListener('keydown',e=>{const w=$('#gwFrame');if(w.hidden||curApp!=='gweeble'||e.ctrlKey||e.metaKey||e.altKey)return;const f=w.querySelector('iframe[data-app="gweeble"]');try{const d=f.contentWindow.document;if(!(e.key.length===1||e.key==='Enter'||e.key==='Backspace'))return;e.preventDefault();d.dispatchEvent(new f.contentWindow.KeyboardEvent('keydown',{key:e.key,bubbles:true,cancelable:true}))}catch(err){}});
-let musicSwap=()=>{},musicDuck=()=>{};const CURSEKEY='gweeba-zhucks-curse';let curseMem=false;
+let musicSwap=()=>{},musicDuck=()=>{},curseSting=()=>{musicSwap()};const CURSEKEY='gweeba-zhucks-curse';let curseMem=false;
 const cursed=()=>{try{return localStorage.getItem(CURSEKEY)==='1'}catch(e){return curseMem}};
 const SECS=()=>cursed()?5:GAME.secondsPerPrompt;
 function toggleCurse(){const on=!cursed();curseMem=on;try{localStorage.setItem(CURSEKEY,on?'1':'0')}catch(e){}
  if(on){gpT('gweebillion',{add:{curse_on:1}});const o=$('#hurt');o.classList.remove('on');void o.offsetWidth;o.classList.add('on')}
- document.body.classList.toggle('cursed',on);musicSwap();home();const m=$('#curseMsg');if(m){m.textContent=on?'The curse is upon you. Every prompt now lasts 5 seconds. Click again to lift it.':'The curse is lifted. Prompts are back to '+GAME.secondsPerPrompt+' seconds.';m.classList.add('flash')}}
+ document.body.classList.toggle('cursed',on);if(on)curseSting();else musicSwap();home();const m=$('#curseMsg');if(m){m.textContent=on?'The curse is upon you. Every prompt now lasts 5 seconds. Click again to lift it.':'The curse is lifted. Prompts are back to '+GAME.secondsPerPrompt+' seconds.';m.classList.add('flash')}}
 function home(tab){homeTab=typeof tab==='string'?tab:'games';document.body.classList.remove('answering');clearInterval(S.timer);(S.endT||[]).forEach(clearTimeout);$('#topName').textContent='Gweeba Avenue';
  const O=[GAME.wrong,...GAME.tiers];
  const tabs=`<div class="htabs" role="tablist">${[['games','Games'],['leaderboards','Leaderboards'],['profile','Profile']].map(([k,n])=>`<button type="button" role="tab" aria-selected="${k===homeTab}" data-tab="${k}" class="${k===homeTab?'on':''}">${n}</button>`).join('')}</div>`;
@@ -1283,11 +1283,11 @@ function end(){document.body.classList.remove('answering');(S.endT||[]).forEach(
 const CURSED=[["Ghrelin","ghrelin"],["korG","korg"],["Polygonal Tragedy","polygonal-tragedy"]];
 let TRACKS=cursed()?CURSED:NORMAL;
 const KEYM='gweeba-music-muted';let muted=false;try{muted=localStorage.getItem(KEYM)==='1'}catch(e){}
-const au=new Audio();au.preload='none';const KEYV='gweeba-music-volume';let vol=35;try{const s=localStorage.getItem(KEYV);if(s!==null&&!isNaN(+s))vol=Math.max(0,Math.min(100,+s))}catch(e){}au.volume=vol/100;let queue=[],cur=-1,started=false;
+const au=new Audio();au.preload='none';let hold=false;const KEYV='gweeba-music-volume';let vol=35;try{const s=localStorage.getItem(KEYV);if(s!==null&&!isNaN(+s))vol=Math.max(0,Math.min(100,+s))}catch(e){}au.volume=vol/100;let queue=[],cur=-1,started=false;
 const box=$('#music'),title=$('#mTitle');box.hidden=false;
 const shuffle=()=>{const q=TRACKS.map((_,i)=>i);for(let i=q.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[q[i],q[j]]=[q[j],q[i]]}if(q[0]===cur&&q.length>1)[q[0],q[1]]=[q[1],q[0]];return q};
 const ui=()=>{const lb=$('#mLabel');if(lb)lb.textContent=TRACKS===CURSED?'Wong · Cursed':'Wong';box.classList.toggle('off',muted);$('#mIcoOn').style.display=muted?'none':'';$('#mIcoOff').style.display=muted?'':'none';$('#mPlay').setAttribute('aria-label',muted?'Unmute music':'Mute music');if(cur<0)title.textContent=muted?'Music off':'Click anywhere to play';else title.textContent=TRACKS[cur][0]+(muted?' (muted)':'')};
-const next=()=>{if(!queue.length)queue=shuffle();cur=queue.shift();au.src='assets/music/'+TRACKS[cur][1]+'.mp3';ui();if(!muted)au.play().catch(()=>{})};
+const next=()=>{if(!queue.length)queue=shuffle();cur=queue.shift();au.src='assets/music/'+TRACKS[cur][1]+'.mp3';ui();if(!muted&&!hold)au.play().catch(()=>{})};
 au.addEventListener('ended',()=>{gpT('hub',{add:{songs:1}});next()});au.addEventListener('error',()=>setTimeout(next,500));
 let ducked=false;const kick=()=>{if(started||muted||document.body.classList.contains('inwongdle'))return;started=true;next()};musicDuck=on=>{if(on){if(!au.paused){ducked=true;au.pause()}title.textContent='Paused for sWongdle'}else{if(ducked&&!muted)au.play().catch(()=>{});ducked=false;ui()}};
 document.addEventListener('pointerdown',kick,{capture:true});document.addEventListener('keydown',kick,{capture:true});
@@ -1296,6 +1296,12 @@ $('#mNext').addEventListener('click',e=>{e.stopPropagation();started=true;next()
 const vs=$('#mVol');vs.value=vol;const paint=()=>vs.style.setProperty('--p',vs.value+'%');paint();
 vs.addEventListener('input',()=>{vol=+vs.value;au.volume=vol/100;paint();try{localStorage.setItem(KEYV,String(vol))}catch(e){}if(vol>0&&muted){muted=false;try{localStorage.setItem(KEYM,'0')}catch(e){}if(!started){started=true;next()}else au.play().catch(()=>{});ui()}});
 ['pointerdown','keydown'].forEach(ev=>vs.addEventListener(ev,e=>e.stopPropagation()));
+const sting=new Audio('assets/sfx/zhucks-curse.mp3');sting.preload='auto';let stingTok=0;
+curseSting=()=>{const tok=++stingTok;hold=true;musicSwap();hold=false;
+ const music=started&&!muted&&!document.body.classList.contains('inwongdle')&&!!au.getAttribute('src');
+ if(music)au.load();sting.pause();sting.currentTime=0;sting.volume=Math.min(1,vol/100*1.5);
+ const ready=el=>el.readyState>=3?Promise.resolve():new Promise(r=>{el.addEventListener('canplay',r,{once:true});setTimeout(r,2500)});
+ Promise.all([ready(sting),music?ready(au):null]).then(()=>{if(tok!==stingTok||!cursed())return;sting.play().catch(()=>{});if(music&&!muted)au.play().catch(()=>{})})};
 musicSwap=()=>{const want=cursed()?CURSED:NORMAL;if(want===TRACKS)return;TRACKS=want;queue=[];cur=-1;box.classList.toggle('cursed',TRACKS===CURSED);if(started&&!muted)next();else{au.pause();au.removeAttribute('src');ui()}};box.classList.toggle('cursed',TRACKS===CURSED);
 ui();}
 
