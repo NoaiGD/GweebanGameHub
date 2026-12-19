@@ -96,6 +96,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #c79b
 .mnote{margin:0 18px 8px;color:var(--soft);font-size:13px}
 .albums{padding:0 10px 14px}
 .alb{background:var(--panel);border-radius:10px;padding:10px 8px 6px;margin-top:10px}
+.grp{margin:26px 4px 0}.grp:first-child{margin-top:8px}.grp h2{margin:0;font-size:19px;color:var(--head)}.grp p{margin:2px 0 0;color:var(--soft);font-size:13px}.grp.gap{margin-top:26px;border-top:1px solid var(--line)}
 .alb h3{margin:0 8px 6px;font-size:16px;color:var(--head);display:flex;align-items:baseline;gap:8px}
 .alb h3 small{color:var(--teal);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
 .alb h3 span{margin-left:auto;color:var(--soft);font-size:12px;font-weight:500}
@@ -283,6 +284,19 @@ const SONGS=[
  {t:"Nolly Isles",album:"Wong Archive",file:"wm-nolly-isles",wongMode:true,by:"Wong"},
  {t:"GregMania",album:"Wong Archive",file:"wm-gregmania",wongMode:true,by:"Wong"},
  {t:"Flopping Mess",album:"Wong Archive",file:"wm-flopping-mess",wongMode:true,by:"Wong"},
+ /* Frame Perfect: a Wong Archive album. Wong mode only, never in the Daily. */
+ {t:"Rain Over the Ruins",album:"Frame Perfect",file:"wm-rain-over-the-ruins",wongMode:true,by:"Wong"},
+ {t:"A Swanky Slough",album:"Frame Perfect",file:"wm-a-swanky-slough",wongMode:true,by:"Wong"},
+ {t:"Bount Mount",album:"Frame Perfect",file:"wm-bount-mount",wongMode:true,by:"Wong"},
+ {t:"22p",album:"Frame Perfect",file:"wm-22p",wongMode:true,by:"Wong"},
+ {t:"Holy Bits",album:"Frame Perfect",file:"wm-holy-bits",wongMode:true,by:"Wong"},
+ {t:"Blurry Doubles",album:"Frame Perfect",file:"wm-blurry-doubles",wongMode:true,by:"Wong"},
+ {t:"Quill's Will",album:"Frame Perfect",file:"wm-quills-will",wongMode:true,by:"Wong"},
+ {t:"Nollypelego",album:"Frame Perfect",file:"wm-nollypelego",wongMode:true,by:"Wong feat. brotatertot4750 & TrumpetBoyGD"},
+ {t:"The Father",album:"Frame Perfect",file:"wm-the-father",wongMode:true,by:"Wong"},
+ {t:"Exposition",album:"Frame Perfect",file:"wm-exposition",wongMode:true,by:"Wong"},
+ {t:"Project_22",album:"Frame Perfect",file:"wm-project-22",wongMode:true,by:"Wong"},
+ {t:"Low Resolution_2",album:"Frame Perfect",file:"wm-low-resolution-2",wongMode:true,by:"Wong"},
  {t:"regal movement",album:"Wong Archive",file:"wm-regal-movement",wongMode:true,by:"Wong"},
  {t:"Oscillating Stones",album:"Wong Archive",file:"wm-oscillating-stones",wongMode:true,by:"Wong"},
  {t:"Jon Prod Tag",album:"???",file:"x-jon-prod-tag",secret:true,by:"???",since:"2026-12-05"},   // secret: shown as ??? until solved, hidden from suggestions
@@ -296,7 +310,10 @@ const SONGS=[
  {t:"Boss Nova",album:"Gweeba Ave",file:"x-boss-nova",bonus:true,by:"Gweeba Ave",since:"2026-12-05"},
  {t:"G.W.A.",album:"Gweeba Ave",file:"x-gwa",bonus:true,by:"Gweeba Ave",since:"2026-12-07"}
 ];
-const ALBUMS=[["Nolymoly","2026 album"],["Mr Lagoon's Croon","EP"],["Singles",""],["Wong Archive",""],["Gweeba Ave",""],["???",""]];
+// [album, small label, group, name shown in the song list (if different)]
+const ALBUMS=[["Nolymoly","2026 album","spotify"],["Mr Lagoon's Croon","EP","spotify"],["Singles","","spotify"],["Wong Archive","","archive","Loose tracks"],["Frame Perfect","Album","archive"],["Gweeba Ave","","gweeba"],["???","","secret"]];
+// Group headings in the song list. Groups without a title just start a new block.
+const GROUPS={spotify:["On Spotify","Wong's released music. The Daily picks from these."],archive:["Wong Archive","Unreleased Wong. Practice only, with Wong mode on."],gweeba:null,secret:null};
 const CLIPS=[1,2,4,7,11,16];       // seconds unlocked per try
 const MAX=CLIPS[CLIPS.length-1];
 /* ================================== */
@@ -493,7 +510,8 @@ $('copy').onclick=async()=>{const sq=CLIPS.map((_,i)=>{const g=guesses[i];return
 /* song list */
 function renderList(){
   const pk=listPicking&&mode==='practice';lpOn=!pk&&mode==='practice';$('listTitle').textContent=pk?'Choose Practice songs':'Gweeban Music';$('listNote').textContent=pk?'Uncheck songs to keep them out of Practice.':(done?'Every song in sWongdle.':'Tap a song to put it in your guess box.');$('listModal').classList.toggle('picking',pk);const got=secretFound();
-  $('albums').innerHTML=ALBUMS.map(([a,sub])=>{const s=SONGS.filter(x=>x.album===a);return `<section class="alb${a==='???'&&got?' sec':''}"><h3>${esc(a==='???'&&got?(s.length>1?'Secret tracks':'Secret track'):a)}${sub?` <small>${esc(sub)}</small>`:''}${pk&&s.some(x=>x.file)?`<label class="pk all" title="Check or uncheck this whole section"><input type="checkbox" data-pkall="${esc(a)}"${s.filter(x=>x.file).every(inPool)?' checked':''}${s.filter(x=>x.file).some(inPool)&&!s.filter(x=>x.file).every(inPool)?' data-mixed="1"':''}><span>All</span></label>`:''}<span>${s.length} song${s.length===1?'':'s'}</span></h3><p class="by2">by ${esc(a==='???'?(got?(s[0].by||'Wong'):'???'):(s[0]&&s[0].by||'Wong'))}</p><ol>${s.map(x=>(!pk&&lpOn&&x.file&&!(x.secret&&!secretFound(x.t))?'<li class="pvli">':pk&&x.file?`<li class="pkli${inPool(x)?'':' out'}"><label class="pk"><input type="checkbox" data-pk="${esc(x.t)}"${inPool(x)?' checked':''} aria-label="Include ${esc(x.t)} in Practice"></label>`:'<li>')+(x.secret&&!secretFound(x.t)?`<button type="button" class="secret" disabled>???<small>???</small></button></li>`:`<button type="button" class="${x.secret?'found':''}" data-t="${esc(x.t)}">${esc(x.t)}</button>${lpOn&&x.file?`<button type="button" class="pv${lpFile===x.file?' on':''}" data-pv="${esc(x.file)}" data-pt="${esc(x.t)}" aria-label="Play ${esc(x.t)}">${lpFile===x.file&&!lpa.paused?LP_PAUSE:LP_PLAY}</button>`:''}</li>`)).join('')}</ol></section>`}).join('');
+  let lastG=null;
+  $('albums').innerHTML=ALBUMS.map(([a,sub,g,shown])=>{const s=SONGS.filter(x=>x.album===a);let head='';if(g!==lastG){lastG=g;const G=GROUPS[g];head=G?`<div class="grp"><h2>${esc(G[0])}</h2><p>${esc(G[1])}</p></div>`:'<div class="grp gap"></div>'}return head+`<section class="alb${a==='???'&&got?' sec':''}"><h3>${esc(a==='???'&&got?(s.length>1?'Secret tracks':'Secret track'):(shown||a))}${sub?` <small>${esc(sub)}</small>`:''}${pk&&s.some(x=>x.file)?`<label class="pk all" title="Check or uncheck this whole section"><input type="checkbox" data-pkall="${esc(a)}"${s.filter(x=>x.file).every(inPool)?' checked':''}${s.filter(x=>x.file).some(inPool)&&!s.filter(x=>x.file).every(inPool)?' data-mixed="1"':''}><span>All</span></label>`:''}<span>${s.length} song${s.length===1?'':'s'}</span></h3><p class="by2">by ${esc(a==='???'?(got?(s[0].by||'Wong'):'???'):(s[0]&&s[0].by||'Wong'))}</p><ol>${s.map(x=>(!pk&&lpOn&&x.file&&!(x.secret&&!secretFound(x.t))?'<li class="pvli">':pk&&x.file?`<li class="pkli${inPool(x)?'':' out'}"><label class="pk"><input type="checkbox" data-pk="${esc(x.t)}"${inPool(x)?' checked':''} aria-label="Include ${esc(x.t)} in Practice"></label>`:'<li>')+(x.secret&&!secretFound(x.t)?`<button type="button" class="secret" disabled>???<small>???</small></button></li>`:`<button type="button" class="${x.secret?'found':''}" data-t="${esc(x.t)}">${esc(x.t)}</button>${lpOn&&x.file?`<button type="button" class="pv${lpFile===x.file?' on':''}" data-pv="${esc(x.file)}" data-pt="${esc(x.t)}" aria-label="Play ${esc(x.t)}">${lpFile===x.file&&!lpa.paused?LP_PAUSE:LP_PLAY}</button>`:''}</li>`)).join('')}</ol></section>`}).join('');
 }
 $('albums').addEventListener('change',e=>{const c=e.target;let list=null;if(c.dataset.pk)list=SONGS.filter(s=>s.t===c.dataset.pk);else if(c.dataset.pkall)list=SONGS.filter(s=>s.album===c.dataset.pkall&&s.file);if(!list)return;const before=picks();setPick(list,c.checked);if(!PLAY.some(inPool)){try{localStorage.setItem(PICK_KEY,JSON.stringify(before))}catch(x){}$('listNote').textContent='Keep at least one song checked.';renderList();$('listNote').textContent='Keep at least one song checked.'}else renderList();document.querySelectorAll('#albums input[data-mixed]').forEach(i=>i.indeterminate=true)});
 let listPicking=false;
