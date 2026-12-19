@@ -1,0 +1,1428 @@
+{
+ "about": "Gweeban Scrabble word bank. Built from every sWongdle song title and every Gweebillion answer except the 'Name a woman.' and 'NAME. THAT. WOMBO!' prompts. Letters only (spaces/punctuation removed, accents folded), 3-15 letters, anything with numbers left out. 'Father' is split off Father names and FATHER is its own word; father:true marks a Father name (for the Father combo bonus). 'from' is the original answer or title, used for hints and the dictionary panel.",
+ "count": 237,
+ "words": [
+  {
+   "word": "ABNORMAL",
+   "from": "abnormal",
+   "source": "Gweebillion: Name a server role, past or present.",
+   "father": false
+  },
+  {
+   "word": "ALAXEDZONE",
+   "from": "A 'Laxed Zone",
+   "source": "sWongdle: Mr Lagoon's Croon",
+   "father": false
+  },
+  {
+   "word": "ALAYEROFSECRECY",
+   "from": "A layer of secrecy",
+   "source": "Gweebillion: Name any voice channel or text channel (purged ones count).",
+   "father": false
+  },
+  {
+   "word": "ALBUMCOVERS",
+   "from": "album covers",
+   "source": "Gweebillion: Name any voice channel or text channel (purged ones count).",
+   "father": false
+  },
+  {
+   "word": "ALETHALMELTDOWN",
+   "from": "A lethal meltdown",
+   "source": "Gweebillion: Name a Gweeba Ave video or short.",
+   "father": false
+  },
+  {
+   "word": "ALEX",
+   "from": "Father Alex",
+   "source": "Gweebillion: Name a Father. Former Fathers and old names count.",
+   "father": true
+  },
+  {
+   "word": "AMINORBEAT",
+   "from": "aminorbeat",
+   "source": "sWongdle: Wong Archive",
+   "father": false
+  },
+  {
+   "word": "ASH",
+   "from": "Father Ash",
+   "source": "Gweebillion: Name a Father. Former Fathers and old names count.",
+   "father": true
+  },
+  {
+   "word": "ASWANKYSLOUGH",
+   "from": "A Swanky Slough",
+   "source": "sWongdle: Frame Perfect",
+   "father": false
+  },
+  {
+   "word": "AWSYMPATHIZER",
+   "from": "a&w sympathizer",
+   "source": "Gweebillion: Name a server role, past or present.",
+   "father": false
+  },
+  {
+   "word": "BARQBASTARD",
+   "from": "barq bastard",
+   "source": "Gweebillion: Name a server role, past or present.",
+   "father": false
+  },
+  {
+   "word": "BATHROOMBABY",
+   "from": "Bathroom Baby",
+   "source": "sWongdle: Gweeba Ave",
+   "father": false
+  },
+  {
+   "word": "BATHROOMCOMBO",
+   "from": "Bathroom Combo",
+   "source": "sWongdle: Wong Archive",
+   "father": false
+  },
+  {
+   "word": "BEARD",
+   "from": "Father Beard",
+   "source": "Gweebillion: Name a Father. Former Fathers and old names count.",
+   "father": true
+  },
+  {
+   "word": "BEINGINACTIVE",
+   "from": "Being inactive",
+   "source": "Gweebillion: Name an offense or condition that can get you branded a Z.",
+   "father": false
+  },
+  {
+   "word": "BIGCHADGUYSPLUS",
+   "from": "Big Chad Guys Plus",
+   "source": "Gweebillion: Name any Minecraft server or modpack hosted by Ethan and played by Gweebans.",
+   "father": false
+  },
+  {
+   "word": "BIGNUTS",
+   "from": "Father big nuts",
+   "source": "Gweebillion: Name a Father. Former Fathers and old names count.",
+   "father": true
+  },
+  {
+   "word": "BIGTITS",
+   "from": "Father big tits",
+   "source": "Gweebillion: Name a Father. Former Fathers and old names count.",
+   "father": true
+  },
+  {
+   "word": "BIGTITTYGOTHGF",
+   "from": "big titty goth gf",
+   "source": "Gweebillion: Name a server role, past or present.",
+   "father": false
+  },
+  {
+   "word": "BIRDBUFFET",
+   "from": "BirdBuffet",
+   "source": "sWongdle: Wong Archive",
+   "father": false
+  },
+  {
+   "word": "BISCO",
+   "from": "Bisco",
+   "source": "sWongdle: Singles",
+   "father": false
+  },
+  {
+   "word": "BLENDERRENDERS",
+   "from": "blender renders",
+   "source": "Gweebillion: Name any voice channel or text channel (purged ones count).",
+   "father": false
+  },
+  {
+   "word": "BLEV",
+   "from": "Father Blev",
+   "source": "Gweebillion: Name a Father. Former Fathers and old names count.",
+   "father": true
+  },
+  {
+   "word": "BLURRYDOUBLES",
+   "from": "Blurry Doubles",
+   "source": "sWongdle: Frame Perfect",
+   "father": false
+  },
+  {
+   "word": "BOOMBA",
+   "from": "Boomba",
+   "source": "sWongdle: Wong Archive",
+   "father": false
+  },
+  {
+   "word": "BOSSNOVA",
+   "from": "Boss Nova",
+   "source": "sWongdle: Gweeba Ave",
+   "father": false
+  },
+  {
+   "word": "BOUNCED",
+   "from": "Bounced",
+   "source": "sWongdle: Wong Archive",
+   "father": false
+  },
+  {
+   "word": "BOUNTMOUNT",
+   "from": "Bount Mount",
+   "source": "sWongdle: Frame Perfect",
+   "father": false
+  },
+  {
+   "word": "BOURBAN",
+   "from": "Father Bourban",
+   "source": "Gweebillion: Name a Father. Former Fathers and old names count.",
+   "father": true
+  },
+  {
+   "word": "BREVIN",
+   "from": "Brevin",
+   "source": "Gweebillion: Name a Gweeban Merged Person (First Names)",
+   "father": false
+  },
+  {
+   "word": "BROCK",
+   "from": "Brock",
+   "source": "Gweebillion: Name a Gweeban Merged Person (First Names)",
+   "father": false
+  },
+  {
+   "word": "BROCKANOS",
+   "from": "Brockanos",
+   "source": "Gweebillion: Name a Gweeban Merged Person (First Names)",
+   "father": false
+  },
+  {
+   "word": "BRODWYANE",
+   "from": "Brodwyane",
+   "source": "Gweebillion: Name a Gweeban Merged Person (First Names)",
+   "father": false
+  },
+  {
+   "word": "BRODWYANOS",
+   "from": "Brodwyanos",
+   "source": "Gweebillion: Name a Gweeban Merged Person (First Names)",
+   "father": false
+  },
+  {
+   "word": "BRODY",
+   "from": "Brody",
+   "source": "Gweebillion: Name a composer on Funky Fresh.",
+   "father": false
+  },
+  {
+   "word": "BRONIFY",
+   "from": "bronify",
+   "source": "Gweebillion: Name any voice channel or text channel (purged ones count).",
+   "father": false
+  },
+  {
+   "word": "BRUJ",
+   "from": "Father Bruj",
+   "source": "Gweebillion: Name a Father. Former Fathers and old names count.",
+   "father": true
+  },
+  {
+   "word": "BURDENEDFREAK",
+   "from": "burdened freak",
+   "source": "Gweebillion: Name a server role, past or present.",
+   "father": false
+  },
+  {
+   "word": "BYREQUEST",
+   "from": "By request",
+   "source": "Gweebillion: Name an offense or condition that can get you branded a Z.",
+   "father": false
+  },
+  {
+   "word": "CANONVERSE",
+   "from": "canon verse",
+   "source": "Gweebillion: Name any voice channel or text channel (purged ones count).",
+   "father": false
+  },
+  {
+   "word": "CARBON",
+   "from": "Father Carbon",
+   "source": "Gweebillion: Name a Father. Former Fathers and old names count.",
+   "father": true
+  },
+  {
+   "word": "CHARCOAL",
+   "from": "Father Charcoal",
+   "source": "Gweebillion: Name a Father. Former Fathers and old names count.",
+   "father": true
+  },
+  {
+   "word": "CHROLAN",
+   "from": "Chrolan",
+   "source": "Gweebillion: Name a Gweeban Merged Person (First Names)",
+   "father": false
+  },
+  {
+   "word": "CHUCK",
+   "from": "chuck",
+   "source": "Gweebillion: Name a server role, past or present.",
+   "father": false
+  },
+  {
+   "word": "CHUCKSCHUCKLIST",
+   "from": "Chucks Chucklist",
+   "source": "Gweebillion: Name any voice channel or text channel (purged ones count).",
+   "father": false
+  },
+  {
+   "word": "CLOWNBARFIGHT",
+   "from": "Clown Bar Fight",
+   "source": "sWongdle: Wong Archive",
+   "father": false
+  },
+  {
+   "word": "CLYDE",
+   "from": "Father Clyde",
+   "source": "Gweebillion: Name a Father. Former Fathers and old names count.",
+   "father": true
+  },
+  {
+   "word": "COMPUTA",
+   "from": "Computa",
+   "source": "Gweebillion: Name a Gweeba Ave video or short.",
+   "father": false
+  },
+  {
+   "word": "CONTEMPTIBLE",
+   "from": "Contemptible",
+   "source": "Gweebillion: Name a word the Gweebstitution uses to describe a Z. Ex: Filth",
+   "father": false
+  },
+  {
+   "word": "COOCKYFREAKY",
+   "from": "CoockyFreaky",
+   "source": "sWongdle: Wong Archive",
+   "father": false
+  },
+  {
+   "word": "CROTHERINARMS",
+   "from": "Crother in arms.",
+   "source": "Gweebillion: Name a Gweeba Ave video or short.",
+   "father": false
+  },
+  {
+   "word": "CRUSTYGOUDA",
+   "from": "Crusty Gouda",
+   "source": "sWongdle: Wong Archive",
+   "father": false
+  },
+  {
+   "word": "DABABY",
+   "from": "DaBaby",
+   "source": "Gweebillion: Name a server role, past or present.",
+   "father": false
+  },
+  {
+   "word": "DAMNATION",
+   "from": "damnation",
+   "source": "Gweebillion: Name any voice channel or text channel (purged ones count).",
+   "father": false
+  },
+  {
+   "word": "DANGER",
+   "from": "Father Danger",
+   "source": "Gweebillion: Name a Father. Former Fathers and old names count.",
+   "father": true
+  },
+  {
+   "word": "DRAGONSFIRE",
+   "from": "Dragon's Fire",
+   "source": "Gweebillion: Name a Gweeba Ave video or short.",
+   "father": false
+  },
+  {
+   "word": "DWYATHAN",
+   "from": "Dwyathan",
+   "source": "Gweebillion: Name a Gweeban Merged Person (First Names)",
+   "father": false
+  },
+  {
+   "word": "ETHAN",
+   "from": "Ethan",
+   "source": "Gweebillion: Name a composer on Funky Fresh.",
+   "father": false
+  },
+  {
+   "word": "EUPHORICACRES",
+   "from": "euphoric acres",
+   "source": "sWongdle: Singles",
+   "father": false
+  },
+  {
+   "word": "EXPOSITION",
+   "from": "Exposition",
+   "source": "sWongdle: Frame Perfect",
+   "father": false
+  },
+  {
+   "word": "FALLENFROMGRACE",
+   "from": "fallen from grace",
+   "source": "Gweebillion: Name a server role, past or present.",
+   "father": false
+  },
+  {
+   "word": "FAST",
+   "from": "Father Fast",
+   "source": "Gweebillion: Name a Father. Former Fathers and old names count.",
+   "father": true
+  },
+  {
+   "word": "FATHER",
+   "from": "Father",
+   "source": "Father names (split off)",
+   "father": false
+  },
+  {
+   "word": "FEUDALTYPEBEAT",
+   "from": "Feudal Type Beat",
+   "source": "sWongdle: Wong Archive",
+   "father": false
+  },
+  {
+   "word": "FILTH",
+   "from": "Filth",
+   "source": "Gweebillion: Name a word the Gweebstitution uses to describe a Z. Ex: Filth",
+   "father": false
+  },
+  {
+   "word": "FLOPPINGMESS",
+   "from": "Flopping Mess",
+   "source": "sWongdle: Wong Archive",
+   "father": false
+  },
+  {
+   "word": "FLOURTILES",
+   "from": "Flour Tiles",
+   "source": "sWongdle: Singles",
+   "father": false
+  },
+  {
+   "word": "FLOYD",
+   "from": "Father Floyd",
+   "source": "Gweebillion: Name a Father. Former Fathers and old names count.",
+   "father": true
+  },
+  {
+   "word": "FORTNITEBALLS",
+   "from": "fortnite balls",
+   "source": "Gweebillion: Name a server role, past or present.",
+   "father": false
+  },
+  {
+   "word": "FOUL",
+   "from": "Foul",
+   "source": "Gweebillion: Name a word the Gweebstitution uses to describe a Z. Ex: Filth",
+   "father": false
+  },
+  {
+   "word": "FREAK",
+   "from": "Father Freak",
+   "source": "Gweebillion: Name a Father. Former Fathers and old names count.",
+   "father": true
+  },
+  {
+   "word": "FREAKANIMOUS",
+   "from": "Freakanimous",
+   "source": "Gweebillion: Name a word from the Gweebstitution that is not in the dictionary.",
+   "father": false
+  },
+  {
+   "word": "FREAKNAUTICS",
+   "from": "Freaknautics",
+   "source": "Gweebillion: Name any Minecraft server or modpack hosted by Ethan and played by Gweebans.",
+   "father": false
+  },
+  {
+   "word": "FREAKNESS",
+   "from": "Freakness",
+   "source": "Gweebillion: Name a word from the Gweebstitution that is not in the dictionary.",
+   "father": false
+  },
+  {
+   "word": "FREAKO",
+   "from": "Freako",
+   "source": "Gweebillion: Name a Gweeba Ave video or short.",
+   "father": false
+  },
+  {
+   "word": "FREAKTION",
+   "from": "Freaktion",
+   "source": "Gweebillion: Name a word from the Gweebstitution that is not in the dictionary.",
+   "father": false
+  },
+  {
+   "word": "FREAKUILITY",
+   "from": "Freakuility",
+   "source": "Gweebillion: Name a word from the Gweebstitution that is not in the dictionary.",
+   "father": false
+  },
+  {
+   "word": "FREAKYDEAKY",
+   "from": "freaky deaky",
+   "source": "Gweebillion: Name a server role, past or present.",
+   "father": false
+  },
+  {
+   "word": "FREAKYLEAGUE",
+   "from": "Freaky League",
+   "source": "Gweebillion: Name a Gweeba Ave video or short.",
+   "father": false
+  },
+  {
+   "word": "FREAKYPEAKY",
+   "from": "Freaky Peaky",
+   "source": "Gweebillion: Name a Gweeba Ave video or short.",
+   "father": false
+  },
+  {
+   "word": "FROG",
+   "from": "Father Frog",
+   "source": "Gweebillion: Name a Father. Former Fathers and old names count.",
+   "father": true
+  },
+  {
+   "word": "FROKEN",
+   "from": "Froken",
+   "source": "Gweebillion: Name a word from the Gweebstitution that is not in the dictionary.",
+   "father": false
+  },
+  {
+   "word": "FUNKYFRESH",
+   "from": "Funky Fresh",
+   "source": "sWongdle: Gweeba Ave",
+   "father": false
+  },
+  {
+   "word": "GABE",
+   "from": "Father Gabe",
+   "source": "Gweebillion: Name a Father. Former Fathers and old names count.",
+   "father": true
+  },
+  {
+   "word": "GENERAL",
+   "from": "general",
+   "source": "Gweebillion: Name any voice channel or text channel (purged ones count).",
+   "father": false
+  },
+  {
+   "word": "GEOMETRY",
+   "from": "Father Geometry",
+   "source": "Gweebillion: Name a Father. Former Fathers and old names count.",
+   "father": true
+  },
+  {
+   "word": "GHRELIN",
+   "from": "Ghrelin",
+   "source": "sWongdle: Mr Lagoon's Croon",
+   "father": false
+  },
+  {
+   "word": "GHUCK",
+   "from": "Father Ghuck",
+   "source": "Gweebillion: Name a Father. Former Fathers and old names count.",
+   "father": true
+  },
+  {
+   "word": "GLAZEHAZE",
+   "from": "Glaze Haze",
+   "source": "sWongdle: Wong Archive",
+   "father": false
+  },
+  {
+   "word": "GOOPFARE",
+   "from": "Goopfare",
+   "source": "Gweebillion: Name a word from the Gweebstitution that is not in the dictionary.",
+   "father": false
+  },
+  {
+   "word": "GOOPTICLE",
+   "from": "Goopticle",
+   "source": "Gweebillion: Name a word from the Gweebstitution that is not in the dictionary.",
+   "father": false
+  },
+  {
+   "word": "GRAUZE",
+   "from": "Grauze",
+   "source": "sWongdle: Wong Archive",
+   "father": false
+  },
+  {
+   "word": "GRAVY",
+   "from": "Father Gravy",
+   "source": "Gweebillion: Name a Father. Former Fathers and old names count.",
+   "father": true
+  },
+  {
+   "word": "GREASEFATIGUE",
+   "from": "Grease Fatigue",
+   "source": "sWongdle: Wong Archive",
+   "father": false
+  },
+  {
+   "word": "GREG",
+   "from": "Father Greg",
+   "source": "Gweebillion: Name a Father. Former Fathers and old names count.",
+   "father": true
+  },
+  {
+   "word": "GREGMANIA",
+   "from": "GregMania",
+   "source": "sWongdle: Wong Archive",
+   "father": false
+  },
+  {
+   "word": "GREGORY",
+   "from": "Gregory",
+   "source": "Gweebillion: Name a signer of the Gweebstitution.",
+   "father": false
+  },
+  {
+   "word": "GROK",
+   "from": "Grok",
+   "source": "sWongdle: Singles",
+   "father": false
+  },
+  {
+   "word": "GROOK",
+   "from": "Grook",
+   "source": "sWongdle: Nolymoly",
+   "father": false
+  },
+  {
+   "word": "GRUMPYLANDOWNER",
+   "from": "grumpy land owner",
+   "source": "Gweebillion: Name a server role, past or present.",
+   "father": false
+  },
+  {
+   "word": "GUPSSTUFF",
+   "from": "Gups & Stuff",
+   "source": "sWongdle: Mr Lagoon's Croon",
+   "father": false
+  },
+  {
+   "word": "GWA",
+   "from": "G.W.A.",
+   "source": "sWongdle: Gweeba Ave",
+   "father": false
+  },
+  {
+   "word": "GWEEBA",
+   "from": "gweeba",
+   "source": "Gweebillion: Name a server role, past or present.",
+   "father": false
+  },
+  {
+   "word": "GWEEBAN",
+   "from": "Gweeban",
+   "source": "Gweebillion: Name a word from the Gweebstitution that is not in the dictionary.",
+   "father": false
+  },
+  {
+   "word": "GWEEBSTITUTION",
+   "from": "Gweebstitution",
+   "source": "Gweebillion: Name a word from the Gweebstitution that is not in the dictionary.",
+   "father": false
+  },
+  {
+   "word": "HAVOK",
+   "from": "Father Havok",
+   "source": "Gweebillion: Name a Father. Former Fathers and old names count.",
+   "father": true
+  },
+  {
+   "word": "HELLMAXXING",
+   "from": "HellMaxxing",
+   "source": "Gweebillion: Name a Gweeba Ave video or short.",
+   "father": false
+  },
+  {
+   "word": "HERETICALREJECT",
+   "from": "heretical reject",
+   "source": "Gweebillion: Name a server role, past or present.",
+   "father": false
+  },
+  {
+   "word": "HIGHLANDGARDEN",
+   "from": "Highland Garden",
+   "source": "sWongdle: Nolymoly",
+   "father": false
+  },
+  {
+   "word": "HOLYBITS",
+   "from": "Holy Bits",
+   "source": "sWongdle: Frame Perfect",
+   "father": false
+  },
+  {
+   "word": "ILLEGALLYSKINNY",
+   "from": "illegally skinny",
+   "source": "Gweebillion: Name a server role, past or present.",
+   "father": false
+  },
+  {
+   "word": "INJURIES",
+   "from": "injuries",
+   "source": "Gweebillion: Name any voice channel or text channel (purged ones count).",
+   "father": false
+  },
+  {
+   "word": "INVESTORS",
+   "from": "investors",
+   "source": "Gweebillion: Name a server role, past or present.",
+   "father": false
+  },
+  {
+   "word": "IRLMINECRAFT",
+   "from": "irl Minecraft",
+   "source": "Gweebillion: Name any voice channel or text channel (purged ones count).",
+   "father": false
+  },
+  {
+   "word": "JACKBOXGEMS",
+   "from": "jackbox gems",
+   "source": "Gweebillion: Name any voice channel or text channel (purged ones count).",
+   "father": false
+  },
+  {
+   "word": "JAFARSBANANZA",
+   "from": "Jafars Bananza",
+   "source": "sWongdle: Wong Archive",
+   "father": false
+  },
+  {
+   "word": "JEREMIAH",
+   "from": "Father Jeremiah",
+   "source": "Gweebillion: Name a Father. Former Fathers and old names count.",
+   "father": true
+  },
+  {
+   "word": "JIGOKU",
+   "from": "jigoku",
+   "source": "Gweebillion: Name any voice channel or text channel (purged ones count).",
+   "father": false
+  },
+  {
+   "word": "JON",
+   "from": "Father Jon",
+   "source": "Gweebillion: Name a Father. Former Fathers and old names count.",
+   "father": true
+  },
+  {
+   "word": "JONPRODTAG",
+   "from": "Jon Prod Tag",
+   "source": "sWongdle: ???",
+   "father": false
+  },
+  {
+   "word": "JSEPIPHANY",
+   "from": "J's Epiphany",
+   "source": "sWongdle: Singles",
+   "father": false
+  },
+  {
+   "word": "JUNKY",
+   "from": "Junky",
+   "source": "sWongdle: Wong Archive",
+   "father": false
+  },
+  {
+   "word": "JWEEBA",
+   "from": "Father Jweeba",
+   "source": "Gweebillion: Name a Father. Former Fathers and old names count.",
+   "father": true
+  },
+  {
+   "word": "KEVIN",
+   "from": "Father Kevin",
+   "source": "Gweebillion: Name a Father. Former Fathers and old names count.",
+   "father": true
+  },
+  {
+   "word": "KONAN",
+   "from": "Konan",
+   "source": "Gweebillion: Name a Gweeban Merged Person (First Names)",
+   "father": false
+  },
+  {
+   "word": "KORG",
+   "from": "korG",
+   "source": "sWongdle: Mr Lagoon's Croon",
+   "father": false
+  },
+  {
+   "word": "KRODYN",
+   "from": "Krodyn",
+   "source": "Gweebillion: Name a Gweeban Merged Person (First Names)",
+   "father": false
+  },
+  {
+   "word": "LAMRON",
+   "from": "lamron",
+   "source": "sWongdle: Wong Archive",
+   "father": false
+  },
+  {
+   "word": "LESSTHAN",
+   "from": "Less than",
+   "source": "Gweebillion: Name a word the Gweebstitution uses to describe a Z. Ex: Filth",
+   "father": false
+  },
+  {
+   "word": "LIGHTLYUSED",
+   "from": "lightly used",
+   "source": "Gweebillion: Name any voice channel or text channel (purged ones count).",
+   "father": false
+  },
+  {
+   "word": "LINGERING",
+   "from": "Lingering",
+   "source": "Gweebillion: Name a word the Gweebstitution uses to describe a Z. Ex: Filth",
+   "father": false
+  },
+  {
+   "word": "MAKEAWISH",
+   "from": "make a wish",
+   "source": "Gweebillion: Name a server role, past or present.",
+   "father": false
+  },
+  {
+   "word": "MALIGNANT",
+   "from": "Malignant",
+   "source": "Gweebillion: Name a word the Gweebstitution uses to describe a Z. Ex: Filth",
+   "father": false
+  },
+  {
+   "word": "MANGOCONGO",
+   "from": "Mango Congo",
+   "source": "sWongdle: Wong Archive",
+   "father": false
+  },
+  {
+   "word": "MANYMORE",
+   "from": "Many more",
+   "source": "Gweebillion: Name an offense or condition that can get you branded a Z.",
+   "father": false
+  },
+  {
+   "word": "MORMON",
+   "from": "Mormon",
+   "source": "Gweebillion: Name a server role, past or present.",
+   "father": false
+  },
+  {
+   "word": "MORPHICGLASS",
+   "from": "Morphic Glass",
+   "source": "sWongdle: Singles",
+   "father": false
+  },
+  {
+   "word": "MOTHERLY",
+   "from": "Father Motherly",
+   "source": "Gweebillion: Name a Father. Former Fathers and old names count.",
+   "father": true
+  },
+  {
+   "word": "MRLAGOONSCROON",
+   "from": "Mr Lagoon's Croon",
+   "source": "sWongdle: Mr Lagoon's Croon",
+   "father": false
+  },
+  {
+   "word": "MUGENTHUSIAST",
+   "from": "mug enthusiast",
+   "source": "Gweebillion: Name a server role, past or present.",
+   "father": false
+  },
+  {
+   "word": "NEB",
+   "from": "Father Neb",
+   "source": "Gweebillion: Name a Father. Former Fathers and old names count.",
+   "father": true
+  },
+  {
+   "word": "NEWROLE",
+   "from": "new role",
+   "source": "Gweebillion: Name a server role, past or present.",
+   "father": false
+  },
+  {
+   "word": "NOLAN",
+   "from": "Nolan",
+   "source": "Gweebillion: Name a composer on Funky Fresh.",
+   "father": false
+  },
+  {
+   "word": "NOLANOS",
+   "from": "Nolanos",
+   "source": "Gweebillion: Name a Gweeban Merged Person (First Names)",
+   "father": false
+  },
+  {
+   "word": "NOLLYISLES",
+   "from": "Nolly Isles",
+   "source": "sWongdle: Wong Archive",
+   "father": false
+  },
+  {
+   "word": "NOLLYPELEGO",
+   "from": "Nollypelego",
+   "source": "sWongdle: Frame Perfect",
+   "father": false
+  },
+  {
+   "word": "NOLLYPRODTAG",
+   "from": "Nolly Prod Tag",
+   "source": "sWongdle: ???",
+   "father": false
+  },
+  {
+   "word": "NOLTHAN",
+   "from": "Nolthan",
+   "source": "Gweebillion: Name a Gweeban Merged Person (First Names)",
+   "father": false
+  },
+  {
+   "word": "NOLWYANE",
+   "from": "Nolwyane",
+   "source": "Gweebillion: Name a Gweeban Merged Person (First Names)",
+   "father": false
+  },
+  {
+   "word": "NOLYMOLY",
+   "from": "Nolymoly",
+   "source": "sWongdle: Nolymoly",
+   "father": false
+  },
+  {
+   "word": "NOTPEOPLE",
+   "from": "Not people",
+   "source": "Gweebillion: Name a word the Gweebstitution uses to describe a Z. Ex: Filth",
+   "father": false
+  },
+  {
+   "word": "NOTSUS",
+   "from": "not sus",
+   "source": "Gweebillion: Name a server role, past or present.",
+   "father": false
+  },
+  {
+   "word": "OPPRESSED",
+   "from": "oppressed",
+   "source": "Gweebillion: Name a server role, past or present.",
+   "father": false
+  },
+  {
+   "word": "OURBEAUTIFULBOY",
+   "from": "Our Beautiful Boy",
+   "source": "sWongdle: Gweeba Ave",
+   "father": false
+  },
+  {
+   "word": "PANDORASBOX",
+   "from": "pandoras box",
+   "source": "Gweebillion: Name any voice channel or text channel (purged ones count).",
+   "father": false
+  },
+  {
+   "word": "PCII",
+   "from": "PCII",
+   "source": "sWongdle: Mr Lagoon's Croon",
+   "father": false
+  },
+  {
+   "word": "PESTILENT",
+   "from": "Pestilent",
+   "source": "Gweebillion: Name a word the Gweebstitution uses to describe a Z. Ex: Filth",
+   "father": false
+  },
+  {
+   "word": "PICS",
+   "from": "pics",
+   "source": "Gweebillion: Name any voice channel or text channel (purged ones count).",
+   "father": false
+  },
+  {
+   "word": "PITOFRAGE",
+   "from": "pit of rage",
+   "source": "Gweebillion: Name any voice channel or text channel (purged ones count).",
+   "father": false
+  },
+  {
+   "word": "PLUNDEROUTPOST",
+   "from": "Plunder Outpost",
+   "source": "Gweebillion: Name a \"Sea of Thieves\" Outpost.",
+   "father": false
+  },
+  {
+   "word": "PLYWOOD",
+   "from": "Plywood",
+   "source": "sWongdle: Singles",
+   "father": false
+  },
+  {
+   "word": "POLYGON",
+   "from": "polygon",
+   "source": "Gweebillion: Name a server role, past or present.",
+   "father": false
+  },
+  {
+   "word": "POOR",
+   "from": "Father Poor",
+   "source": "Gweebillion: Name a Father. Former Fathers and old names count.",
+   "father": true
+  },
+  {
+   "word": "PORTMERRICK",
+   "from": "Port Merrick",
+   "source": "Gweebillion: Name a \"Sea of Thieves\" Outpost.",
+   "father": false
+  },
+  {
+   "word": "PRAISEMEOW",
+   "from": "Praise Meow",
+   "source": "sWongdle: Wong Archive",
+   "father": false
+  },
+  {
+   "word": "QUILLSWILL",
+   "from": "Quill's Will",
+   "source": "sWongdle: Frame Perfect",
+   "father": false
+  },
+  {
+   "word": "RANCHBOTTLE",
+   "from": "ranch bottle",
+   "source": "Gweebillion: Name a server role, past or present.",
+   "father": false
+  },
+  {
+   "word": "REGALMOVEMENT",
+   "from": "regal movement",
+   "source": "sWongdle: Wong Archive",
+   "father": false
+  },
+  {
+   "word": "RICHARD",
+   "from": "Father Richard",
+   "source": "Gweebillion: Name a Father. Former Fathers and old names count.",
+   "father": true
+  },
+  {
+   "word": "ROBOTOBEEPBEEP",
+   "from": "roboto beep beep",
+   "source": "Gweebillion: Name a server role, past or present.",
+   "father": false
+  },
+  {
+   "word": "RUFFLEDFEATHER",
+   "from": "Ruffled Feather",
+   "source": "sWongdle: Wong Archive",
+   "father": false
+  },
+  {
+   "word": "RUSTY",
+   "from": "Rusty",
+   "source": "Gweebillion: Name any Minecraft server or modpack hosted by Ethan and played by Gweebans.",
+   "father": false
+  },
+  {
+   "word": "SANDYNOTE",
+   "from": "Sandy Note",
+   "source": "sWongdle: Nolymoly",
+   "father": false
+  },
+  {
+   "word": "SCHLANGISH",
+   "from": "Schlangish",
+   "source": "sWongdle: Wong Archive",
+   "father": false
+  },
+  {
+   "word": "SCHLOP",
+   "from": "Schlop",
+   "source": "Gweebillion: Name a word from the Gweebstitution that is not in the dictionary.",
+   "father": false
+  },
+  {
+   "word": "SCHMUST",
+   "from": "Schmust",
+   "source": "sWongdle: Wong Archive",
+   "father": false
+  },
+  {
+   "word": "SCOURGEOFCOWS",
+   "from": "scourge of cows",
+   "source": "Gweebillion: Name a server role, past or present.",
+   "father": false
+  },
+  {
+   "word": "SHORT",
+   "from": "short",
+   "source": "Gweebillion: Name a server role, past or present.",
+   "father": false
+  },
+  {
+   "word": "SILKYFIDELITY",
+   "from": "Silky Fidelity",
+   "source": "sWongdle: Wong Archive",
+   "father": false
+  },
+  {
+   "word": "SKYBLOCK",
+   "from": "Skyblock",
+   "source": "Gweebillion: Name any Minecraft server or modpack hosted by Ethan and played by Gweebans.",
+   "father": false
+  },
+  {
+   "word": "SLANDERCHANNEL",
+   "from": "slander channel",
+   "source": "Gweebillion: Name any voice channel or text channel (purged ones count).",
+   "father": false
+  },
+  {
+   "word": "SLAYER",
+   "from": "Father Slayer",
+   "source": "Gweebillion: Name a Father. Former Fathers and old names count.",
+   "father": true
+  },
+  {
+   "word": "SNARKYPROVOLONE",
+   "from": "Snarky Provolone",
+   "source": "sWongdle: Wong Archive",
+   "father": false
+  },
+  {
+   "word": "SNEAKY",
+   "from": "sneaky",
+   "source": "Gweebillion: Name any voice channel or text channel (purged ones count).",
+   "father": false
+  },
+  {
+   "word": "SNOW",
+   "from": "Father Snow",
+   "source": "Gweebillion: Name a Father. Former Fathers and old names count.",
+   "father": true
+  },
+  {
+   "word": "SOCK",
+   "from": "Sock",
+   "source": "Gweebillion: Name a Gweeban Merged Person (First Names)",
+   "father": false
+  },
+  {
+   "word": "SOMEDIDTHING",
+   "from": "somedidthing",
+   "source": "sWongdle: Wong Archive",
+   "father": false
+  },
+  {
+   "word": "SPACEFERNS",
+   "from": "Space Ferns",
+   "source": "sWongdle: Wong Archive",
+   "father": false
+  },
+  {
+   "word": "STANKLEMUST",
+   "from": "Stanklemust",
+   "source": "Gweebillion: Name a Gweeba Ave video or short.",
+   "father": false
+  },
+  {
+   "word": "STARVATIONBOX",
+   "from": "starvation box",
+   "source": "Gweebillion: Name any voice channel or text channel (purged ones count).",
+   "father": false
+  },
+  {
+   "word": "STEAMREVIEWS",
+   "from": "steam reviews",
+   "source": "Gweebillion: Name any voice channel or text channel (purged ones count).",
+   "father": false
+  },
+  {
+   "word": "STUNKED",
+   "from": "Stunked",
+   "source": "sWongdle: Wong Archive",
+   "father": false
+  },
+  {
+   "word": "SUBFREAKTION",
+   "from": "SubFreaktion",
+   "source": "Gweebillion: Name a word from the Gweebstitution that is not in the dictionary.",
+   "father": false
+  },
+  {
+   "word": "SUS",
+   "from": "sus",
+   "source": "Gweebillion: Name a server role, past or present.",
+   "father": false
+  },
+  {
+   "word": "SUSSYBAKA",
+   "from": "sussy baka",
+   "source": "Gweebillion: Name a server role, past or present.",
+   "father": false
+  },
+  {
+   "word": "SYNTHESIZEDBEEF",
+   "from": "Synthesized Beef",
+   "source": "sWongdle: Wong Archive",
+   "father": false
+  },
+  {
+   "word": "SYNTHLONGGONE",
+   "from": "Synth Long Gone",
+   "source": "sWongdle: Wong Archive",
+   "father": false
+  },
+  {
+   "word": "TARTARUS",
+   "from": "tartarus",
+   "source": "Gweebillion: Name any voice channel or text channel (purged ones count).",
+   "father": false
+  },
+  {
+   "word": "TATER",
+   "from": "Father Tater",
+   "source": "Gweebillion: Name a Father. Former Fathers and old names count.",
+   "father": true
+  },
+  {
+   "word": "THEABYSS",
+   "from": "the abyss",
+   "source": "Gweebillion: Name any voice channel or text channel (purged ones count).",
+   "father": false
+  },
+  {
+   "word": "THEARMORY",
+   "from": "the armory",
+   "source": "Gweebillion: Name any voice channel or text channel (purged ones count).",
+   "father": false
+  },
+  {
+   "word": "THEDUMP",
+   "from": "the dump",
+   "source": "Gweebillion: Name any voice channel or text channel (purged ones count).",
+   "father": false
+  },
+  {
+   "word": "THEDUNGEON",
+   "from": "the dungeon",
+   "source": "Gweebillion: Name any voice channel or text channel (purged ones count).",
+   "father": false
+  },
+  {
+   "word": "THEFATHER",
+   "from": "The Father",
+   "source": "sWongdle: Frame Perfect",
+   "father": false
+  },
+  {
+   "word": "THEFRATHOUSE",
+   "from": "The Frathouse",
+   "source": "Gweebillion: Name any Minecraft server or modpack hosted by Ethan and played by Gweebans.",
+   "father": false
+  },
+  {
+   "word": "THEGARAGE",
+   "from": "the garage",
+   "source": "Gweebillion: Name any voice channel or text channel (purged ones count).",
+   "father": false
+  },
+  {
+   "word": "THEGEOSYSTEM",
+   "from": "the geosystem",
+   "source": "Gweebillion: Name any voice channel or text channel (purged ones count).",
+   "father": false
+  },
+  {
+   "word": "THEGROVE",
+   "from": "The Grove",
+   "source": "Gweebillion: Name any Minecraft server or modpack hosted by Ethan and played by Gweebans.",
+   "father": false
+  },
+  {
+   "word": "THEHISTORYBOOKS",
+   "from": "the historybooks",
+   "source": "Gweebillion: Name any voice channel or text channel (purged ones count).",
+   "father": false
+  },
+  {
+   "word": "THEHUBAYOOOOO",
+   "from": "the hub (ayooooo)",
+   "source": "Gweebillion: Name any voice channel or text channel (purged ones count).",
+   "father": false
+  },
+  {
+   "word": "THEJAZZSUB",
+   "from": "the jazz sub",
+   "source": "Gweebillion: Name any voice channel or text channel (purged ones count).",
+   "father": false
+  },
+  {
+   "word": "THEPETEMPORIUM",
+   "from": "the pet emporium",
+   "source": "Gweebillion: Name any voice channel or text channel (purged ones count).",
+   "father": false
+  },
+  {
+   "word": "THEPLANTATION",
+   "from": "The Plantation",
+   "source": "Gweebillion: Name any Minecraft server or modpack hosted by Ethan and played by Gweebans.",
+   "father": false
+  },
+  {
+   "word": "THEPUB",
+   "from": "the pub",
+   "source": "Gweebillion: Name any voice channel or text channel (purged ones count).",
+   "father": false
+  },
+  {
+   "word": "THERICKZONE",
+   "from": "the rick zone",
+   "source": "Gweebillion: Name any voice channel or text channel (purged ones count).",
+   "father": false
+  },
+  {
+   "word": "THERINGER",
+   "from": "the ringer",
+   "source": "Gweebillion: Name any voice channel or text channel (purged ones count).",
+   "father": false
+  },
+  {
+   "word": "THESHAFT",
+   "from": "The Shaft",
+   "source": "Gweebillion: Name any Minecraft server or modpack hosted by Ethan and played by Gweebans.",
+   "father": false
+  },
+  {
+   "word": "THESMOKINGHARP",
+   "from": "the smoking harp",
+   "source": "sWongdle: Wong Archive",
+   "father": false
+  },
+  {
+   "word": "THETAVERN",
+   "from": "the tavern",
+   "source": "Gweebillion: Name any voice channel or text channel (purged ones count).",
+   "father": false
+  },
+  {
+   "word": "THETUB",
+   "from": "the tub",
+   "source": "Gweebillion: Name any voice channel or text channel (purged ones count).",
+   "father": false
+  },
+  {
+   "word": "THISISART",
+   "from": "This is art",
+   "source": "Gweebillion: Name a Gweeba Ave video or short.",
+   "father": false
+  },
+  {
+   "word": "TIMELESSGROOVE",
+   "from": "Timeless Groove",
+   "source": "sWongdle: Nolymoly",
+   "father": false
+  },
+  {
+   "word": "TINYISLAND",
+   "from": "Tiny Island",
+   "source": "Gweebillion: Name any Minecraft server or modpack hosted by Ethan and played by Gweebans.",
+   "father": false
+  },
+  {
+   "word": "TOBIAS",
+   "from": "Father Tobias",
+   "source": "Gweebillion: Name a Father. Former Fathers and old names count.",
+   "father": true
+  },
+  {
+   "word": "TOCK",
+   "from": "Tock",
+   "source": "Gweebillion: Name a Gweeban Merged Person (First Names)",
+   "father": false
+  },
+  {
+   "word": "TWOSPARROWS",
+   "from": "Two Sparrows",
+   "source": "sWongdle: Gweeba Ave",
+   "father": false
+  },
+  {
+   "word": "TYLER",
+   "from": "Father Tyler",
+   "source": "Gweebillion: Name a Father. Former Fathers and old names count.",
+   "father": true
+  },
+  {
+   "word": "UPINTHECLUB",
+   "from": "(up in) the club",
+   "source": "Gweebillion: Name any voice channel or text channel (purged ones count).",
+   "father": false
+  },
+  {
+   "word": "VANILLASERVER",
+   "from": "Vanilla Server",
+   "source": "Gweebillion: Name any Minecraft server or modpack hosted by Ethan and played by Gweebans.",
+   "father": false
+  },
+  {
+   "word": "WEMIS",
+   "from": "Father wemis",
+   "source": "Gweebillion: Name a Father. Former Fathers and old names count.",
+   "father": true
+  },
+  {
+   "word": "WHATRULEISTHIS",
+   "from": "What rule is this!?!",
+   "source": "Gweebillion: Name a Gweeba Ave video or short.",
+   "father": false
+  },
+  {
+   "word": "WHEELOFPAIN",
+   "from": "wheel of pain",
+   "source": "Gweebillion: Name any voice channel or text channel (purged ones count).",
+   "father": false
+  },
+  {
+   "word": "WHITEWOMAN",
+   "from": "white woman",
+   "source": "sWongdle: Wong Archive",
+   "father": false
+  },
+  {
+   "word": "WONG",
+   "from": "Father Wong",
+   "source": "Gweebillion: Name a Father. Former Fathers and old names count.",
+   "father": true
+  },
+  {
+   "word": "WONGTONG",
+   "from": "Father WongTong",
+   "source": "Gweebillion: Name a Father. Former Fathers and old names count.",
+   "father": true
+  },
+  {
+   "word": "ZIPBOMBS",
+   "from": "zip bombs",
+   "source": "Gweebillion: Name any voice channel or text channel (purged ones count).",
+   "father": false
+  },
+  {
+   "word": "ZOLAN",
+   "from": "Zolan",
+   "source": "Gweebillion: Name a word from the Gweebstitution that is not in the dictionary.",
+   "father": false
+  }
+ ]
+}
