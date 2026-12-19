@@ -1,0 +1,1454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gwabble</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* Same dark chat-app look as the hub */
+:root{color-scheme:dark;--app:#1e1f22;--bg:#313338;--panel:#2b2d31;--raised:#383a40;--line:#3f4147;--ink:#dbdee1;--head:#f2f3f5;--soft:#949ba4;
+  --accent:#5865f2;--accent2:#4752c4;--good:#23a55a;--bad:#f23f43;--warn:#f0b232;
+  --tile:#f3e2b8;--tile-ink:#2a2112;--tile-edge:#c9ad6e}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg) url(assets/background.png) center/cover fixed;color:var(--ink);font:15px/1.45 Figtree,system-ui,sans-serif;min-height:100vh;
+  -webkit-tap-highlight-color:transparent}
+.hidden{display:none!important}
+button{font:600 15px Figtree,system-ui,sans-serif;min-height:42px;padding:8px 16px;border:0;border-radius:8px;background:var(--accent);color:#fff;cursor:pointer;transition:background .15s,opacity .15s}
+button:hover{background:var(--accent2)}
+button.sec{background:#4e5058}button.sec:hover{background:#6d6f78}
+button.danger{background:#da373c}button.danger:hover{background:#a12828}
+button.good{background:var(--good)}button.good:hover{background:#1a8a4a}
+button:disabled{opacity:.4;cursor:default}
+button:disabled:hover{background:var(--accent)}
+button.sec:disabled:hover{background:#4e5058}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #00a8fc;outline-offset:2px}
+input,select{font:16px Figtree,system-ui,sans-serif;min-height:44px;padding:8px 12px;border:0;border-radius:8px;background:var(--raised);color:var(--head)}
+input::placeholder{color:var(--soft)}
+.card{background:var(--panel);border-radius:12px;padding:14px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.gold{font-weight:800;letter-spacing:.01em;background:linear-gradient(110deg,#a8740a 0%,#f5c542 22%,#fff3c4 32%,#ffd75e 42%,#b8860b 60%,#f5c542 78%,#fff3c4 88%,#a8740a 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shimmer 4s linear infinite;filter:drop-shadow(0 1px 0 rgba(0,0,0,.45))}
+@keyframes shimmer{from{background-position:100% 0}to{background-position:-150% 0}}
+@media(prefers-reduced-motion:reduce){.gold{animation:none;background-position:30% 0}}
+.homelink{display:inline-flex;align-items:center;gap:4px;color:var(--soft);text-decoration:none;font-weight:600;font-size:14px;white-space:nowrap}
+.homelink:hover{color:var(--head)}
+.homelink svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- Home ---------- */
+#home{max-width:440px;margin:0 auto;padding:5vh 16px 40px;display:flex;flex-direction:column;gap:12px}
+#home .homelink{align-self:center}
+#home h1{text-align:center;font-size:clamp(34px,9vw,46px);margin:0;line-height:1.05}
+.logo{display:flex;justify-content:center;gap:4px;margin-top:2px}
+.logo .t{width:34px;height:34px;font-size:20px}
+#home .card{display:flex;flex-direction:column;gap:10px}
+#home .row{display:flex;gap:8px}
+#home .row input{flex:1;text-transform:uppercase;letter-spacing:.1em}
+#status{color:var(--bad);min-height:1.2em;font-size:14px}
+.lbl{color:var(--soft);font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.profnote{font-size:13px;color:var(--soft)}
+#nameInput[readonly]{opacity:.85}
+#charGrid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+#charGrid button{aspect-ratio:1;min-height:0;padding:3px;background:var(--raised);border:2px solid var(--line);border-radius:10px;position:relative}
+#charGrid button.active{border-color:var(--accent);background:#2a3657}
+#charGrid button.mine::after{content:'★';position:absolute;top:-7px;right:-7px;width:20px;height:20px;border-radius:50%;background:#f5c542;color:#1e1f22;font-size:12px;font-weight:800;display:grid;place-items:center}
+#charGrid img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none}
+
+/* ---------- Tiles ---------- */
+.t{position:relative;display:grid;place-items:center;background:linear-gradient(160deg,#fbefcf,var(--tile) 55%,#e6cf98);color:var(--tile-ink);
+   border-radius:14%;box-shadow:inset 0 -2px 0 var(--tile-edge),0 1px 2px rgba(0,0,0,.45);font-weight:800;line-height:1;user-select:none;-webkit-user-select:none}
+.t sub{position:absolute;right:9%;bottom:7%;font-size:.42em;font-weight:700;line-height:1}
+.t.wild{background:linear-gradient(160deg,#efe4ff,#d8c4ff 55%,#b99cf2);box-shadow:inset 0 -2px 0 #8b6bd0,0 1px 2px rgba(0,0,0,.45);color:#3b1f78}
+
+/* ---------- Game layout ---------- */
+#game{max-width:1180px;margin:0 auto;padding:8px 10px 24px}
+.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 4px 10px}
+.top .gold{font-size:22px}
+.top .spacer{flex:1}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--panel);border-radius:999px;padding:4px 12px;font-weight:700;font-size:14px;color:var(--soft)}
+.chip b{color:var(--head);letter-spacing:.12em}
+#timer{font-variant-numeric:tabular-nums;color:var(--head);font-size:18px;min-width:64px;justify-content:center}
+#timer.low{background:#5c1f22;color:#ffb3b5;animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.06)}}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:12px;align-items:start}
+.play{display:flex;flex-direction:column;gap:8px;min-width:0}
+#turnBar{display:flex;align-items:center;gap:10px;font-weight:700;color:var(--head);min-height:30px;padding:0 4px}
+#turnBar .who{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#turnBar .who.mine{color:#7ee2a8}
+#turnBar small{color:var(--soft);font-weight:600}
+
+/* Board */
+#boardScroll{overflow:auto;border-radius:12px;max-width:100%;-webkit-overflow-scrolling:touch}
+#boardBox{width:min(100%,calc(100vh - 250px));min-width:280px;margin:0 auto;container-type:inline-size}
+#boardScroll.zoom #boardBox{width:175%;max-width:none}
+#board{display:grid;grid-template-columns:repeat(17,1fr);gap:2px;padding:4px;background:#1a1b1e;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.35);touch-action:manipulation}
+.cell{aspect-ratio:1;border-radius:12%;background:#3a3c42;position:relative;display:grid;place-items:center;font-size:calc(100cqw / 17 * .3);
+      font-weight:800;color:rgba(255,255,255,.75);cursor:pointer;letter-spacing:-.02em}
+.cell.TW{background:#9b3a3a}.cell.DW{background:#8a4a76}.cell.TL{background:#2f5f94}.cell.DL{background:#3e7b8a}
+.cell.mid{background:#8a4a76}
+.cell.mid::before{content:'★';font-size:calc(100cqw / 17 * .55);color:#ffd75e}
+.cell.nob{background:#3a3c42!important}.cell.nob::after{content:none!important}
+.cell.TW::after{content:'TW'}.cell.DW::after{content:'DW'}.cell.TL::after{content:'TL'}.cell.DL::after{content:'DL'}
+.cell.mid::after{content:none}
+.cell .t{position:absolute;inset:0;font-size:calc(100cqw / 17 * .56);z-index:1}
+.cell .t.last{box-shadow:inset 0 -2px 0 var(--tile-edge),0 0 0 2px #f5c542,0 0 8px 2px rgba(245,197,66,.55)}
+.cell .t.staged{box-shadow:inset 0 -2px 0 var(--tile-edge),0 0 0 2px #5865f2;touch-action:none;cursor:grab;z-index:2}
+.cell .t.staged.okmove{box-shadow:inset 0 -2px 0 var(--tile-edge),0 0 0 2px #23a55a}
+.cell .t.staged.badmove{box-shadow:inset 0 -2px 0 var(--tile-edge),0 0 0 2px #f23f43}
+.cell.cursor{outline:2px solid #00a8fc;outline-offset:-1px;z-index:3}
+.cell.cursor::after{content:'▶'!important;color:#00a8fc;font-size:calc(100cqw / 17 * .5)}
+.cell.cursor.down::after{content:'▼'!important}
+.cell.drop{outline:2px dashed #fff;outline-offset:-2px}
+
+#preview{min-height:26px;text-align:center;font-weight:700;font-size:15px;color:var(--soft);padding:0 6px}
+#preview.ok{color:#7ee2a8}#preview.bad{color:#ff9a9c}
+#preview .from{color:var(--soft);font-weight:600}
+
+/* Rack */
+#rackWrap{background:#5a3d22;background:linear-gradient(#6b4a2a,#4b3119);border-radius:12px;padding:8px;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+#rack{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;min-height:48px}
+#rack .t{width:clamp(36px,6.6vw,48px);height:clamp(36px,6.6vw,48px);font-size:clamp(20px,3.6vw,26px);cursor:grab;touch-action:none;transition:transform .1s}
+#rack .t.sel{transform:translateY(-6px);box-shadow:inset 0 -2px 0 var(--tile-edge),0 0 0 3px #00a8fc}
+#rack .t.swap{transform:translateY(-6px);box-shadow:inset 0 -2px 0 var(--tile-edge),0 0 0 3px var(--warn);opacity:.85}
+#rack .t.used{visibility:hidden}
+#rack .t.wild .q{font-size:.8em}
+#rack .div{width:2px;align-self:stretch;background:rgba(0,0,0,.35);border-radius:2px;margin:0 2px}
+#rack .empty{color:#d9c29b;font-weight:600;align-self:center}
+.ghost{position:fixed;z-index:200;pointer-events:none;width:46px;height:46px;font-size:26px;transform:translate(-50%,-60%) scale(1.1);opacity:.95}
+#actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+#actions button{flex:1 1 auto;min-width:72px}
+#actions #playBtn{flex:2 1 120px}
+#zoomBtn{display:none;min-height:30px;padding:2px 10px;font-size:13px}
+#zoomBtn.on{background:var(--accent)}
+
+/* Side */
+.side{display:flex;flex-direction:column;gap:12px}
+#players{display:flex;flex-direction:column;gap:6px;padding:10px}
+.pl{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:8px;background:var(--raised);border:2px solid transparent}
+.pl.turn{border-color:#23a55a;background:#24372c}
+.pl.away{opacity:.5}
+.pl img{width:38px;height:38px;object-fit:contain;flex:none}
+.pl .nm{flex:1;font-weight:700;color:var(--head);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pl .nm small{display:block;color:var(--soft);font-weight:600;font-size:12px}
+.pl .sc{font-size:20px;font-weight:800;color:var(--head);font-variant-numeric:tabular-nums}
+#hostTools{display:flex;gap:6px}
+#hostTools button{flex:1;min-height:34px;font-size:13px;padding:4px 10px}
+.tabs{padding:0;overflow:hidden}
+.tabbar{display:flex;border-bottom:1px solid var(--line)}
+.tabbar button{flex:1;background:none;color:var(--soft);border-radius:0;border-bottom:3px solid transparent;min-height:42px;padding:6px 8px}
+.tabbar button:hover{background:rgba(255,255,255,.04);color:var(--ink)}
+.tabbar button.on{color:var(--head);border-bottom-color:var(--accent)}
+.tabbody{max-height:min(62vh,560px);overflow-y:auto;padding:4px 12px 12px;overscroll-behavior:contain}
+.dictmode{display:flex;gap:6px;padding:10px 0 4px;position:sticky;top:0;background:var(--panel);z-index:2}
+.dictmode button{min-height:30px;padding:3px 10px;font-size:13px;background:var(--raised);color:var(--soft)}
+.dictmode button.on{background:var(--accent);color:#fff}
+.dictmode span{margin-left:auto;color:var(--soft);font-size:12px;align-self:center}
+.dgroup h4{margin:12px 0 4px;font-size:12px;color:var(--warn);text-transform:uppercase;letter-spacing:.05em;position:sticky;top:44px;background:var(--panel);padding:3px 0;z-index:1}
+.dw{display:flex;align-items:baseline;gap:8px;padding:3px 4px;border-radius:6px;flex-wrap:wrap}
+.dw:nth-child(even){background:rgba(255,255,255,.025)}
+.dw b{font-family:ui-monospace,Consolas,monospace;letter-spacing:.06em;color:var(--head);font-size:14px}
+.dw span{color:var(--soft);font-size:13px}
+.dw .tag{font-size:10px;font-weight:800;color:#1e1f22;background:#f5c542;border-radius:4px;padding:0 5px;letter-spacing:.04em}
+.dw .n{margin-left:auto;color:var(--soft);font-size:11px}
+.dw.onboard b{color:#7ee2a8}
+#log{list-style:none;margin:0;padding:8px 0 0;display:flex;flex-direction:column;gap:4px;font-size:14px}
+#log li{padding:4px 6px;border-radius:6px}
+#log li:nth-child(odd){background:rgba(255,255,255,.03)}
+#log li.play b{color:var(--head)}
+#log li.jack{color:#ffd75e;font-weight:700}
+#log li.combo{color:#f5c542}
+#log li.sys{color:#8ea1ff}
+#log li.pass{color:var(--soft)}
+.rules{font-size:14px;padding-top:6px}
+.rules ul{padding-left:18px;margin:6px 0}
+.rules li{margin:3px 0}
+.rules table{border-collapse:collapse;font-size:13px;margin:4px 0}
+.rules td{padding:2px 8px 2px 0}
+
+/* Overlays */
+#overlay{position:fixed;inset:0;z-index:50;background:rgba(10,11,14,.78);display:flex;align-items:safe center;justify-content:center;padding:16px;overflow-y:auto;backdrop-filter:blur(3px)}
+#overlay .box{background:var(--panel);border-radius:14px;padding:20px;width:min(460px,100%);display:flex;flex-direction:column;gap:10px;box-shadow:0 12px 40px rgba(0,0,0,.5);text-align:center}
+#overlay h2{margin:0;color:var(--head);font-size:24px}
+#overlay h2.gold{color:transparent}
+#overlay .code{font-family:ui-monospace,Consolas,monospace;font-size:34px;font-weight:800;letter-spacing:.2em;color:var(--head);background:var(--raised);border-radius:10px;padding:4px 10px}
+#overlay label.set{display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;font-weight:600}
+#overlay label.set select{min-width:170px}
+#overlay .plist{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+#overlay .plist span{display:inline-flex;align-items:center;gap:6px;background:var(--raised);border-radius:999px;padding:3px 10px 3px 4px;font-weight:600}
+#overlay .plist img{width:26px;height:26px;object-fit:contain}
+#overlay .note{color:var(--soft);font-size:13px;margin:0}
+#overlay ol{text-align:left;margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+#overlay ol li{display:flex;align-items:center;gap:10px;background:var(--raised);border-radius:10px;padding:6px 10px}
+#overlay ol li img{width:40px;height:40px;object-fit:contain}
+#overlay ol li .nm{flex:1;font-weight:700;color:var(--head)}
+#overlay ol li .nm small{display:block;color:var(--soft);font-weight:500;font-size:12px}
+#overlay ol li .sc{font-size:22px;font-weight:800}
+#overlay .big{width:110px;height:110px;object-fit:contain;align-self:center;filter:drop-shadow(0 4px 8px rgba(0,0,0,.5))}
+#overlay .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+#overlay .row button{flex:1}
+
+dialog{background:var(--panel);color:var(--ink);border:0;border-radius:14px;padding:16px;width:min(360px,94vw);box-shadow:0 12px 40px rgba(0,0,0,.6)}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+dialog h3{margin:0 0 10px;color:var(--head);text-align:center}
+#wildGrid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+#wildGrid button{min-height:40px;padding:0;font-size:18px;font-weight:800;background:var(--raised)}
+#wildGrid button:hover{background:var(--accent)}
+dialog .row{display:flex;justify-content:center;margin-top:12px}
+
+/* Toasts and celebrations */
+#toasts{position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:80;display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none;width:min(94vw,520px)}
+.toast{background:#111214;color:var(--head);border:1px solid var(--line);border-radius:10px;padding:8px 14px;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.5);animation:tin .25s ease-out;text-align:center}
+.toast.mine{border-color:#23a55a;background:#183324}
+.toast.err{border-color:#f23f43;background:#3a1517}
+@keyframes tin{from{opacity:0;transform:translateY(-8px)}}
+#fx{position:fixed;inset:0;z-index:90;display:grid;place-items:center;pointer-events:auto;overflow:hidden;cursor:pointer}
+#fx .bg{position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,rgba(90,60,0,.65),rgba(8,8,10,.88) 70%);animation:fadein .3s}
+#fx .inner{position:relative;text-align:center;padding:20px;animation:boom .6s cubic-bezier(.2,1.6,.4,1)}
+#fx .title{font-size:clamp(46px,13vw,110px);line-height:1}
+#fx .word{font-family:ui-monospace,Consolas,monospace;font-size:clamp(20px,5.5vw,40px);font-weight:800;color:#fff;letter-spacing:.08em;margin-top:8px;word-break:break-all}
+#fx .from{color:#e8d9a8;font-size:clamp(14px,3.6vw,20px);font-weight:600}
+#fx .pts{font-size:clamp(28px,7vw,56px);font-weight:800;color:#7ee2a8;margin-top:8px}
+#fx .who{color:var(--soft);font-weight:700;margin-top:6px}
+#fx.combo .bg{background:radial-gradient(circle at 50% 45%,rgba(40,30,80,.6),rgba(8,8,10,.85) 70%)}
+#fx .conf{position:absolute;top:-20px;width:10px;height:16px;border-radius:2px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+@keyframes boom{from{transform:scale(.3);opacity:0}}
+@keyframes fadein{from{opacity:0}}
+
+@media (max-width:900px){
+  .layout{grid-template-columns:1fr}
+  #boardBox{width:100%}
+  #zoomBtn{display:block}
+  #players{flex-direction:row;flex-wrap:wrap;gap:6px}
+  .pl{flex:1 1 140px;padding:4px 6px;gap:6px}
+  .pl img{width:30px;height:30px}
+  .pl .sc{font-size:17px}
+  .side{order:2}
+  .tabbody{max-height:70vh}
+}
+@media (max-width:520px){
+  #game{padding:4px 6px 24px}
+  .top{gap:6px;padding:4px 2px 6px}
+  .top .gold{font-size:19px}
+  .chip{padding:3px 9px;font-size:13px}
+  #board{gap:1px;padding:3px;border-radius:8px}
+  .cell::after{font-size:0!important}
+  .cell.cursor::after{font-size:calc(100cqw / 17 * .5)!important}
+  #rack{gap:4px}
+  #rack .t{width:calc((100vw - 60px) / 7.6);height:calc((100vw - 60px) / 7.6);font-size:calc((100vw - 60px) / 13)}
+  #actions button{min-width:0;padding:8px 8px;font-size:14px}
+  .toast{font-size:13px;padding:5px 10px}
+  #toasts{top:6px}
+}
+</style>
+</head>
+<body>
+
+<!-- ================= HOME SCREEN ================= -->
+<div id="home">
+  <a class="homelink" href="./" title="Back to Gweeba Avenue"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>Gweeba Avenue</a>
+  <div class="logo" aria-hidden="true"></div>
+  <h1><span class="gold" id="gameTitle">Gwabble</span></h1>
+  <div class="card">
+    <div class="lbl">Your name</div>
+    <input id="nameInput" maxlength="20" placeholder="Your name" autocomplete="off">
+    <div class="profnote" id="profNote"></div>
+    <div class="lbl">Pick your character</div>
+    <div id="charGrid"></div>
+    <button id="createBtn">Create room</button>
+    <div class="row">
+      <input id="codeInput" maxlength="6" placeholder="Room code" autocomplete="off">
+      <button id="joinBtn" class="sec">Join</button>
+    </div>
+    <div id="status"></div>
+  </div>
+</div>
+
+<!-- ================= GAME SCREEN ================= -->
+<div id="game" class="hidden">
+  <div class="top">
+    <a class="homelink" href="./" title="Back to Gweeba Avenue"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></a>
+    <span class="gold">Gwabble</span>
+    <span class="spacer"></span>
+    <span class="chip" title="Room code">Room <b id="roomChip"></b></span>
+    <span class="chip" id="bagChip" title="Tiles left in the bag"></span>
+    <span class="chip" id="timer" title="Time left this turn">–</span>
+  </div>
+  <div class="layout">
+    <section class="play">
+      <div id="turnBar"><span class="who" id="turnWho"></span><small id="turnInfo"></small><button id="zoomBtn" class="sec" title="Zoom the board">🔍 Zoom</button></div>
+      <div id="boardScroll"><div id="boardBox"><div id="board"></div></div></div>
+      <div id="preview"></div>
+      <div id="rackWrap"><div id="rack"></div></div>
+      <div id="actions">
+        <button id="playBtn" class="good">Play</button>
+        <button id="recallBtn" class="sec" title="Take your tiles back (Esc)">Recall</button>
+        <button id="shuffleBtn" class="sec" title="Shuffle your rack">Shuffle</button>
+        <button id="swapBtn" class="sec" title="Trade tiles with the bag (uses your turn)">Swap</button>
+        <button id="passBtn" class="sec">Pass</button>
+      </div>
+    </section>
+    <aside class="side">
+      <div class="card" id="playersCard" style="padding:0">
+        <div id="players"></div>
+        <div id="hostTools" class="hidden" style="padding:0 10px 10px"><button class="danger" id="endBtn">End game</button></div>
+      </div>
+      <div class="card tabs">
+        <div class="tabbar">
+          <button data-tab="dict" class="on">Dictionary</button>
+          <button data-tab="log">Moves</button>
+          <button data-tab="rules">Rules</button>
+        </div>
+        <div class="tabbody" id="tabBody"></div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<div id="overlay" class="hidden"></div>
+<div id="fx" class="hidden"></div>
+<div id="toasts"></div>
+
+<dialog id="wildDlg">
+  <h3>Wildcard: pick a letter</h3>
+  <div id="wildGrid"></div>
+  <div class="row"><button class="sec" id="wildCancel">Cancel</button></div>
+</dialog>
+
+<script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
+<script src="assets/profile.js?v=3"></script>
+<script>
+/* ============================ RULES =================================
+   Everything about the board, tiles and scoring lives here.
+   Change the numbers in this section to tune the game.
+   ===================================================================== */
+const RULES = (() => {
+  const N = 17;                   // board is N x N squares
+  const MID = (N - 1) / 2;        // the ★ centre square
+  const RACK = 12;                // letter tiles in each rack
+  const WILDS = 2;                // wildcard tiles each player gets for the whole game
+  const BAG_SIZE = 190;           // letter tiles in the bag at the start
+  const FATHER_COMBO = 20;        // extra points for FATHER + a Father name
+  // Points per letter. Common letters in the word bank are worth less.
+  const VALUES = { A:1, E:1, I:1, L:1, N:1, O:1, R:1, S:1, T:1,
+                   B:2, G:2, H:2, U:2, Y:2,
+                   C:3, D:3, F:3, K:3, M:3, P:3,
+                   V:4, W:4,
+                   J:8, X:8, Z:8, Q:10 };
+  // Extra points for a word's length. 13+ letters is a JACKPOT.
+  const LENGTH_BONUS = { 3:0, 4:0, 5:2, 6:4, 7:6, 8:9, 9:12, 10:16, 11:20, 12:25, 13:50, 14:65, 15:80 };
+  const JACKPOT_LEN = 13;
+
+  // Bonus squares, drawn for the top-left quarter and mirrored to the other three.
+  // TW = triple word, DW = double word, TL = triple letter, DL = double letter
+  const QUARTER = {
+    TW: [[0,0],[0,8]],
+    DW: [[1,1],[2,2],[3,3],[4,4],[8,8]],
+    TL: [[1,6],[5,5],[6,1]],
+    DL: [[0,4],[3,7],[2,5],[4,8],[7,3],[7,7],[5,2],[8,4]],
+  };
+  const PREM = Array.from({ length: N }, () => Array(N).fill(''));
+  for (const [kind, cells] of Object.entries(QUARTER))
+    for (const [r, c] of cells)
+      for (const [a, b] of [[r, c], [c, r]])
+        for (const rr of [a, N - 1 - a]) for (const cc of [b, N - 1 - b]) PREM[rr][cc] = kind;
+
+  let DICT = new Map(), FATHERS = new Set(), LETTER_FREQ = {};
+
+  function loadWords(list) {
+    DICT = new Map(); FATHERS = new Set(); LETTER_FREQ = {};
+    for (const w of list) {
+      const word = String(w.word).toUpperCase().replace(/[^A-Z]/g, '');
+      if (!word) continue;
+      DICT.set(word, w);
+      if (w.father) FATHERS.add(word);
+      for (const ch of word) LETTER_FREQ[ch] = (LETTER_FREQ[ch] || 0) + 1;
+    }
+  }
+
+  // Bag counts follow how often each letter appears in the word bank (every letter gets at least 1)
+  function bagCounts(size = BAG_SIZE) {
+    const letters = Object.keys(VALUES);
+    const total = letters.reduce((s, l) => s + (LETTER_FREQ[l] || 0), 0) || 1;
+    const out = {}; let used = 0;
+    const rema = letters.map(l => {
+      const exact = (LETTER_FREQ[l] || 0) / total * size;
+      out[l] = Math.max(1, Math.floor(exact)); used += out[l];
+      return [l, exact - Math.floor(exact)];
+    }).sort((a, b) => b[1] - a[1]);
+    for (let i = 0; used < size; i = (i + 1) % rema.length) { out[rema[i][0]]++; used++; }
+    return out;
+  }
+  function newBag(rand = Math.random) {
+    const bag = [];
+    for (const [l, n] of Object.entries(bagCounts())) for (let i = 0; i < n; i++) bag.push(l);
+    for (let i = bag.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [bag[i], bag[j]] = [bag[j], bag[i]]; }
+    return bag;
+  }
+
+  // A line of letters is allowed if it's in the word bank, or it's FATHER followed by a Father name
+  function checkWord(s) {
+    if (DICT.has(s)) return { kind: 'word', entry: DICT.get(s) };
+    if (s.startsWith('FATHER') && FATHERS.has(s.slice(6))) return { kind: 'combo', name: s.slice(6), entry: DICT.get(s.slice(6)) };
+    return null;
+  }
+
+  const emptyBoard = () => Array.from({ length: N }, () => Array(N).fill(null));
+  // Compact board for sending over the network: '.' = empty, UPPER = letter tile, lower = wildcard
+  const boardToStr = b => b.map(row => row.map(t => !t ? '.' : t.wild ? t.ch.toLowerCase() : t.ch).join('')).join('');
+  const strToBoard = s => Array.from({ length: N }, (_, r) => Array.from({ length: N }, (_, c) => {
+    const ch = s[r * N + c];
+    return ch === '.' || ch == null ? null : { ch: ch.toUpperCase(), wild: ch !== ch.toUpperCase() };
+  }));
+  const boardEmpty = b => b.every(row => row.every(t => !t));
+
+  /* Check a move. placed = [{r, c, ch, wild}]
+     Returns { ok:false, error } or { ok:true, score, words:[...], jackpot, combos } */
+  function scoreMove(board, placed, opts = {}) {
+    const bonusSquares = opts.bonusSquares !== false;
+    if (!placed.length) return { ok: false, error: 'Put some tiles on the board first.' };
+    const at = new Map();
+    for (const p of placed) {
+      if (!(p.r >= 0 && p.r < N && p.c >= 0 && p.c < N)) return { ok: false, error: 'That tile is off the board.' };
+      if (!/^[A-Z]$/.test(p.ch || '')) return { ok: false, error: 'Pick a letter for your wildcard.' };
+      if (board[p.r][p.c]) return { ok: false, error: 'That square is already taken.' };
+      const k = p.r * N + p.c;
+      if (at.has(k)) return { ok: false, error: 'Two tiles on one square.' };
+      at.set(k, p);
+    }
+    const tile = (r, c) => (r < 0 || c < 0 || r >= N || c >= N) ? null : (at.get(r * N + c) || board[r][c]);
+    const sameRow = placed.every(p => p.r === placed[0].r), sameCol = placed.every(p => p.c === placed[0].c);
+    if (!sameRow && !sameCol) return { ok: false, error: 'Tiles must all be in one straight line.' };
+    // Direction of the main word: [dr, dc]
+    let dir;
+    if (placed.length > 1) dir = sameRow ? [0, 1] : [1, 0];
+    else { const p = placed[0]; dir = (tile(p.r, p.c - 1) || tile(p.r, p.c + 1)) ? [0, 1] : [1, 0]; }
+
+    // No gaps between the first and last new tile
+    const along = p => dir[0] ? p.r : p.c;
+    const lo = Math.min(...placed.map(along)), hi = Math.max(...placed.map(along));
+    for (let i = lo; i <= hi; i++) {
+      const r = dir[0] ? i : placed[0].r, c = dir[0] ? placed[0].c : i;
+      if (!tile(r, c)) return { ok: false, error: 'Leave no gaps between your tiles.' };
+    }
+
+    // Collect the run of tiles through (r,c) going in direction d
+    const run = (r, c, d) => {
+      while (tile(r - d[0], c - d[1])) { r -= d[0]; c -= d[1]; }
+      const cells = [];
+      while (tile(r, c)) { cells.push([r, c]); r += d[0]; c += d[1]; }
+      return cells;
+    };
+    const runs = [];
+    const main = run(placed[0].r, placed[0].c, dir);
+    if (main.length >= 2) runs.push(main);
+    const perp = [dir[1], dir[0]];
+    for (const p of placed) { const x = run(p.r, p.c, perp); if (x.length >= 2) runs.push(x); }
+    if (!runs.length) return { ok: false, error: 'Make a word of at least 3 letters.' };
+
+    const first = boardEmpty(board);
+    if (first && !at.has(MID * N + MID)) return { ok: false, error: 'The first word has to cover the ★ square in the middle.' };
+    if (!first && !runs.some(cells => cells.some(([r, c]) => !at.has(r * N + c))))
+      return { ok: false, error: 'Your word has to connect to tiles already on the board.' };
+
+    const words = [];
+    for (const cells of runs) {
+      const text = cells.map(([r, c]) => tile(r, c).ch).join('');
+      const found = checkWord(text);
+      if (!found) return { ok: false, error: `${text} isn't in the Gweeban dictionary.`, bad: text };
+      let sum = 0, mult = 1;
+      for (const [r, c] of cells) {
+        const t = tile(r, c), isNew = at.has(r * N + c);
+        let v = t.wild ? 0 : (VALUES[t.ch] || 0);
+        const pm = isNew && bonusSquares ? PREM[r][c] : '';
+        if (pm === 'DL') v *= 2; else if (pm === 'TL') v *= 3;
+        else if (pm === 'DW' || (isNew && r === MID && c === MID && bonusSquares)) mult *= 2;
+        else if (pm === 'TW') mult *= 3;
+        sum += v;
+      }
+      const w = { text, kind: found.kind, letters: sum * mult, bonus: 0, combo: 0, jackpot: false, cells };
+      if (found.kind === 'combo') {
+        w.bonus = (LENGTH_BONUS[6] || 0) + (LENGTH_BONUS[found.name.length] || 0);
+        w.combo = FATHER_COMBO; w.name = found.name; w.from = found.entry && found.entry.from;
+      } else {
+        w.bonus = LENGTH_BONUS[text.length] || 0;
+        w.jackpot = text.length >= JACKPOT_LEN;
+        w.from = found.entry && found.entry.from;
+      }
+      w.score = w.letters + w.bonus + w.combo;
+      words.push(w);
+    }
+    // Main word first in the list
+    const score = words.reduce((s, w) => s + w.score, 0);
+    return { ok: true, score, words, jackpot: words.some(w => w.jackpot), combos: words.filter(w => w.kind === 'combo').length };
+  }
+
+  const rackValue = letters => letters.reduce((s, l) => s + (VALUES[l] || 0), 0);
+
+  return { N, MID, RACK, WILDS, BAG_SIZE, FATHER_COMBO, VALUES, LENGTH_BONUS, JACKPOT_LEN, PREM,
+           loadWords, bagCounts, newBag, checkWord, emptyBoard, boardToStr, strToBoard, boardEmpty,
+           scoreMove, rackValue, dict: () => DICT, fathers: () => FATHERS };
+})();
+
+</script>
+<script>
+const GAME_TITLE = 'Gwabble';
+const PEER_PREFIX = 'gweebscrabble-gh-v1-';     // keeps room ids from colliding with other apps
+const PEER_OPTS = window.PEER_OPTS || {};        // default = free PeerJS cloud server
+const MAX_PLAYERS = 6;
+const N = RULES.N, MID = RULES.MID;
+const $ = id => document.getElementById(id);
+const CHARS = ['c01','c02','c03','c04','c05','c06','c07','c08','c09','c10','c11','c12','c13','c14'];
+const charSrc = id => 'assets/chars/' + (CHARS.includes(id) ? id : CHARS[0]) + '.webp';
+const EMBEDDED = window.parent !== window;
+let myChar = localStorage.getItem('scrabbleChar') || localStorage.getItem('gwibbleChar');
+if (!CHARS.includes(myChar)) myChar = CHARS[Math.floor(Math.random() * CHARS.length)];
+
+function el(tag, props = {}, ...kids) {
+  const e = Object.assign(document.createElement(tag), props);
+  kids.forEach(k => k != null && e.append(k));
+  return e;
+}
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+function load(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } }
+function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+
+/* ============================ WORD BANK ============================= */
+let WORDS = [];
+const wordsReady = fetch('assets/scrabble-words.json', { cache: 'no-cache' })
+  .then(r => r.json())
+  .then(d => { WORDS = d.words; RULES.loadWords(WORDS); buildDict(); })
+  .catch(() => { $('status').textContent = "Couldn't load the word list (assets/scrabble-words.json)."; });
+
+/* ============================ NETWORK =============================== */
+let peer = null, myId = null, myName = '', roomCode = '', isHost = false, hostConn = null;
+const conns = {};
+function sendToHost(msg) {
+  if (isHost) hostHandle(myId, msg);
+  else if (hostConn && hostConn.open) hostConn.send(msg);
+}
+function sendTo(id, msg) {              // host only
+  if (id === myId) clientHandle(msg);
+  else if (conns[id] && conns[id].open) conns[id].send(msg);
+}
+function broadcast(msg) { for (const p of G.players) if (!p.away) sendTo(p.id, msg); }
+const setStatus = t => { $('status').textContent = t; };
+
+function getName() {
+  const n = $('nameInput').value.trim().slice(0, 20);
+  if (!n) { setStatus('Enter a name first.'); return null; }
+  if (!(window.GP && GP.me())) localStorage.setItem('scrabbleName', n);
+  return n;
+}
+function randomCode() {
+  const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  return Array.from({ length: 5 }, () => A[Math.floor(Math.random() * A.length)]).join('');
+}
+
+async function createRoom() {
+  myName = getName(); if (!myName) return;
+  await wordsReady; if (!WORDS.length) return;
+  setStatus('Creating room…');
+  roomCode = randomCode();
+  peer = new Peer(PEER_PREFIX + roomCode, PEER_OPTS);
+  peer.on('open', id => {
+    myId = id; isHost = true;
+    initHost();
+    peer.on('connection', conn => {
+      conn.on('open', () => { conns[conn.peer] = conn; });
+      conn.on('data', d => hostHandle(conn.peer, d));
+      conn.on('close', () => hostLeave(conn.peer));
+      conn.on('error', () => hostLeave(conn.peer));
+    });
+    showGame();
+    hostHandle(myId, { t: 'join', name: myName, char: myChar });
+  });
+  peer.on('error', e => {
+    if (e.type === 'unavailable-id') { peer.destroy(); createRoom(); }
+    else setStatus('Error: ' + e.type);
+  });
+  peer.on('disconnected', () => { if (!peer.destroyed) peer.reconnect(); });
+}
+
+async function joinRoom() {
+  myName = getName(); if (!myName) return;
+  roomCode = $('codeInput').value.trim().toUpperCase();
+  if (!roomCode) { setStatus('Enter a room code.'); return; }
+  await wordsReady; if (!WORDS.length) return;
+  setStatus('Connecting…');
+  peer = new Peer(PEER_OPTS);
+  peer.on('open', id => {
+    myId = id;
+    hostConn = peer.connect(PEER_PREFIX + roomCode, { reliable: true });
+    setTimeout(() => { if (!hostConn.open) { setStatus('Room not found (or the host is unreachable).'); peer.destroy(); } }, 10000);
+    hostConn.on('open', () => { lastHostMsg = Date.now(); showGame(); hostConn.send({ t: 'join', name: myName, char: myChar }); });
+    hostConn.on('data', clientHandle);
+    hostConn.on('close', hostGone);
+    setInterval(() => { if (view.phase !== 'disconnected' && hostConn.open && Date.now() - lastHostMsg > 10000) hostGone(); }, 2000);
+  });
+  peer.on('error', e => {
+    if (e.type === 'peer-unavailable') setStatus('Room not found.');
+    else setStatus('Error: ' + e.type);
+  });
+  peer.on('disconnected', () => { if (!peer.destroyed) peer.reconnect(); });
+}
+function hostGone() {
+  if (view.phase === 'disconnected') return;
+  view = { phase: 'disconnected', players: [] };
+  render();
+}
+
+/* ============================ HOST LOGIC ============================
+   The host's browser runs the real game. Everyone else just sends moves and shows what the host tells them. */
+let G = null;
+const lastSeen = {};
+const DEFAULT_SETTINGS = { turnTime: 75, bonus: true, wildMode: 'refill' };
+
+function initHost() {
+  G = { phase: 'lobby', players: [], settings: Object.assign({}, DEFAULT_SETTINGS, load('scrabbleSettings', {})),
+        board: RULES.emptyBoard(), bag: [], turn: 0, endsAt: 0, scoreless: 0, moveNo: 0, log: [], last: [], results: null };
+  setInterval(hostTick, 250);
+  setInterval(() => {                      // heartbeat: mark players silent for 10s as gone
+    broadcast({ t: 'ping' });
+    const now = Date.now();
+    for (const p of [...G.players])
+      if (p.id !== myId && !p.away && now - (lastSeen[p.id] || now) > 10000) { conns[p.id]?.close(); hostLeave(p.id); }
+  }, 2000);
+}
+const findPlayer = id => G.players.find(p => p.id === id);
+const curPlayer = () => G.players[G.turn];
+function logLine(text, kind = 'sys') { G.log.push({ text, kind }); if (G.log.length > 80) G.log.shift(); }
+const scorelessLimit = () => Math.max(3, 2 * G.players.filter(p => !p.away).length);
+
+function draw(p) { while (p.rack.length < RULES.RACK && G.bag.length) p.rack.push(G.bag.pop()); }
+
+function hostHandle(from, m) {
+  lastSeen[from] = Date.now();
+  if (!m || typeof m !== 'object') return;
+  const p = findPlayer(from);
+  switch (m.t) {
+    case 'join': {
+      if (p) return;
+      const name = String(m.name || 'Player').trim().slice(0, 20) || 'Player';
+      const char = CHARS.includes(m.char) ? m.char : CHARS[0];
+      // Someone who dropped out of a running game can take their seat back by joining with the same name
+      const seat = G.players.find(q => q.away && q.name.toLowerCase() === name.toLowerCase());
+      if (seat) {
+        delete lastSeen[seat.id];
+        seat.id = from; seat.away = false; seat.char = char;
+        logLine(`${name} is back.`);
+        if (G.phase === 'playing' && G.players.filter(q => !q.away).length === 1) G.turn = G.players.indexOf(seat);
+        broadcastState(); return;
+      }
+      if (G.players.filter(q => !q.away).length >= MAX_PLAYERS) { sendTo(from, { t: 'full' }); return; }
+      const np = { id: from, name, char, score: 0, rack: [], wilds: RULES.WILDS, away: false, best: null, jackpots: 0, combos: 0, words: 0 };
+      G.players.push(np);
+      if (G.phase === 'playing') draw(np);
+      logLine(`${name} joined.`);
+      broadcastState();
+      break;
+    }
+    case 'start': {
+      if (from !== myId || G.phase === 'playing') return;
+      const s = m.settings || {};
+      G.settings = {
+        turnTime: [0, 45, 60, 75, 90, 120, 180].includes(+s.turnTime) ? +s.turnTime : 75,
+        bonus: s.bonus !== false,
+        wildMode: s.wildMode === 'game' ? 'game' : 'refill',
+      };
+      save('scrabbleSettings', G.settings);
+      G.players = G.players.filter(q => !q.away);
+      G.board = RULES.emptyBoard(); G.bag = RULES.newBag(); G.log = []; G.last = []; G.results = null;
+      G.scoreless = 0; G.moveNo = 0;
+      for (const q of G.players) Object.assign(q, { score: 0, rack: [], wilds: RULES.WILDS, best: null, jackpots: 0, combos: 0, words: 0 });
+      G.players.forEach(draw);
+      G.turn = Math.floor(Math.random() * G.players.length);
+      G.phase = 'playing';
+      logLine('Game started! ' + curPlayer().name + ' goes first.');
+      startTurn();
+      break;
+    }
+    case 'play': {
+      if (G.phase !== 'playing' || p !== curPlayer() || !Array.isArray(m.tiles) || m.tiles.length > RULES.RACK + RULES.WILDS) return;
+      const placed = m.tiles.map(x => ({ r: x.r | 0, c: x.c | 0, ch: String(x.ch || '').toUpperCase(), wild: !!x.wild }));
+      // Does the player really have these tiles?
+      const left = [...p.rack]; let wildsUsed = 0;
+      for (const t of placed) {
+        if (t.wild) { wildsUsed++; continue; }
+        const i = left.indexOf(t.ch);
+        if (i < 0) return sendTo(from, { t: 'reject', error: "You don't have those tiles." });
+        left.splice(i, 1);
+      }
+      if (wildsUsed > p.wilds) return sendTo(from, { t: 'reject', error: "You don't have that many wildcards." });
+      const res = RULES.scoreMove(G.board, placed, { bonusSquares: G.settings.bonus });
+      if (!res.ok) return sendTo(from, { t: 'reject', error: res.error });
+      for (const t of placed) G.board[t.r][t.c] = { ch: t.ch, wild: t.wild };
+      p.rack = left;
+      p.wilds = G.settings.wildMode === 'refill' ? RULES.WILDS : p.wilds - wildsUsed;
+      p.score += res.score; p.words += res.words.length;
+      if (res.jackpot) p.jackpots++;
+      p.combos += res.combos;
+      const mainWord = res.words[0].text;
+      if (!p.best || res.score > p.best.score) p.best = { score: res.score, word: mainWord };
+      G.last = placed.map(t => t.r * N + t.c);
+      G.scoreless = 0; G.moveNo++;
+      draw(p);
+      const words = res.words.map(w => ({ text: w.text, from: w.from, score: w.score, kind: w.kind, name: w.name, jackpot: w.jackpot, combo: w.combo }));
+      logLine(`<b>${esc(p.name)}</b> played ${res.words.map(w => esc(w.text)).join(', ')} for <b>${res.score}</b>`, res.jackpot ? 'jack' : res.combos ? 'combo' : 'play');
+      sendTo(from, { t: 'accepted' });
+      broadcast({ t: 'fx', who: p.name, whoId: p.id, char: p.char, score: res.score, words, jackpot: res.jackpot, combos: res.combos });
+      // The game ends when the bag is empty and someone has used every letter tile
+      if (!G.bag.length && !p.rack.length) return endGame(p);
+      nextTurn();
+      break;
+    }
+    case 'swap': {
+      if (G.phase !== 'playing' || p !== curPlayer() || !Array.isArray(m.letters)) return;
+      const letters = m.letters.map(x => String(x).toUpperCase());
+      if (!letters.length) return;
+      if (letters.length > G.bag.length) return sendTo(from, { t: 'reject', error: `Only ${G.bag.length} tiles left in the bag.` });
+      const left = [...p.rack];
+      for (const l of letters) { const i = left.indexOf(l); if (i < 0) return sendTo(from, { t: 'reject', error: "You don't have those tiles." }); left.splice(i, 1); }
+      p.rack = left; draw(p);
+      G.bag.push(...letters);
+      for (let i = G.bag.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [G.bag[i], G.bag[j]] = [G.bag[j], G.bag[i]]; }
+      logLine(`${esc(p.name)} swapped ${letters.length} tile${letters.length === 1 ? '' : 's'}.`, 'pass');
+      G.scoreless++;
+      sendTo(from, { t: 'accepted', swap: true });
+      nextTurn();
+      break;
+    }
+    case 'pass': {
+      if (G.phase !== 'playing' || p !== curPlayer()) return;
+      logLine(`${esc(p.name)} passed.`, 'pass');
+      G.scoreless++;
+      nextTurn();
+      break;
+    }
+    case 'end': {
+      if (from !== myId || G.phase !== 'playing') return;
+      logLine('The host ended the game.');
+      endGame(null);
+      break;
+    }
+    case 'lobby': {
+      if (from !== myId || G.phase !== 'gameover') return;
+      G.phase = 'lobby'; G.players = G.players.filter(q => !q.away);
+      G.board = RULES.emptyBoard(); G.bag = []; G.last = []; G.log = []; G.results = null;
+      for (const q of G.players) Object.assign(q, { score: 0, rack: [], wilds: RULES.WILDS, best: null, jackpots: 0, combos: 0 });
+      broadcastState();
+      break;
+    }
+  }
+}
+
+function startTurn() {
+  G.endsAt = G.settings.turnTime ? Date.now() + G.settings.turnTime * 1000 : 0;
+  broadcastState();
+}
+function nextTurn() {
+  if (G.scoreless >= scorelessLimit()) {
+    logLine('Nobody could play for two full rounds.');
+    return endGame(null);
+  }
+  const n = G.players.length;
+  for (let i = 1; i <= n; i++) {
+    const q = G.players[(G.turn + i) % n];
+    if (!q.away) { G.turn = (G.turn + i) % n; break; }
+  }
+  startTurn();
+}
+function hostTick() {
+  if (G.phase !== 'playing' || !G.endsAt || Date.now() < G.endsAt) return;
+  const p = curPlayer();
+  logLine(`${esc(p.name)} ran out of time.`, 'pass');
+  G.scoreless++;
+  sendTo(p.id, { t: 'timeout' });
+  nextTurn();
+}
+
+function endGame(outPlayer) {
+  // Leftover letters count against you. Whoever went out gets everyone else's leftovers.
+  let pool = 0;
+  const res = G.players.map(q => {
+    const left = RULES.rackValue(q.rack);
+    if (q !== outPlayer) { q.score -= left; pool += left; }
+    return { id: q.id, left };
+  });
+  if (outPlayer) outPlayer.score += pool;
+  G.results = { out: outPlayer ? outPlayer.name : null, pool, left: res };
+  G.phase = 'gameover'; G.endsAt = 0;
+  const best = [...G.players].sort((a, b) => b.score - a.score)[0];
+  if (outPlayer) logLine(`${esc(outPlayer.name)} used every tile and gets +${pool} from the leftovers.`);
+  if (best) logLine(`🏆 ${esc(best.name)} wins with ${best.score} points!`, 'jack');
+  broadcastState();
+}
+
+function hostLeave(id) {
+  delete conns[id];
+  const i = G.players.findIndex(p => p.id === id);
+  if (i < 0) return;
+  const p = G.players[i];
+  if (G.phase === 'playing') {
+    if (p.away) return;
+    p.away = true;   // keep their seat, score and tiles so they can rejoin with the same name
+    logLine(`${esc(p.name)} lost connection. They can rejoin with the same name.`);
+    if (i === G.turn) return nextTurn();
+    return broadcastState();
+  }
+  G.players.splice(i, 1);
+  logLine(`${esc(p.name)} left.`);
+  broadcastState();
+}
+
+function broadcastState() {
+  const cur = curPlayer();
+  const pub = {
+    t: 'state', phase: G.phase, hostId: myId, settings: G.settings,
+    board: RULES.boardToStr(G.board), bag: G.bag.length, last: G.last, moveNo: G.moveNo,
+    turnId: G.phase === 'playing' && cur ? cur.id : null,
+    left: G.phase === 'playing' && G.endsAt ? Math.max(0, G.endsAt - Date.now()) : null,
+    scoreless: G.scoreless, scorelessLimit: scorelessLimit(),
+    log: G.log.slice(-60), results: G.results,
+    players: G.players.map(p => ({ id: p.id, name: p.name, char: p.char, score: p.score, tiles: p.rack.length, wilds: p.wilds,
+                                   away: p.away, best: p.best, jackpots: p.jackpots, combos: p.combos })),
+  };
+  // Each player gets the public state plus their own rack
+  for (const p of G.players) if (!p.away) sendTo(p.id, Object.assign({}, pub, { rack: p.rack, wilds: p.wilds }));
+}
+
+/* ============================ CLIENT ================================ */
+let view = { phase: 'lobby', players: [] };
+let board = RULES.emptyBoard();
+let myRack = [];              // [{id, ch, wild}] in the order shown
+let staged = new Map();       // cell index -> {id, ch, wild}
+let stageOrder = [];          // cell indexes, newest last (for Backspace)
+let selected = null;          // rack tile id picked by tapping
+let swapMode = false, swapSel = new Set();
+let cursor = null;            // {r, c, down} for typing
+let deadline = 0, lastHostMsg = Date.now(), tileSeq = 0, lastTurnId = null, lastMoveNo = -1, overlayHidden = false;
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const myTurn = () => view.phase === 'playing' && view.turnId === myId;
+
+function clientHandle(m) {
+  lastHostMsg = Date.now();
+  switch (m.t) {
+    case 'ping': sendToHost({ t: 'ping' }); break;
+    case 'state': onState(m); break;
+    case 'accepted': clearStaging(); swapMode = false; swapSel.clear(); break;
+    case 'reject': toast(m.error, 'err'); break;
+    case 'timeout': toast("Time's up! Your turn was skipped.", 'err'); break;
+    case 'fx': onFx(m); break;
+    case 'full': setStatus('That room is full.'); location.hash = ''; setTimeout(() => location.reload(), 1500); break;
+  }
+}
+
+function onState(m) {
+  const prevPhase = view.phase;
+  view = m;
+  board = RULES.strToBoard(m.board);
+  deadline = m.left == null ? 0 : Date.now() + m.left;
+  if (m.phase !== prevPhase) overlayHidden = false;
+  if (m.phase !== 'playing') { clearStaging(); swapMode = false; swapSel.clear(); cursor = null; }
+  // Tiles you had laid out on a square someone else just used go back to your rack
+  for (const k of [...staged.keys()]) if (board[Math.floor(k / N)][k % N]) unstage(k);
+  if (m.phase === 'lobby') myRack = []; else syncRack(m.rack || [], m.wilds || 0);
+  if (m.turnId !== lastTurnId) {
+    lastTurnId = m.turnId;
+    if (myTurn() && m.players.length > 1) { toast('Your turn!', 'mine'); try { navigator.vibrate && navigator.vibrate(80); } catch {} }
+  }
+  document.title = (myTurn() ? '▶ Your turn · ' : '') + GAME_TITLE;
+  render();
+}
+
+// Keep the rack in the order the player arranged it, and add new tiles at the end
+function syncRack(letters, wilds) {
+  const pool = [...letters], kept = [];
+  for (const t of myRack) if (!t.wild) { const i = pool.indexOf(t.ch); if (i >= 0) { pool.splice(i, 1); kept.push(t); } }
+  for (const ch of pool) kept.push({ id: 't' + (++tileSeq), ch });
+  const ws = myRack.filter(t => t.wild).slice(0, wilds);
+  while (ws.length < wilds) ws.push({ id: 'w' + (++tileSeq), ch: '', wild: true });
+  myRack = [...kept, ...ws];
+  const ids = new Set(myRack.map(t => t.id));
+  for (const [k, s] of [...staged]) if (!ids.has(s.id)) unstage(k);
+  if (selected && !ids.has(selected)) selected = null;
+  for (const id of [...swapSel]) if (!ids.has(id)) swapSel.delete(id);
+}
+
+const stagedIds = () => new Set([...staged.values()].map(s => s.id));
+function stage(k, tile, ch) {
+  staged.set(k, { id: tile.id, ch: tile.wild ? ch : tile.ch, wild: !!tile.wild });
+  stageOrder = stageOrder.filter(x => x !== k); stageOrder.push(k);
+}
+function unstage(k) { staged.delete(k); stageOrder = stageOrder.filter(x => x !== k); }
+function clearStaging() { staged.clear(); stageOrder = []; selected = null; }
+const placedList = () => [...staged].map(([k, s]) => ({ r: Math.floor(k / N), c: k % N, ch: s.ch, wild: s.wild }));
+
+/* Put a rack tile on a square (asks for a letter if it's a wildcard) */
+async function placeTile(tileId, k) {
+  const t = myRack.find(x => x.id === tileId);
+  if (!t || board[Math.floor(k / N)][k % N]) return false;
+  const prevKey = [...staged].find(([, s]) => s.id === tileId)?.[0];
+  let ch = t.ch;
+  if (t.wild) {
+    ch = prevKey != null ? staged.get(prevKey).ch : await pickWildLetter();
+    if (!ch) return false;
+  }
+  if (staged.has(k) && staged.get(k).id !== tileId) unstage(k);    // swap out whatever was there
+  if (prevKey != null) unstage(prevKey);
+  stage(k, t, ch);
+  selected = null;
+  render();
+  return true;
+}
+
+function submitPlay() {
+  if (!myTurn() || !staged.size) return;
+  const res = RULES.scoreMove(board, placedList(), { bonusSquares: view.settings?.bonus !== false });
+  if (!res.ok) return toast(res.error, 'err');
+  sendToHost({ t: 'play', tiles: placedList() });
+}
+
+/* ============================ RENDER ================================ */
+const cellEls = [];
+function buildBoard() {
+  const b = $('board');
+  for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+    const d = el('div', { className: 'cell' });
+    d.dataset.k = r * N + c;
+    cellEls.push(d); b.append(d);
+  }
+}
+function tileEl(ch, wild, extra = '') {
+  const t = el('div', { className: 't' + (wild ? ' wild' : '') + (extra ? ' ' + extra : '') });
+  t.append(ch || '');
+  if (!wild && ch) t.append(el('sub', { textContent: RULES.VALUES[ch] }));
+  return t;
+}
+
+let preview = null;
+function render() {
+  const v = view;
+  $('roomChip').textContent = roomCode;
+  $('bagChip').textContent = v.phase === 'playing' || v.phase === 'gameover' ? `Bag ${v.bag}` : 'Bag –';
+  renderTimer();
+
+  // Board
+  const bonus = v.settings ? v.settings.bonus !== false : true;
+  const last = new Set(v.last || []);
+  preview = staged.size ? RULES.scoreMove(board, placedList(), { bonusSquares: bonus }) : null;
+  for (let k = 0; k < N * N; k++) {
+    const r = Math.floor(k / N), c = k % N, d = cellEls[k];
+    const pm = RULES.PREM[r][c];
+    d.className = 'cell' + (pm ? ' ' + pm : '') + (r === MID && c === MID ? ' mid' : '') + (!bonus && !(r === MID && c === MID) ? ' nob' : '');
+    if (cursor && cursor.r === r && cursor.c === c && !board[r][c] && !staged.has(k)) d.classList.add('cursor', ...(cursor.down ? ['down'] : []));
+    d.replaceChildren();
+    const t = board[r][c];
+    if (t) d.append(tileEl(t.ch, t.wild, last.has(k) ? 'last' : ''));
+    else if (staged.has(k)) {
+      const s = staged.get(k);
+      const te = tileEl(s.ch, s.wild, 'staged' + (preview ? (preview.ok ? ' okmove' : ' badmove') : ''));
+      te.dataset.k = k; te.dataset.id = s.id;
+      d.append(te);
+    }
+  }
+
+  // Preview line under the board
+  const pv = $('preview');
+  pv.className = '';
+  if (swapMode) pv.textContent = swapSel.size ? `Swap ${swapSel.size} tile${swapSel.size === 1 ? '' : 's'} (bag has ${v.bag})` : 'Tap the tiles you want to swap';
+  else if (preview && preview.ok) {
+    pv.className = 'ok';
+    const w = preview.words[0];
+    pv.innerHTML = preview.words.map(w => esc(w.text)).join(' + ') +
+      (w.from && w.kind === 'word' ? ` <span class="from">(${esc(w.from)})</span>` : '') +
+      ` · ${preview.score} pts` + (preview.jackpot ? ' · JACKPOT!' : '') + (preview.combos ? ' · Father combo!' : '');
+  } else if (preview) { pv.className = 'bad'; pv.textContent = preview.error; }
+  else if (v.phase === 'playing' && myTurn()) pv.textContent = 'Drag tiles onto the board, or tap a tile then a square.';
+  else pv.textContent = '';
+
+  // Rack
+  const rk = $('rack'), used = stagedIds();
+  rk.replaceChildren();
+  const letters = myRack.filter(t => !t.wild), wilds = myRack.filter(t => t.wild);
+  for (const t of letters) {
+    const te = tileEl(t.ch, false, (used.has(t.id) ? 'used' : '') + (selected === t.id ? ' sel' : '') + (swapSel.has(t.id) ? ' swap' : ''));
+    te.dataset.id = t.id; rk.append(te);
+  }
+  if (wilds.length) {
+    rk.append(el('div', { className: 'div' }));
+    for (const t of wilds) {
+      const te = el('div', { className: 't wild' + (used.has(t.id) ? ' used' : '') + (selected === t.id ? ' sel' : ''), title: 'Wildcard: any letter, 0 points' });
+      te.append(el('span', { className: 'q', textContent: '★' }));
+      te.dataset.id = t.id; rk.append(te);
+    }
+  }
+  if (!myRack.length) rk.append(el('span', { className: 'empty', textContent: v.phase === 'playing' ? 'No tiles left' : 'Your tiles show up here' }));
+
+  // Turn bar
+  const players = v.players || [];
+  const cur = players.find(p => p.id === v.turnId);
+  const who = $('turnWho');
+  who.className = 'who' + (myTurn() ? ' mine' : '');
+  who.textContent = v.phase === 'playing' ? (myTurn() ? 'Your turn!' : cur ? `${cur.name}'s turn` : '') :
+                    v.phase === 'gameover' ? 'Game over' : 'Waiting in the lobby';
+  const meP = players.find(p => p.id === myId);
+  $('turnInfo').textContent = v.phase === 'playing' ? [v.scoreless ? `${v.scoreless}/${v.scorelessLimit} turns without a score` : '', meP ? `You: ${meP.score}` : ''].filter(Boolean).join(' · ') : '';
+
+  // Buttons
+  const mine = myTurn();
+  $('playBtn').disabled = !mine || swapMode || !(preview && preview.ok);
+  $('playBtn').textContent = swapMode ? 'Swap' : preview && preview.ok ? `Play ${preview.score}` : 'Play';
+  if (swapMode) { $('playBtn').disabled = !mine || !swapSel.size || swapSel.size > v.bag; }
+  $('recallBtn').textContent = swapMode ? 'Cancel' : 'Recall';
+  $('recallBtn').disabled = !swapMode && !staged.size;
+  $('swapBtn').classList.toggle('hidden', swapMode);
+  $('passBtn').classList.toggle('hidden', swapMode);
+  $('swapBtn').disabled = !mine || !v.bag || !letters.length;
+  $('passBtn').disabled = !mine;
+  $('shuffleBtn').disabled = myRack.length < 2;
+
+  // Players
+  const pl = $('players'); pl.replaceChildren();
+  for (const p of players) {
+    const d = el('div', { className: 'pl' + (p.id === v.turnId ? ' turn' : '') + (p.away ? ' away' : '') });
+    const nm = el('div', { className: 'nm' });
+    nm.append(`${p.name}${p.id === myId ? ' (you)' : ''}${p.id === v.hostId ? ' 👑' : ''}`);
+    nm.append(el('small', { textContent: p.away ? 'disconnected' : `${p.tiles} tiles` + (p.wilds ? ` + ${p.wilds}★` : '') }));
+    d.append(el('img', { src: charSrc(p.char), alt: '' }), nm, el('span', { className: 'sc', textContent: p.score }));
+    pl.append(d);
+  }
+  $('hostTools').classList.toggle('hidden', !(isHost && v.phase === 'playing'));
+
+  if (curTab === 'log') renderLog();
+  if (curTab === 'dict') markOnBoard();
+  renderOverlay();
+}
+
+function renderTimer() {
+  const t = $('timer');
+  if (view.phase !== 'playing') { t.textContent = '–'; t.classList.remove('low'); return; }
+  if (!deadline) { t.textContent = '∞'; t.classList.remove('low'); return; }
+  const s = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+  t.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+  t.classList.toggle('low', s <= 10);
+}
+setInterval(renderTimer, 250);
+
+/* ---------- Overlay: lobby, game over, disconnected ---------- */
+function renderOverlay() {
+  const o = $('overlay'), v = view;
+  if (v.phase === 'playing' || (overlayHidden && v.phase === 'gameover')) { o.classList.add('hidden'); return; }
+  o.classList.remove('hidden');
+  const box = el('div', { className: 'box' });
+  o.replaceChildren(box);
+  if (v.phase === 'disconnected') {
+    box.append(el('h2', { textContent: 'The host left the game.' }),
+      el('p', { className: 'note', textContent: 'The game runs in the host\'s browser, so it ends when they close the page.' }),
+      el('button', { textContent: 'Back to the start', onclick: () => { location.hash = ''; location.reload(); } }));
+    return;
+  }
+  if (v.phase === 'lobby') {
+    box.append(el('h2', { textContent: 'Room code' }), el('div', { className: 'code', textContent: roomCode }));
+    const copy = el('button', { className: 'sec', textContent: 'Copy invite link' });
+    copy.onclick = () => { navigator.clipboard?.writeText(inviteLink()).catch(() => {}); copy.textContent = 'Copied!'; };
+    box.append(copy, playerChips(v.players || []));
+    if (isHost) box.append(...hostSettings('Start game'));
+    else box.append(el('p', { className: 'note', textContent: 'Waiting for the host to start…' }), settingsSummary(v.settings));
+    return;
+  }
+  if (v.phase === 'gameover') {
+    const ranked = [...(v.players || [])].sort((a, b) => b.score - a.score);
+    box.append(el('h2', { className: 'gold', textContent: 'Game over!', style: 'font-size:34px' }));
+    if (ranked[0]) box.append(el('img', { className: 'big', src: charSrc(ranked[0].char), alt: '' }));
+    const ol = el('ol');
+    const res = v.results || {}, leftById = Object.fromEntries((res.left || []).map(x => [x.id, x.left]));
+    ranked.forEach((p, i) => {
+      const nm = el('div', { className: 'nm' });
+      nm.append(`${['🥇', '🥈', '🥉'][i] || '#' + (i + 1)} ${p.name}`);
+      const bits = [];
+      if (p.best) bits.push(`Best play: ${p.best.word} (${p.best.score})`);
+      if (p.jackpots) bits.push(`${p.jackpots} jackpot${p.jackpots > 1 ? 's' : ''}`);
+      if (p.combos) bits.push(`${p.combos} Father combo${p.combos > 1 ? 's' : ''}`);
+      if (res.out === p.name && res.pool) bits.push(`+${res.pool} for going out`);
+      else if (leftById[p.id]) bits.push(`−${leftById[p.id]} leftover tiles`);
+      nm.append(el('small', { textContent: bits.join(' · ') || 'No words played' }));
+      ol.append(el('li', {}, el('img', { src: charSrc(p.char), alt: '' }), nm, el('span', { className: 'sc', textContent: p.score })));
+    });
+    box.append(ol);
+    const row = el('div', { className: 'row' });
+    row.append(el('button', { className: 'sec', textContent: 'Look at the board', onclick: () => { overlayHidden = true; render(); } }));
+    if (isHost) row.append(el('button', { textContent: 'Back to lobby', onclick: () => sendToHost({ t: 'lobby' }) }));
+    box.append(row);
+    if (!isHost) box.append(el('p', { className: 'note', textContent: 'Waiting for the host to start another game…' }));
+  }
+}
+function playerChips(players) {
+  const d = el('div', { className: 'plist' });
+  for (const p of players) d.append(el('span', {}, el('img', { src: charSrc(p.char), alt: '' }), p.name + (p.id === myId ? ' (you)' : '')));
+  return d;
+}
+function settingsSummary(s) {
+  if (!s) return '';
+  return el('p', { className: 'note', textContent:
+    `Turn timer: ${s.turnTime ? s.turnTime + 's' : 'off'} · Bonus squares: ${s.bonus ? 'on' : 'off'} · Wildcards: ${s.wildMode === 'game' ? '2 for the whole game' : 'refill every turn'}` });
+}
+const hostPrefs = Object.assign({}, DEFAULT_SETTINGS, load('scrabbleSettings', {}));
+function hostSettings(label) {
+  const mk = (title, key, opts) => {
+    const s = el('select');
+    for (const [val, txt] of opts) s.append(el('option', { value: String(val), textContent: txt }));
+    s.value = String(hostPrefs[key]);
+    s.onchange = () => { hostPrefs[key] = key === 'turnTime' ? +s.value : key === 'bonus' ? s.value === 'true' : s.value; save('scrabbleSettings', hostPrefs); };
+    return el('label', { className: 'set' }, title, s);
+  };
+  const n = (view.players || []).length;
+  const start = el('button', { className: 'good', textContent: n < 2 ? 'Start solo practice' : label });
+  start.onclick = () => sendToHost({ t: 'start', settings: hostPrefs });
+  return [
+    mk('Turn timer', 'turnTime', [[45, '45 seconds'], [60, '60 seconds'], [75, '75 seconds'], [90, '90 seconds'], [120, '2 minutes'], [180, '3 minutes'], [0, 'No timer']]),
+    mk('Bonus squares', 'bonus', [[true, 'On'], [false, 'Off']]),
+    mk('Wildcards', 'wildMode', [['refill', 'Refill every turn'], ['game', '2 for the whole game']]),
+    start,
+    el('p', { className: 'note', textContent: n < 2 ? 'Share the room code so friends can join, or practise on your own.' : `${n} players · up to ${MAX_PLAYERS}` }),
+  ];
+}
+function inviteLink() { return location.origin + location.pathname + '#' + roomCode; }
+
+/* ---------- Toasts and celebrations ---------- */
+function toast(text, kind = '') {
+  const t = el('div', { className: 'toast ' + kind, textContent: text });
+  $('toasts').append(t);
+  setTimeout(() => t.remove(), kind === 'err' ? 3500 : 2400);
+  while ($('toasts').children.length > 2) $('toasts').firstChild.remove();
+}
+let fxT = 0;
+function onFx(m) {
+  const mine = m.whoId === myId;
+  const main = m.words[0];
+  if (m.jackpot) {
+    const w = m.words.find(x => x.jackpot) || main;
+    celebrate('jackpot', 'JACKPOT!', w.text, w.from, `+${m.score} points`, m.who + (mine ? ' (you!)' : ''), m.char);
+  } else if (m.combos) {
+    const w = m.words.find(x => x.kind === 'combo');
+    celebrate('combo', 'FATHER COMBO!', w.text, 'Father ' + titleCase(w.from || w.name).replace(/^Father\s+/i, '') + ` · includes +${RULES.FATHER_COMBO} combo bonus`, `+${m.score} points`, m.who + (mine ? ' (you!)' : ''), m.char);
+  } else {
+    toast(`${mine ? 'You' : m.who} played ${m.words.map(w => w.text).join(', ')} for ${m.score}`, mine ? 'mine' : '');
+  }
+}
+const titleCase = s => String(s || '').replace(/\b\w/g, c => c.toUpperCase());
+function celebrate(kind, title, word, from, pts, who, char) {
+  const fx = $('fx');
+  fx.className = kind;
+  const inner = el('div', { className: 'inner' });
+  if (char) inner.append(el('img', { src: charSrc(char), alt: '', style: 'width:90px;height:90px;object-fit:contain;filter:drop-shadow(0 4px 8px rgba(0,0,0,.6))' }));
+  inner.append(el('div', { className: 'title gold', textContent: title }), el('div', { className: 'word', textContent: word }));
+  if (from) inner.append(el('div', { className: 'from', textContent: from }));
+  inner.append(el('div', { className: 'pts', textContent: pts }), el('div', { className: 'who', textContent: who }));
+  fx.replaceChildren(el('div', { className: 'bg' }), inner);
+  const colors = ['#f5c542', '#fff3c4', '#ff6b6b', '#5865f2', '#23a55a', '#d8c4ff', '#ffffff'];
+  const count = kind === 'jackpot' ? 120 : 50;
+  for (let i = 0; i < count; i++) {
+    const c = el('i', { className: 'conf' });
+    Object.assign(c.style, { left: Math.random() * 100 + '%', background: colors[i % colors.length],
+      animationDuration: (2.2 + Math.random() * 2.5) + 's', animationDelay: (Math.random() * 1.2) + 's', transform: `rotate(${Math.random() * 360}deg)` });
+    fx.append(c);
+  }
+  clearTimeout(fxT);
+  fxT = setTimeout(() => fx.classList.add('hidden'), kind === 'jackpot' ? 5200 : 3800);
+}
+$('fx').addEventListener('click', () => $('fx').classList.add('hidden'));
+
+/* ---------- Side tabs: dictionary, move log, rules ---------- */
+let curTab = 'dict', dictMode = load('scrabbleDictMode', 'az');
+let dictEl = null;
+document.querySelectorAll('.tabbar button').forEach(b => b.onclick = () => {
+  curTab = b.dataset.tab;
+  document.querySelectorAll('.tabbar button').forEach(x => x.classList.toggle('on', x === b));
+  showTab();
+});
+function showTab() {
+  const body = $('tabBody');
+  body.scrollTop = 0;
+  if (curTab === 'dict') { body.replaceChildren(dictEl || el('p', { textContent: 'Loading…' })); markOnBoard(); }
+  else if (curTab === 'log') renderLog();
+  else body.replaceChildren(rulesEl());
+}
+// Every word in the bank, with no search box on purpose: you have to look for it
+function buildDict() {
+  const wrap = el('div');
+  const bar = el('div', { className: 'dictmode' });
+  const bAZ = el('button', { textContent: 'A–Z' }), bSrc = el('button', { textContent: 'By source' });
+  bar.append(bAZ, bSrc, el('span', { textContent: `${WORDS.length} words` }));
+  const list = el('div');
+  const draw = () => {
+    bAZ.classList.toggle('on', dictMode === 'az'); bSrc.classList.toggle('on', dictMode === 'src');
+    const groups = new Map();
+    const sorted = [...WORDS].sort((a, b) => a.word.localeCompare(b.word));
+    for (const w of sorted) {
+      const g = dictMode === 'az' ? w.word[0] : shortSource(w.source);
+      if (!groups.has(g)) groups.set(g, []);
+      groups.get(g).push(w);
+    }
+    const keys = [...groups.keys()];
+    if (dictMode === 'src') keys.sort((a, b) => groups.get(b).length - groups.get(a).length);
+    list.replaceChildren(...keys.map(g => {
+      const sec = el('div', { className: 'dgroup' }, el('h4', { textContent: dictMode === 'az' ? g : `${g} (${groups.get(g).length})` }));
+      for (const w of groups.get(g)) {
+        const row = el('div', { className: 'dw' });
+        row.dataset.word = w.word;
+        row.append(el('b', { textContent: w.word }));
+        if (w.father) row.append(el('span', { className: 'tag', textContent: 'FATHER', title: 'A Father name: play FATHER right before it for a combo' }));
+        if (w.from && w.from.replace(/[^a-z]/gi, '').toUpperCase() !== w.word || w.word === 'FATHER') row.append(el('span', { textContent: w.from }));
+        row.append(el('span', { className: 'n', textContent: w.word.length }));
+        sec.append(row);
+      }
+      return sec;
+    }));
+    markOnBoard();
+  };
+  bAZ.onclick = () => { dictMode = 'az'; save('scrabbleDictMode', 'az'); draw(); };
+  bSrc.onclick = () => { dictMode = 'src'; save('scrabbleDictMode', 'src'); draw(); };
+  wrap.append(bar, list);
+  dictEl = wrap; draw();
+  if (curTab === 'dict') showTab();
+}
+function shortSource(s) {
+  if (!s) return 'Other';
+  if (/^sWongdle/i.test(s)) return 'sWongdle songs';
+  if (/^Father names/i.test(s)) return 'Father';
+  return s.replace(/^Gweebillion:\s*/i, '').replace(/^Name (a |an |any )?/i, '').replace(/[.(].*$/, '').replace(/^\w/, c => c.toUpperCase()).trim();
+}
+// Words already on the board turn green in the dictionary
+function markOnBoard() {
+  if (!dictEl) return;
+  const on = new Set();
+  for (const d of [[0, 1], [1, 0]]) for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+    if (!board[r][c] || (board[r - d[0]] && board[r - d[0]][c - d[1]])) continue;
+    let s = '', rr = r, cc = c;
+    while (rr < N && cc < N && board[rr][cc]) { s += board[rr][cc].ch; rr += d[0]; cc += d[1]; }
+    if (s.length > 1) { on.add(s); if (s.startsWith('FATHER')) { on.add('FATHER'); on.add(s.slice(6)); } }
+  }
+  dictEl.querySelectorAll('.dw').forEach(r => r.classList.toggle('onboard', on.has(r.dataset.word)));
+}
+function renderLog() {
+  if (curTab !== 'log') return;
+  const body = $('tabBody');
+  const atBottom = body.scrollTop + body.clientHeight >= body.scrollHeight - 20;
+  const ul = el('ul', { id: 'log' });
+  for (const l of view.log || []) ul.append(el('li', { className: l.kind, innerHTML: l.text }));
+  if (!(view.log || []).length) ul.append(el('li', { className: 'pass', textContent: 'No moves yet.' }));
+  body.replaceChildren(ul);
+  if (atBottom) body.scrollTop = body.scrollHeight;
+}
+function rulesEl() {
+  const lb = RULES.LENGTH_BONUS;
+  const d = el('div', { className: 'rules' });
+  d.innerHTML = `
+  <ul>
+    <li>Only words in the <b>Dictionary</b> tab count. Every line of 2+ touching tiles has to be one of them.</li>
+    <li>Place tiles in one straight line with no gaps. The first word covers the <b>★</b>; after that, every word has to connect to tiles already on the board.</li>
+    <li>You hold <b>${RULES.RACK}</b> letter tiles plus <b>${RULES.WILDS}</b> wildcards (<b>★</b>). A wildcard can be any letter but scores 0.</li>
+    <li>Score = letter values (with bonus squares) + a <b>length bonus</b>:
+      <table>${Object.entries(lb).filter(([, v]) => v).map(([k, v]) => `<tr><td>${k} letters</td><td>+${v}${+k >= RULES.JACKPOT_LEN ? ' · JACKPOT' : ''}</td></tr>`).join('')}</table></li>
+    <li><b>Father combo:</b> FATHER right before a Father name (like FATHERALEX) is allowed and scores both words plus <b>+${RULES.FATHER_COMBO}</b>. Works if either half is already on the board.</li>
+    <li><b>Swap</b> trades tiles with the bag; <b>Pass</b> skips. Both use your turn. Running out of time counts as a pass.</li>
+    <li>The game ends when the bag is empty and someone uses all their letters (they get everyone's leftover points), or when nobody scores for two full rounds.</li>
+    <li>On a computer you can also click a square and type. Click it again to type downwards. Enter plays, Backspace takes a tile back.</li>
+  </ul>
+  <b>Letter values</b>
+  <table>${[...new Set(Object.values(RULES.VALUES))].sort((a, b) => a - b).map(v => `<tr><td>${v} pt${v > 1 ? 's' : ''}</td><td>${Object.keys(RULES.VALUES).filter(l => RULES.VALUES[l] === v).join(' ')}</td></tr>`).join('')}</table>`;
+  return d;
+}
+
+/* ============================ INPUT =================================
+   Drag tiles with mouse or finger, or tap a tile then tap a square. */
+let drag = null;
+document.addEventListener('pointerdown', e => {
+  const t = e.target.closest('#rack .t, .cell .t.staged');
+  if (!t || view.phase !== 'playing' || e.button > 0) return;
+  drag = { id: t.dataset.id, fromKey: t.dataset.k != null ? +t.dataset.k : null, x: e.clientX, y: e.clientY, moved: false, src: t };
+  try { t.setPointerCapture(e.pointerId); } catch {}
+  e.preventDefault();
+});
+document.addEventListener('pointermove', e => {
+  if (!drag) return;
+  if (!drag.moved && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 8) return;
+  if (swapMode) return;
+  if (!drag.moved) {
+    drag.moved = true;
+    const tile = myRack.find(x => x.id === drag.id);
+    const s = drag.fromKey != null ? staged.get(drag.fromKey) : null;
+    drag.ghost = tileEl(s ? s.ch : tile && !tile.wild ? tile.ch : '★', tile && tile.wild, 'ghost');
+    document.body.append(drag.ghost);
+    drag.src.style.opacity = '.3';
+  }
+  Object.assign(drag.ghost.style, { left: e.clientX + 'px', top: e.clientY + 'px' });
+  document.querySelectorAll('.cell.drop').forEach(c => c.classList.remove('drop'));
+  const under = document.elementFromPoint(e.clientX, e.clientY);
+  const cell = under && under.closest('.cell');
+  if (cell && !board[Math.floor(cell.dataset.k / N)][cell.dataset.k % N]) cell.classList.add('drop');
+});
+document.addEventListener('pointerup', async e => {
+  if (!drag) return;
+  const d = drag; drag = null;
+  document.querySelectorAll('.cell.drop').forEach(c => c.classList.remove('drop'));
+  if (d.ghost) d.ghost.remove();
+  d.src.style.opacity = '';
+  if (!d.moved) {                       // a tap
+    if (d.fromKey != null) { unstage(d.fromKey); render(); return; }
+    if (swapMode) {
+      const t = myRack.find(x => x.id === d.id);
+      if (t && !t.wild) swapSel.has(d.id) ? swapSel.delete(d.id) : swapSel.add(d.id);
+    } else selected = selected === d.id ? null : d.id;
+    render(); return;
+  }
+  const under = document.elementFromPoint(e.clientX, e.clientY);
+  const cell = under && under.closest('.cell');
+  if (cell) { await placeTile(d.id, +cell.dataset.k); return; }
+  const rackTile = under && under.closest('#rack');
+  if (rackTile) {
+    if (d.fromKey != null) unstage(d.fromKey);
+    // Drop onto another rack tile to move it there
+    const over = under.closest('#rack .t');
+    if (over && over.dataset.id !== d.id) {
+      const a = myRack.findIndex(x => x.id === d.id), item = myRack.splice(a, 1)[0];
+      myRack.splice(myRack.findIndex(x => x.id === over.dataset.id), 0, item);
+    }
+  }
+  render();
+});
+document.addEventListener('pointercancel', () => { if (drag) { if (drag.ghost) drag.ghost.remove(); drag.src.style.opacity = ''; drag = null; } });
+
+// Tapping a square: place the selected tile, or put the typing cursor there
+$('board').addEventListener('click', e => {
+  const cell = e.target.closest('.cell');
+  if (!cell || view.phase !== 'playing' || e.target.closest('.t')) return;
+  const k = +cell.dataset.k, r = Math.floor(k / N), c = k % N;
+  if (board[r][c]) return;
+  if (selected) { placeTile(selected, k); return; }
+  cursor = cursor && cursor.r === r && cursor.c === c ? { r, c, down: !cursor.down } : { r, c, down: false };
+  render();
+});
+
+// Typing on a keyboard
+document.addEventListener('keydown', e => {
+  if (view.phase !== 'playing' || $('wildDlg').open || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (document.activeElement && /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return;
+  if (e.key === 'Enter') { if (document.activeElement && document.activeElement.tagName === 'BUTTON') return; e.preventDefault(); swapMode ? doSwap() : submitPlay(); return; }
+  if (e.key === 'Escape') { recall(); return; }
+  if (e.key === 'Backspace') {
+    e.preventDefault();
+    const k = stageOrder[stageOrder.length - 1];
+    if (k == null) return;
+    unstage(k);
+    if (cursor) cursor = { r: Math.floor(k / N), c: k % N, down: cursor.down };
+    render(); return;
+  }
+  if (!cursor || !/^[a-z]$/i.test(e.key) || swapMode) return;
+  const ch = e.key.toUpperCase(), used = stagedIds();
+  const t = myRack.find(x => !x.wild && x.ch === ch && !used.has(x.id)) || myRack.find(x => x.wild && !used.has(x.id));
+  if (!t) { toast(`No ${ch} in your rack.`, 'err'); return; }
+  const step = () => { if (cursor.down) cursor.r++; else cursor.c++; };
+  while (cursor.r < N && cursor.c < N && (board[cursor.r][cursor.c] || staged.has(cursor.r * N + cursor.c))) step();
+  if (cursor.r >= N || cursor.c >= N) { cursor = null; render(); return; }
+  stage(cursor.r * N + cursor.c, t, ch);
+  step();
+  while (cursor.r < N && cursor.c < N && board[cursor.r][cursor.c]) step();
+  if (cursor.r >= N || cursor.c >= N) cursor = null;
+  render();
+});
+
+/* Wildcard letter picker */
+let wildResolve = null;
+function pickWildLetter() {
+  return new Promise(res => {
+    wildResolve = res;
+    $('wildDlg').showModal();
+  });
+}
+'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').forEach(l => $('wildGrid').append(el('button', { textContent: l, type: 'button',
+  onclick: () => { $('wildDlg').close(); wildResolve && wildResolve(l); wildResolve = null; } })));
+$('wildCancel').onclick = () => $('wildDlg').close();
+$('wildDlg').addEventListener('close', () => { if (wildResolve) { wildResolve(null); wildResolve = null; } });
+
+/* Buttons */
+function recall() {
+  if (swapMode) { swapMode = false; swapSel.clear(); }
+  else clearStaging();
+  render();
+}
+function doSwap() {
+  if (!myTurn() || !swapSel.size) return;
+  const letters = myRack.filter(t => swapSel.has(t.id)).map(t => t.ch);
+  sendToHost({ t: 'swap', letters });
+}
+$('playBtn').onclick = () => swapMode ? doSwap() : submitPlay();
+$('recallBtn').onclick = recall;
+$('shuffleBtn').onclick = () => {
+  const L = myRack.filter(t => !t.wild), W = myRack.filter(t => t.wild);
+  for (let i = L.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [L[i], L[j]] = [L[j], L[i]]; }
+  myRack = [...L, ...W]; render();
+};
+$('swapBtn').onclick = () => { clearStaging(); swapMode = true; swapSel.clear(); render(); };
+$('passBtn').onclick = () => { if (myTurn() && confirm('Pass your turn?')) sendToHost({ t: 'pass' }); };
+$('zoomBtn').onclick = () => { $('zoomBtn').classList.toggle('on', $('boardScroll').classList.toggle('zoom')); };
+$('endBtn').onclick = () => { if (confirm('End the game now? Scores are final.')) sendToHost({ t: 'end' }); };
+
+/* ============================ START ================================= */
+function showGame() {
+  $('home').classList.add('hidden');
+  $('game').classList.remove('hidden');
+  try { history.replaceState(null, '', '#' + roomCode); } catch {}
+  showTab();
+  render();
+}
+function buildLogo() {
+  const l = document.querySelector('.logo');
+  for (const ch of 'GWABBLE') l.append(tileEl(ch, false));
+}
+function buildCharGrid() {
+  const g = $('charGrid'); g.replaceChildren();
+  const prof = window.GP && GP.me();
+  CHARS.forEach(id => {
+    const mine = prof && prof.avatar === id;
+    const b = el('button', { className: (id === myChar ? 'active' : '') + (mine ? ' mine' : ''), type: 'button', title: mine ? 'Your profile character' : 'Pick this character' },
+      el('img', { src: charSrc(id), alt: '' }));
+    b.onclick = () => { myChar = id; if (!(window.GP && GP.me())) localStorage.setItem('scrabbleChar', id); buildCharGrid(); };
+    g.append(b);
+  });
+}
+let profSeen = null;
+function applyProfile() {
+  const m = window.GP && GP.me(), ni = $('nameInput'), note = $('profNote');
+  if (m) {
+    ni.value = m.name; ni.readOnly = true;
+    if (profSeen !== m.id + m.avatar) { profSeen = m.id + m.avatar; if (CHARS.includes(m.avatar)) myChar = m.avatar; }
+    note.textContent = `Signed in as ${m.name}.`;
+  } else {
+    if (profSeen) { profSeen = null; ni.value = localStorage.getItem('scrabbleName') || ''; }
+    ni.readOnly = false; note.textContent = '';
+  }
+  buildCharGrid();
+}
+// "Gweeba Avenue" links: inside the hub, ask the hub to close this game; on its own, go to the hub page
+document.querySelectorAll('.homelink').forEach(a => a.addEventListener('click', e => {
+  if (view.phase === 'playing' && !confirm('Leave this game?')) { e.preventDefault(); return; }
+  if (EMBEDDED) { e.preventDefault(); window.parent.postMessage('gweeba-home', '*'); }
+}));
+window.addEventListener('pagehide', () => { if (peer) peer.destroy(); });
+
+$('nameInput').value = localStorage.getItem('scrabbleName') || localStorage.getItem('gwibbleName') || '';
+const codeFromHash = () => { if (!peer) $('codeInput').value = location.hash.slice(1).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6); };
+codeFromHash(); window.addEventListener('hashchange', codeFromHash);
+$('createBtn').onclick = createRoom;
+$('joinBtn').onclick = joinRoom;
+$('codeInput').addEventListener('keydown', e => { if (e.key === 'Enter') joinRoom(); });
+$('nameInput').addEventListener('keydown', e => { if (e.key === 'Enter') ($('codeInput').value ? joinRoom : createRoom)(); });
+buildLogo(); buildBoard(); applyProfile();
+if (window.GP) GP.onChange(applyProfile);
+window.__scrabble = { RULES, get view() { return view; }, get board() { return board; }, get rack() { return myRack; }, get myId() { return myId; } };
+</script>
+</body>
+</html>
