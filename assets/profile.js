@@ -166,8 +166,11 @@
     }
     for (const s of o.streak || []) { const c = s.win ? (+get(s.k) || 0) + 1 : 0; put(s.k, c); if (s.b && c > (+get(s.b) || 0)) put(s.b, c); }
     // counts used by leaderboards
+    // "Father Bourban" was a typo for Bourbon: rename old saved finds so they still count once
+    if (g === 'gweebillion' && t.found) for (const k in t.found) if (Array.isArray(t.found[k]) && t.found[k].includes('Father Bourban')) t.found[k] = [...new Set(t.found[k].map(x => x === 'Father Bourban' ? 'Father Bourbon' : x))];
+    if (g === 'gweeble_all' && Array.isArray(t.fathers) && t.fathers.includes('Bourban')) t.fathers = [...new Set(t.fathers.map(x => x === 'Bourban' ? 'Bourbon' : x))];
     if (g === 'gweebillion' && t.found) t.found_count = Object.values(t.found).reduce((n, a) => n + (Array.isArray(a) ? a.length : 0), 0);
-    if (g === 'gweeble' && t.fathers) t.fathers_count = t.fathers.length;
+    if ((g === 'gweeble' || g === 'gweeble_all') && t.fathers) t.fathers_count = t.fathers.length;
     if (g === 'gweeble' && t.secrets) t.secrets_count = t.secrets.length;
     if (g === 'wongdle' && t.songs) t.songs_count = t.songs.length;
     if (g === 'gwabble' && t.gweeban_list) t.gweeban_count = t.gweeban_list.length;
@@ -274,6 +277,7 @@
   const LB = {
     gweebillion: 'v:stats->gweebillion->found_count',
     gweeble: 'v:stats->gweeble->best_time,n:stats->gweeble->runs_completed,top:stats->gweeble->top_times',
+    gweeble_all: 'v:stats->gweeble_all->best_time,n:stats->gweeble_all->runs_completed,top:stats->gweeble_all->top_times',
     wongdle: 'v:stats->wongdle->daily_streak,b:stats->wongdle->daily_best_streak,last:stats->wongdle->last_daily',
     gwibble: 'v:stats->gwibble->points,w:stats->gwibble->wins,n:stats->gwibble->games',
     gwabble: 'v:stats->gwabble->points,w:stats->gwabble->wins,n:stats->gwabble->games'

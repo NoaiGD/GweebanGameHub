@@ -412,7 +412,7 @@ body.pfopen{overflow:hidden}
   <a class="privlink" href="privacy.html">privacy &amp; credits</a>
 </div>
 
-<script src="assets/profile.js?v=9"></script>
+<script src="assets/profile.js?v=11"></script>
 <script>
 /* ================== YOUR CONTENT GOES HERE ==================
    rarity = % of players you expect to give that answer (lower = rarer).
@@ -443,7 +443,7 @@ const GAME = {
     // 1
     {q:"Name a Father. Former Fathers and old names count.", prefix:"Father", answers:{
       "Father Greg":100,
-      "Father Bourban":100,
+      "Father Bourbon|Father Bourban":100,
       "Father Tater":15,
       "Father Wong":100,
       "Father WongTong":1,
@@ -1212,6 +1212,7 @@ const S={list:[],i:0,res:[],left:0,timer:0,busy:false};
 /* Answers this player has found, saved in this browser: { promptNumber: [answer, ...] } */
 const FOUNDKEY='gweebillion-found';
 const foundAll=()=>{try{return JSON.parse(localStorage.getItem(FOUNDKEY))||{}}catch(e){return{}}};
+function fixOldNames(){try{const f=JSON.parse(localStorage.getItem(FOUNDKEY)||"{}");let ch=false;for(const k in f)if(Array.isArray(f[k])&&f[k].includes("Father Bourban")){f[k]=[...new Set(f[k].map(x=>x==="Father Bourban"?"Father Bourbon":x))];ch=true}if(ch)localStorage.setItem(FOUNDKEY,JSON.stringify(f))}catch(e){}}fixOldNames();
 function markFound(n,l){if(!n)return;const f=foundAll(),a=f[n]||(f[n]=[]);if(a.includes(l))return;a.push(l);try{localStorage.setItem(FOUNDKEY,JSON.stringify(f))}catch(e){}}
 const foundIn=(f,n)=>{const p=P[n-1];if(!p||p.any)return 0;const ok=new Set(p.e.map(x=>x.l));return new Set((f[n]||[]).filter(l=>ok.has(l))).size};
 const pct=(a,b)=>b?Math.floor(a/b*100):0;
@@ -1379,11 +1380,14 @@ function renderTab(){const b=$('#tabBody');if(!b)return;document.querySelectorAl
  if(homeTab==='leaderboards')renderLB(b)}
 
 /* ---- leaderboards ---- */
+// one row per run: each player's 10 fastest (older profiles only have their best time)
+const topRows=rs=>rs.flatMap(r=>{const top=Array.isArray(r.top)&&r.top.length?r.top:(typeof r.v==='number'?[{t:r.v,d:null}]:[]);return top.filter(x=>x&&typeof x.t==='number').slice(0,10).map(x=>({id:r.id,name:r.name,avatar:r.avatar,badges_earned:r.badges_earned,v:x.t,d:typeof x.d==='string'?x.d:null}))});
 const LBDEF={
  gweebillion:{name:'Gweebillion',cap:()=>`Total answers found, out of ${totalAnswers()}.`,keep:r=>r.v>0,sort:(a,b)=>b.v-a.v,show:r=>`${r.v}<small>${pctTxt(r.v,totalAnswers())}</small>`},
  gweeble:{name:'Gweeble',cap:()=>'Fastest full speedruns: every Father and every secret. Each player can hold up to 10 spots.',keep:r=>r.v>0,sort:(a,b)=>a.v-b.v,show:r=>`${fmtMs(r.v)}<small>${r.d?esc(fmtDay(r.d)):'Earlier run'}</small>`,
   // one row per run: each player's 10 fastest (older profiles only have their best time)
-  rows:rs=>rs.flatMap(r=>{const top=Array.isArray(r.top)&&r.top.length?r.top:(typeof r.v==='number'?[{t:r.v,d:null}]:[]);return top.filter(x=>x&&typeof x.t==='number').slice(0,10).map(x=>({id:r.id,name:r.name,avatar:r.avatar,badges_earned:r.badges_earned,v:x.t,d:typeof x.d==='string'?x.d:null}))})},
+  rows:rs=>topRows(rs)},
+ gweeble_all:{name:'Gweeble: All Fathers',cap:()=>'Fastest full speedruns of #all-fathers: every Father from the Gweebillion. Each player can hold up to 10 spots.',keep:r=>r.v>0,sort:(a,b)=>a.v-b.v,show:r=>`${fmtMs(r.v)}<small>${r.d?esc(fmtDay(r.d)):'Earlier run'}</small>`,rows:rs=>topRows(rs)},
  wongdle:{name:'sWongdle',cap:()=>'Current Daily streak.',keep:r=>true,sort:(a,b)=>b.v-a.v||nz(b.b)-nz(a.b),show:r=>`${r.v}<small>best ${nz(r.b)}</small>`},
  gwabble:{name:'Gwabble',cap:()=>'All-time points from finished games with 2 or more players.',keep:r=>r.v>0,sort:(a,b)=>b.v-a.v,show:r=>`${r.v.toLocaleString()}<small>${nz(r.w)} win${nz(r.w)===1?'':'s'} · ${nz(r.n)} game${nz(r.n)===1?'':'s'}</small>`},
  gwibble:{name:'Gwibble',cap:()=>'All-time points from finished games.',keep:r=>r.v>0,sort:(a,b)=>b.v-a.v,show:r=>`${r.v.toLocaleString()}<small>${nz(r.w)} win${nz(r.w)===1?'':'s'} · ${nz(r.n)} game${nz(r.n)===1?'':'s'}</small>`}
@@ -1455,13 +1459,13 @@ async function renderPublic(b,id){
  const x=$('#pfPub');if(!x)return;x.innerHTML=p?pfCard(p,false)+statsHTML(p):'<p class="note">That profile no longer exists.</p>';
 }
 function statsHTML(p){
- const S=p.stats||{},gb=S.gweebillion||{},gw=S.gweeble||{},wd=S.wongdle||{},gx=S.gwibble||{},ga=S.gwabble||{},hub=S.hub||{};
+ const S=p.stats||{},gb=S.gweebillion||{},gw=S.gweeble||{},ga2=S.gweeble_all||{},wd=S.wongdle||{},gx=S.gwibble||{},ga=S.gwabble||{},hub=S.hub||{};
  const card=(t,rows)=>`<section class="stcard"><h3>${t}</h3><dl>${rows.filter(Boolean).map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl></section>`;
  const yes=v=>v?'Yes':'No';
  const O=[GAME.wrong,...GAME.tiers],tiers=gb.tiers||{},best=gb.best||{},rounds=gb.rounds||{};
  const dist=o=>[1,2,3,4,5,6].map(i=>nz((o||{})[i])).join(' / ');
  const most=o=>{const e=Object.entries(o||{}).sort((a,b)=>b[1]-a[1])[0];return e?`${esc(e[0])} (${e[1]})`:'—'};
- const opens=hub.opens||{},time=['gweebillion','gweeble','wongdle','gwibble','gwabble','hub'].reduce((n,k)=>n+nz((S[k]||{}).seconds),0);
+ const opens=hub.opens||{},time=['gweebillion','gweeble','gweeble_all','wongdle','gwibble','gwabble','hub'].reduce((n,k)=>n+nz((S[k]||{}).seconds),0);
  const badges=p.badges||[];
  return `<section class="stcard wide"><h3>Badges</h3>${badges.length?(()=>{const mine=GPok()&&GP.me()&&GP.me().id===p.id,shown=shownBadges({badges,sb:(S.hub||{}).shown_badges});const ids=bids(badges).sort((a,b)=>((BCAT.get(a)||{}).sort??999)-((BCAT.get(b)||{}).sort??999));
   return `${mine?`<p class="note bnote">Pick up to ${MAXSHOWN} to show next to your name in the member list. <b id="bCount">${shown.length} of ${MAXSHOWN}</b></p>`:''}<div class="badges">${ids.map(id=>{const c=BCAT.get(id)||{name:id,description:''};const on=shown.includes(id);
@@ -1469,6 +1473,7 @@ function statsHTML(p){
  card('<span class="gold">Gweebillion</span>',[['Answers found',`${nz(gb.found_count)} / ${totalAnswers()}`],['Rounds played',nz(rounds.main)+nz(rounds.dlc)+nz(rounds.wong)],['Single prompts played',nz(rounds.pick)],['Prompts answered',nz(gb.prompts)],['Total points',nz(gb.points).toLocaleString()],['Best main-game score',best.main!=null?best.main:'—'],['Best DLC score',best.dlc!=null?best.dlc:'—'],['Best Wong Pack score',best.wong!=null?best.wong:'—'],['Best overall verdict',gb.best_verdict!=null&&O[gb.best_verdict]?esc(O[gb.best_verdict].name):'—'],
   ...O.slice().reverse().map(t=>[t===GAME.wrong?'Times you were a '+esc(t.name):esc(t.name)+' answers',nz(tiers[t.name])]),['Perfect rounds',nz(gb.perfect_rounds)],['Wrong answers typed',nz(gb.wrong_guesses)],['Skipped',nz(gb.skipped)],['Ran out of time',nz(gb.timeouts)],['Prompts under Zhucks Curse',nz(gb.cursed_prompts)],['Zhucks Curse switched on',nz(gb.curse_on)],['DLC unlocked',yes(gb.dlc_unlocked)],['Wong Pack unlocked',yes(gb.wong_unlocked)],['Time played',fmtDur(gb.seconds)]])+
  card('Gweeble',[['Fastest speedrun',fmtMs(gw.best_time)],['Top 10 speedruns',Array.isArray(gw.top_times)&&gw.top_times.length?gw.top_times.map(x=>fmtMs(x.t)).join(', '):'—'],['Speedruns finished',nz(gw.runs_completed)],['Speedruns started',nz(gw.runs_started)],['Speedruns under a minute',nz(gw.sub_minute)],['Last speedrun',fmtMs(gw.last_time)],['Rounds played',nz(gw.rounds_played)],['Rounds won',nz(gw.rounds_won)],['Win rate',pctTxt(nz(gw.rounds_won),nz(gw.rounds_played))],['Current win streak',nz(gw.streak)],['Best win streak',nz(gw.best_streak)],['Won in 1 / 2 / 3 guesses',[1,2,3].map(i=>nz((gw.won_in||{})[i])).join(' / ')],['Total guesses',nz(gw.guesses)],['Different Fathers found',nz(gw.fathers_count)],['Secrets found',nz(gw.secrets_count)],['Most-found Father',most(gw.found_by)],['Times Z was summoned',nz(gw.z_summoned)],['Endless rounds',nz(gw.endless_rounds)],['Time played',fmtDur(gw.seconds)]])+
+ card('Gweeble: All Fathers',[['Fastest speedrun',fmtMs(ga2.best_time)],['Top 10 speedruns',Array.isArray(ga2.top_times)&&ga2.top_times.length?ga2.top_times.map(x=>fmtMs(x.t)).join(', '):'—'],['Speedruns finished',nz(ga2.runs_completed)],['Speedruns started',nz(ga2.runs_started)],['Last speedrun',fmtMs(ga2.last_time)],['Rounds played',nz(ga2.rounds_played)],['Rounds won',nz(ga2.rounds_won)],['Win rate',pctTxt(nz(ga2.rounds_won),nz(ga2.rounds_played))],['Current win streak',nz(ga2.streak)],['Best win streak',nz(ga2.best_streak)],['Won in 1 / 2 / 3 guesses',[1,2,3].map(i=>nz((ga2.won_in||{})[i])).join(' / ')],['Total guesses',nz(ga2.guesses)],['Different Fathers found',nz(ga2.fathers_count)+' / 39'],['Most-found Father',most(ga2.found_by)],['Times Z was summoned',nz(ga2.z_summoned)],['Endless rounds',nz(ga2.endless_rounds)],['Time played',fmtDur(ga2.seconds)]])+
  card('sWongdle',[['Daily played',nz(wd.daily_played)],['Daily won',`${nz(wd.daily_won)} (${pctTxt(nz(wd.daily_won),nz(wd.daily_played))})`],['Current Daily streak',nz(wd.daily_streak)],['Best Daily streak',nz(wd.daily_best_streak)],['Daily wins on clip 1–6',dist(wd.daily_dist)],['Practice played',nz(wd.practice_played)],['Practice won',`${nz(wd.practice_won)} (${pctTxt(nz(wd.practice_won),nz(wd.practice_played))})`],['Best Practice streak',nz(wd.practice_best_streak)],['Practice wins on clip 1–6',dist(wd.practice_dist)],['Different songs named',nz(wd.songs_count)],['Secret songs found',nz(wd.secrets_count)],["Wins under Zolan's Curse",nz(wd.cursed_wins)],["Zolan's Curse switched on",nz(wd.curse_on)],['Guesses made',nz(wd.guesses)],['Wrong guesses',nz(wd.wrong)],['Skips',nz(wd.skips)],['Time played',fmtDur(wd.seconds)]])+
  card('Gwibble',[['All-time points',nz(gx.points).toLocaleString()],['Games finished',nz(gx.games)],['Wins',`${nz(gx.wins)} (${pctTxt(nz(gx.wins),nz(gx.games))})`],['Top-3 finishes',nz(gx.podiums)],['Best game score',nz(gx.best_game)],['Words guessed',nz(gx.words_guessed)],['Best single guess',nz(gx.best_guess)+' pts'],['Turns drawn',nz(gx.turns_drawn)],['Times your drawing was guessed',nz(gx.drawing_guesses)],['Drawings everyone guessed',nz(gx.perfect_drawings)],['Close guesses',nz(gx.close_guesses)],['Messages sent',nz(gx.messages)],['Games hosted',nz(gx.games_hosted)],['Time played',fmtDur(gx.seconds)]])+
  card('Gwabble',[['All-time points',nz(ga.points).toLocaleString()],['Games finished',nz(ga.games)],['Wins',`${nz(ga.wins)} (${pctTxt(nz(ga.wins),nz(ga.games))})`],['Top-3 finishes',nz(ga.podiums)],['Best game score',nz(ga.best_game)],['Gweeban-words games',nz(ga.games_gweeban)],['Classic games',nz(ga.games_classic)],['Moves played',nz(ga.moves)],['Words formed',nz(ga.words)],['Average points per move',nz(ga.moves)?Math.round(nz(ga.move_points)/nz(ga.moves)):'—'],['Best move',ga.best_move?`${nz(ga.best_move.v)} pts (${esc(ga.best_move.word||'')})`:'—'],['Longest word',ga.longest_word?`${esc(ga.longest_word.word||'')} (${nz(ga.longest_word.v)})`:'—'],['Jackpots',nz(ga.jackpots)],['Father combos',nz(ga.combos)],['Bingos',nz(ga.bingos)],['Gweeban words played',nz(ga.gweeban_words)],['Different Gweeban words played',nz(ga.gweeban_count)],['Tile swaps',nz(ga.swaps)],['Passes',nz(ga.passes)],['Solo practice games',nz(ga.solo_games)],['Best solo score',nz(ga.solo_best)],['Games hosted',nz(ga.games_hosted)],['Time played',fmtDur(ga.seconds)]])+
@@ -1489,7 +1494,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&pfOpen()){e.preventDefault()
    Each open hub checks in on a Supabase Realtime "presence" channel. Nothing is stored:
    when a tab closes or loses connection, its entry disappears on its own. */
 const ON={ch:null,live:false,err:false,state:{},key:Math.random().toString(36).slice(2)+Date.now().toString(36),sig:'',players:null,playersAt:0};
-const GAME_NAMES={gweebillion:'Gweebillion',gweeble:'Gweeble',wongdle:'sWongdle',gwibble:'Gwibble',gwabble:'Gwabble'};
+const GAME_NAMES={gweebillion:'Gweebillion',gweeble:'Gweeble',gweeble_all:'Gweeble: All Fathers',wongdle:'sWongdle',gwibble:'Gwibble',gwabble:'Gwabble'};
 const SJS='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js';
 const wideMembers=()=>innerWidth>=1360;
 function membersOpen(){try{const v=localStorage.getItem('hub-members');return v===null?wideMembers():v==='1'}catch(e){return wideMembers()}}
