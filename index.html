@@ -144,7 +144,7 @@ details.ans{border-top:1px solid var(--line);padding:4px 0}details.ans summary{d
 @media(min-width:1260px){.members{display:block}.members.l{left:calc(50vw - 410px - 185px - 36px)}.members.r{right:calc(50vw - 410px - 185px - 36px)}}
 body.answering .members{opacity:1}
 .wrap{position:relative;z-index:1}
-.privlink{display:none;width:max-content;margin:34px auto 0;font-size:11px;color:var(--soft);opacity:.45;text-decoration:none}.privlink:hover{opacity:.9;text-decoration:underline}.wrap:has(#curse) .privlink{display:block}
+.privlink{display:none;width:max-content;margin:34px auto 0;font-size:11px;color:var(--soft);opacity:.45;text-decoration:none}.privlink a{color:inherit;text-decoration:none}.privlink:hover{opacity:.9}.privlink a:hover{text-decoration:underline}.wrap:has(#curse) .privlink{display:block}
 @media(prefers-reduced-motion:reduce){.members .tr{animation:none}}
 /* ---- Photo gallery that replaces the member strips on picture questions ---- */
 body.galq .members{display:none!important}
@@ -409,7 +409,7 @@ body.pfopen{overflow:hidden}
 <div class="wrap">
   <div class="banner" id="banner"><div class="bblur"></div><img src="assets/banner.png" alt=""></div>
   <div class="panel" id="panel" aria-live="polite"></div>
-  <a class="privlink" href="privacy.html">privacy &amp; credits</a>
+  <span class="privlink"><a href="privacy.html">privacy &amp; credits</a> · <a href="devlog.html">dev log</a></span>
 </div>
 
 <script src="assets/profile.js?v=11"></script>
