@@ -312,16 +312,21 @@ const SONGS=[
  {t:"Two Sparrows",album:"Gweeba Ave",file:"x-two-sparrows",bonus:true,by:"Gweeba Ave",since:"2026-12-05"},
  {t:"Illusionary Delusionary",album:"Gweeba Ave",file:"x-illusionary-delusionary",bonus:true,by:"Gweeba Ave",since:"2026-12-05"},
  {t:"Boss Nova",album:"Gweeba Ave",file:"x-boss-nova",bonus:true,by:"Gweeba Ave",since:"2026-12-05"},
- {t:"G.W.A.",album:"Gweeba Ave",file:"x-gwa",bonus:true,by:"Gweeba Ave",since:"2026-12-07"}
+ {t:"G.W.A.",album:"Gweeba Ave",file:"x-gwa",bonus:true,by:"Gweeba Ave",since:"2026-12-07"},
+ {t:"Another World",album:"We Can All Craft Together",file:"noai-another-world",noai:true,by:"No'ai"},
+ {t:"Dale",album:"We Can All Craft Together",file:"noai-dale",noai:true,by:"No'ai"},
+ {t:"Lori",album:"We Can All Craft Together",file:"noai-lori",noai:true,by:"No'ai"},
+ {t:"Carl",album:"We Can All Craft Together",file:"noai-carl",noai:true,by:"No'ai"},
+ {t:"Funky Monkfish",album:"No'ai Singles",file:"noai-funky-monkfish",noai:true,by:"No'ai",cover:"noai-funky-monkfish"}
 ];
 // [album, small label, group, name shown in the song list (if different)]
-const ALBUMS=[["Nolymoly","2026 album","spotify"],["Mr Lagoon's Croon","EP","spotify"],["Singles","","spotify"],["Wong Archive","","archive","Loose tracks"],["Frame Perfect","Album","archive"],["Gweeba Ave","","gweeba"],["???","","secret"]];
+const ALBUMS=[["Nolymoly","2026 album","spotify"],["Mr Lagoon's Croon","EP","spotify"],["Singles","","spotify"],["Wong Archive","","archive","Loose tracks"],["Frame Perfect","Album","archive"],["We Can All Craft Together","Album","noai"],["No'ai Singles","","noai","Singles"],["Gweeba Ave","","gweeba"],["???","","secret"]];
 // Group headings in the song list. Groups without a title just start a new block.
-const ALBUM_COVER={"Nolymoly":"nolymoly","Mr Lagoon's Croon":"mr-lagoons-croon"};
+const ALBUM_COVER={"Nolymoly":"nolymoly","Mr Lagoon's Croon":"mr-lagoons-croon","We Can All Craft Together":"we-can-all-craft-together"};
 const SINGLE_COVERS=["polygonal-tragedy","flour-tiles","bisco","plywood","grok","euphoric-acres","morphic-glass","js-epiphany"];
 const covImg=(c,cls)=>`<img class="${cls}" src="assets/covers/${c}.webp" alt="" loading="lazy" draggable="false">`;
-const songCov=x=>x.album==='Singles'&&SINGLE_COVERS.includes(x.file)?covImg(x.file,'scov'):'';
-const GROUPS={spotify:["On Spotify","Wong's released music. The Daily picks from these."],archive:["Wong Archive","Unreleased Wong. Practice only, with Wong mode on."],gweeba:null,secret:null};
+const songCov=x=>x.cover?covImg(x.cover,'scov'):x.album==='Singles'&&SINGLE_COVERS.includes(x.file)?covImg(x.file,'scov'):'';
+const GROUPS={spotify:["On Spotify","Wong's released music. The Daily picks from these."],archive:["Wong Archive","Unreleased Wong. Practice only, with Wong mode on."],noai:["No'ai","Music by No'ai. Practice only."],gweeba:null,secret:null};
 const CLIPS=[1,2,4,7,11,16];       // seconds unlocked per try
 const MAX=CLIPS[CLIPS.length-1];
 /* ================================== */
@@ -346,7 +351,7 @@ let pstats=Object.assign({played:0,won:0,streak:0,best:0,dist:[0,0,0,0,0,0]},sto
 const curStats=()=>mode==='daily'?stats:pstats;
 const au=new Audio();au.preload='metadata';let stopT=0,raf=0;
 
-function pickDaily(){const d=today(),pool=PLAY.filter(s=>!s.wongMode&&(!s.since||s.since<=d)&&!(s.bonus&&d>='2026-12-05'));/* Gweeba Ave songs left the Daily from Dec 5, so Dec 4's song stays the same */return pool[Math.floor(seeded('wongdle-'+d)*pool.length)]}
+function pickDaily(){const d=today(),pool=PLAY.filter(s=>!s.wongMode&&!s.noai&&(!s.since||s.since<=d)&&!(s.bonus&&d>='2026-12-05'));/* Gweeba Ave songs left the Daily from Dec 5, so Dec 4's song stays the same */return pool[Math.floor(seeded('wongdle-'+d)*pool.length)]}
 // Wong mode: songs marked wongMode:true only join the Practice pool while the Wong mode switch is on.
 const HAS_WONG_MODE=SONGS.some(s=>s.wongMode);
 const wongModeOn=()=>{if(!HAS_WONG_MODE)return false;try{return localStorage.getItem('wongdle-wong-mode')==='1'}catch(e){return false}};
