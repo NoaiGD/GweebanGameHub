@@ -332,12 +332,12 @@ const SONGS=[
  {t:"The Third World Premier",album:"World Premiers",file:"greg-third-world-premier",greg:true,by:"Greg",alt:["the 3rd world premier"]},
  {t:"The Fourth World Premier",album:"World Premiers",file:"greg-fourth-world-premier",greg:true,by:"Greg",alt:["the 4th world premier"]},
  {t:"The Fifth World Premier",album:"World Premiers",file:"greg-fifth-world-premier",greg:true,by:"Greg",alt:["the 5th world premier"]},
- {t:"Lil Washington",album:"Greg Singles",file:"greg-lil-washington",greg:true,by:"Greg"}
+ {t:"Lil Washington",album:"Greg Singles",file:"greg-lil-washington",greg:true,by:"Greg",cover:"greg-world-premiers"}
 ];
 // [album, small label, group, name shown in the song list (if different)]
 const ALBUMS=[["Nolymoly","2026 album","spotify"],["Mr Lagoon's Croon","EP","spotify"],["Singles","","spotify"],["Wong Archive","","archive","Loose tracks"],["Frame Perfect","Album","archive"],["We Can All Craft Together","Album","noai"],["No'ai Singles","","noai","Singles"],["Gweeba Ave","","gweeba"],["???","","secret"],["World Premiers","Album","greg"],["Greg Singles","","greg","Singles"]];
 // Group headings in the song list. Groups without a title just start a new block.
-const ALBUM_COVER={"Nolymoly":"nolymoly","Mr Lagoon's Croon":"mr-lagoons-croon","We Can All Craft Together":"we-can-all-craft-together"};
+const ALBUM_COVER={"World Premiers":"greg-world-premiers","Nolymoly":"nolymoly","Mr Lagoon's Croon":"mr-lagoons-croon","We Can All Craft Together":"we-can-all-craft-together"};
 const SINGLE_COVERS=["polygonal-tragedy","flour-tiles","bisco","plywood","grok","euphoric-acres","morphic-glass","js-epiphany"];
 const covImg=(c,cls)=>`<img class="${cls}" src="assets/covers/${c}.webp" alt="" loading="lazy" draggable="false">`;
 const songCov=x=>x.cover?covImg(x.cover,'scov'):x.album==='Singles'&&SINGLE_COVERS.includes(x.file)?covImg(x.file,'scov'):'';
