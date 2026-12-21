@@ -95,6 +95,10 @@ input::placeholder{color:var(--soft)}
 .cell .t.staged{box-shadow:inset 0 -2px 0 var(--tile-edge),0 0 0 2px #5865f2;touch-action:none;cursor:grab;z-index:2}
 .cell .t.staged.okmove{box-shadow:inset 0 -2px 0 var(--tile-edge),0 0 0 2px #23a55a}
 .cell .t.staged.badmove{box-shadow:inset 0 -2px 0 var(--tile-edge),0 0 0 2px #f23f43}
+/* Blank tiles showing where the current player is laying out their move (letters stay secret) */
+.cell .t.peek{pointer-events:none;opacity:.8;box-shadow:inset 0 -2px 0 var(--tile-edge),0 0 0 2px #949ba4;animation:peek 1.6s ease-in-out infinite}
+@keyframes peek{50%{opacity:.5}}
+@media(prefers-reduced-motion:reduce){.cell .t.peek{animation:none}}
 .cell.cursor{outline:2px solid #00a8fc;outline-offset:-1px;z-index:3}
 .cell.cursor::after{content:'▶'!important;color:#00a8fc;font-size:calc(100cqw / var(--n,17) * .5)}
 .cell.cursor.down::after{content:'▼'!important}
@@ -789,6 +793,14 @@ function hostHandle(from, m) {
       startTurn();
       break;
     }
+    case 'peek': {                        // where the current player has laid tiles (squares only, never letters)
+      if (G.phase !== 'playing' || !p || p !== curPlayer() || !Array.isArray(m.keys)) return;
+      const keys = [...new Set(m.keys.map(k => k | 0))]
+        .filter(k => k >= 0 && k < N * N && !G.board[Math.floor(k / N)][k % N]).slice(0, RULES.RACK + RULES.WILDS);
+      G.peek = { id: from, keys };
+      for (const q of G.players) if (!q.away && q.id !== from) sendTo(q.id, { t: 'peek', id: from, keys });
+      break;
+    }
     case 'play': {
       if (G.phase !== 'playing' || p !== curPlayer() || !Array.isArray(m.tiles) || m.tiles.length > RULES.RACK + RULES.WILDS) return;
       if (m.n && m.n !== N) return sendTo(from, { t: 'reject', error: 'Board mismatch, try again.' });
@@ -872,6 +884,7 @@ function hostHandle(from, m) {
 }
 
 function startTurn() {
+  G.peek = null;                          // a new turn starts with no tiles laid out
   G.endsAt = G.settings.turnTime ? Date.now() + G.settings.turnTime * 1000 : 0;
   broadcastState();
 }
@@ -954,6 +967,7 @@ function broadcastState() {
     turnId: G.phase === 'playing' && cur ? cur.id : null,
     left: G.phase === 'playing' && G.endsAt ? Math.max(0, G.endsAt - Date.now()) : null,
     scoreless: G.scoreless, scorelessLimit: scorelessLimit(),
+    peek: G.phase === 'playing' && cur && G.peek && G.peek.id === cur.id ? G.peek.keys.filter(k => !G.board[Math.floor(k / N)][k % N]) : [],
     log: G.log.slice(-60), results: G.results,
     players: G.players.map(p => ({ id: p.id, name: p.name, char: p.char, score: p.score, tiles: p.rack.length, wilds: p.wilds,
                                    away: p.away, best: p.best, jackpots: p.jackpots, combos: p.combos, bingos: p.bingos || 0 })),
@@ -980,6 +994,8 @@ let stageOrder = [];          // cell indexes, newest last (for Backspace)
 let selected = null;          // rack tile id picked by tapping
 let swapMode = false, swapSel = new Set();
 let cursor = null;            // {r, c, down} for typing
+let peekKeys = new Set();     // squares where the current player has laid tiles (shown blank)
+let peekSent = '';           // the layout I last told the host about
 let deadline = 0, lastHostMsg = Date.now(), tileSeq = 0, lastTurnId = null, lastMoveNo = -1, overlayHidden = false;
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -994,6 +1010,7 @@ function clientHandle(m) {
     case 'reject': toast(m.error, 'err'); break;
     case 'timeout': toast("Time's up! Your turn was skipped.", 'err'); break;
     case 'fx': onFx(m); statsOnFx(m); break;
+    case 'peek': if (m.id !== myId && m.id === view.turnId && Array.isArray(m.keys)) { peekKeys = new Set(m.keys); drawPeek(); } break;
     case 'full': setStatus('That room is full.'); location.hash = ''; setTimeout(() => location.reload(), 1500); break;
   }
 }
@@ -1005,6 +1022,7 @@ function onState(m) {
   if (m.settings && m.settings.mode === 'classic' && m.phase === 'playing') ensureEnglish();
   board = RULES.strToBoard(m.board);
   if (board.length !== N) board = RULES.emptyBoard();
+  peekKeys = new Set(m.phase === 'playing' && m.turnId !== myId && Array.isArray(m.peek) ? m.peek : []);
   deadline = m.left == null ? 0 : Date.now() + m.left;
   if (m.phase !== prevPhase) overlayHidden = false;
   if (m.phase !== 'playing') { clearStaging(); swapMode = false; swapSel.clear(); cursor = null; }
@@ -1042,6 +1060,25 @@ function stage(k, tile, ch) {
 }
 function unstage(k) { staged.delete(k); stageOrder = stageOrder.filter(x => x !== k); }
 function clearStaging() { staged.clear(); stageOrder = []; selected = null; }
+/* Blank tiles where the current player is laying out a move. Only touches empty squares, so a tile
+   you are dragging is never redrawn under your finger. */
+function drawPeek() {
+  if (cellEls.length !== N * N) return;
+  for (let k = 0; k < N * N; k++) {
+    const d = cellEls[k], old = d.querySelector('.t.peek');
+    const want = peekKeys.has(k) && !myTurn() && !board[Math.floor(k / N)][k % N] && !staged.has(k);
+    if (want && !old) d.append(tileEl('', false, 'peek'));
+    else if (!want && old) old.remove();
+  }
+}
+// On my turn, tell the host which squares I've laid tiles on (no letters), so others see I'm working on it
+function sharePeek() {
+  if (!myTurn()) { peekSent = ''; return; }
+  const sig = [...staged.keys()].sort((a, b) => a - b).join(',');
+  if (sig === peekSent) return;
+  peekSent = sig;
+  sendToHost({ t: 'peek', keys: sig ? sig.split(',').map(Number) : [] });
+}
 const placedList = () => [...staged].map(([k, s]) => ({ r: Math.floor(k / N), c: k % N, ch: s.ch, wild: s.wild }));
 
 /* Put a rack tile on a square (asks for a letter if it's a wildcard) */
@@ -1114,6 +1151,8 @@ function render() {
       d.append(te);
     }
   }
+  drawPeek();
+  sharePeek();
 
   // Preview line under the board
   const pv = $('preview');
@@ -1146,6 +1185,11 @@ function render() {
       te.dataset.id = t.id; rk.append(te);
     }
   }
+  if (drag && drag.moved) {
+    const n = drag.fromKey != null ? cellEls[drag.fromKey].querySelector('.t.staged') : rk.querySelector(`.t[data-id="${drag.id}"]`);
+    if (n) { n.style.opacity = '.3'; drag.src = n; }
+  }
+  document.querySelectorAll('body > .ghost').forEach(g => { if (!drag || g !== drag.ghost) g.remove(); });
   if (!myRack.length) rk.append(el('span', { className: 'empty', textContent: v.phase === 'playing' ? 'No tiles left' : 'Your tiles show up here' }));
 
   // Turn bar
@@ -1501,15 +1545,26 @@ function rulesEl() {
 /* ============================ INPUT =================================
    Drag tiles with mouse or finger, or tap a tile then tap a square. */
 let drag = null;
+// Ends a drag and cleans up the floating tile. Every way a drag can finish goes through here,
+// so a floating tile can never be left stuck on the screen.
+function endDrag() {
+  if (!drag) return;
+  if (drag.ghost) drag.ghost.remove();
+  drag.src.style.opacity = '';
+  document.querySelectorAll('.cell.drop').forEach(c => c.classList.remove('drop'));
+  drag = null;
+}
 document.addEventListener('pointerdown', e => {
   const t = e.target.closest('#rack .t, .cell .t.staged');
   if (!t || view.phase !== 'playing' || e.button > 0) return;
-  drag = { id: t.dataset.id, fromKey: t.dataset.k != null ? +t.dataset.k : null, x: e.clientX, y: e.clientY, moved: false, src: t };
+  endDrag();     // a second finger, or a drag whose release we never heard about (let go outside the game)
+  drag = { id: t.dataset.id, fromKey: t.dataset.k != null ? +t.dataset.k : null, x: e.clientX, y: e.clientY, moved: false, src: t, pid: e.pointerId };
   try { t.setPointerCapture(e.pointerId); } catch {}
   e.preventDefault();
 });
 document.addEventListener('pointermove', e => {
-  if (!drag) return;
+  if (!drag || e.pointerId !== drag.pid) return;
+  if (e.pointerType === 'mouse' && !(e.buttons & 1)) { endDrag(); return; }   // mouse button already let go
   if (!drag.moved && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 8) return;
   if (swapMode) return;
   if (!drag.moved) {
@@ -1527,11 +1582,8 @@ document.addEventListener('pointermove', e => {
   if (cell && !board[Math.floor(cell.dataset.k / N)][cell.dataset.k % N]) cell.classList.add('drop');
 });
 document.addEventListener('pointerup', async e => {
-  if (!drag) return;
-  const d = drag; drag = null;
-  document.querySelectorAll('.cell.drop').forEach(c => c.classList.remove('drop'));
-  if (d.ghost) d.ghost.remove();
-  d.src.style.opacity = '';
+  if (!drag || e.pointerId !== drag.pid) return;
+  const d = drag; endDrag();
   if (!d.moved) {                       // a tap
     if (d.fromKey != null) { unstage(d.fromKey); render(); return; }
     if (swapMode) {
@@ -1555,7 +1607,9 @@ document.addEventListener('pointerup', async e => {
   }
   render();
 });
-document.addEventListener('pointercancel', () => { if (drag) { if (drag.ghost) drag.ghost.remove(); drag.src.style.opacity = ''; drag = null; } });
+document.addEventListener('pointercancel', e => { if (drag && e.pointerId === drag.pid) endDrag(); });
+addEventListener('blur', endDrag);
+document.addEventListener('visibilitychange', () => { if (document.hidden) endDrag(); });
 
 // Tapping a square: place the selected tile, or put the typing cursor there
 $('board').addEventListener('click', e => {
