@@ -95,7 +95,8 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #c79b
 .x{width:36px;height:36px;border-radius:8px;color:var(--soft);font-size:16px}.x:hover{background:var(--raised);color:var(--head)}
 .mnote{margin:0 18px 8px;color:var(--soft);font-size:13px}
 .mtop{position:sticky;top:0;z-index:2;background:var(--bg);padding-bottom:8px}.mtop .mhead{position:static}
-.ltabs{margin:0 14px}.ltabs button{flex:1}#listModal .mbox{height:86vh}
+.ltabs{margin:0 14px}.ltabs button{flex:1}
+@media(max-width:600px){.ltabs{margin:0 8px}.ltabs button{flex:1 1 auto;padding:5px 4px;font-size:12.5px}}#listModal .mbox{height:86vh}
 .grp.gap:first-child{display:none}
 .albums{padding:0 10px 14px}
 .alb{background:var(--panel);border-radius:10px;padding:10px 8px 6px;margin-top:10px}
@@ -219,7 +220,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #c79b
 <div class="modal" id="listModal" hidden role="dialog" aria-modal="true" aria-labelledby="listTitle"><div class="mbox">
   <div class="mtop"><div class="mhead"><h2 id="listTitle">Gweeban Music</h2><button class="x" id="listClose" aria-label="Close">✕</button></div>
   <p class="mnote" id="listNote"></p>
-  <div class="modes ltabs" id="ltabs" role="tablist" aria-label="Music sections"><button type="button" role="tab" data-lt="wong" class="on">Wong</button><button type="button" role="tab" data-lt="gweeban">Gweeban</button><button type="button" role="tab" data-lt="noai">No'ai</button><button type="button" role="tab" data-lt="greg">Greg</button></div></div>
+  <div class="modes ltabs" id="ltabs" role="tablist" aria-label="Music sections"><button type="button" role="tab" data-lt="wong" class="on">Wong</button><button type="button" role="tab" data-lt="gweeban">Gweeban</button><button type="button" role="tab" data-lt="noai">No'ai</button><button type="button" role="tab" data-lt="greg">Greg</button><button type="button" role="tab" data-lt="tonkor">Tonkor56</button></div></div>
   <div class="lp" id="lp" hidden><button type="button" class="lpbtn" id="lpPlay" aria-label="Play or pause"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5l11 7-11 7z"/></svg></button><div class="lpmid"><div class="lptop"><b id="lpTitle"></b><span id="lpTime">0:00 / 0:00</span></div><input type="range" id="lpSeek" min="0" max="1000" value="0" step="1" aria-label="Seek through the song"></div><button type="button" class="lpx" id="lpStop" aria-label="Stop">✕</button></div>
   <div class="albums" id="albums"></div>
 </div></div>
@@ -332,16 +333,17 @@ const SONGS=[
  {t:"The Third World Premier",album:"World Premiers",file:"greg-third-world-premier",greg:true,by:"Greg",alt:["the 3rd world premier"]},
  {t:"The Fourth World Premier",album:"World Premiers",file:"greg-fourth-world-premier",greg:true,by:"Greg",alt:["the 4th world premier"]},
  {t:"The Fifth World Premier",album:"World Premiers",file:"greg-fifth-world-premier",greg:true,by:"Greg",alt:["the 5th world premier"]},
- {t:"Lil Washington",album:"Greg Singles",file:"greg-lil-washington",greg:true,by:"Greg",cover:"greg-world-premiers"}
+ {t:"Lil Washington",album:"Greg Singles",file:"greg-lil-washington",greg:true,by:"Greg",cover:"greg-world-premiers"},
+ {t:"SolemnFresh",album:"Tonkor56 Singles",file:"tonkor56-solemnfresh",tonkor:true,by:"Tonkor56",cover:"tonkor56-solemnfresh",alt:["solemn fresh"]}
 ];
 // [album, small label, group, name shown in the song list (if different)]
-const ALBUMS=[["Nolymoly","2026 album","spotify"],["Mr Lagoon's Croon","EP","spotify"],["Singles","","spotify"],["Wong Archive","","archive","Loose tracks"],["Frame Perfect","Album","archive"],["We Can All Craft Together","Album","noai"],["No'ai Singles","","noai","Singles"],["Gweeba Ave","","gweeba"],["???","","secret"],["World Premiers","Album","greg"],["Greg Singles","","greg","Singles"]];
+const ALBUMS=[["Nolymoly","2026 album","spotify"],["Mr Lagoon's Croon","EP","spotify"],["Singles","","spotify"],["Wong Archive","","archive","Loose tracks"],["Frame Perfect","Album","archive"],["We Can All Craft Together","Album","noai"],["No'ai Singles","","noai","Singles"],["Gweeba Ave","","gweeba"],["???","","secret"],["World Premiers","Album","greg"],["Greg Singles","","greg","Singles"],["Tonkor56 Singles","","tonkor","Singles"]];
 // Group headings in the song list. Groups without a title just start a new block.
 const ALBUM_COVER={"World Premiers":"greg-world-premiers","Nolymoly":"nolymoly","Mr Lagoon's Croon":"mr-lagoons-croon","We Can All Craft Together":"we-can-all-craft-together"};
 const SINGLE_COVERS=["polygonal-tragedy","flour-tiles","bisco","plywood","grok","euphoric-acres","morphic-glass","js-epiphany"];
 const covImg=(c,cls)=>`<img class="${cls}" src="assets/covers/${c}.webp" alt="" loading="lazy" draggable="false">`;
 const songCov=x=>x.cover?covImg(x.cover,'scov'):x.album==='Singles'&&SINGLE_COVERS.includes(x.file)?covImg(x.file,'scov'):'';
-const GROUPS={spotify:["On Spotify","Wong's released music. The Daily picks from these."],archive:["Wong Archive","Unreleased Wong. Practice only, with Wong mode on."],noai:["No'ai","Music by No'ai. Practice only, and off until you turn it on in Choose Practice songs."],gweeba:null,secret:null,greg:["Greg","Music by Greg. Practice only, and off until you turn it on in Choose Practice songs."]};
+const GROUPS={spotify:["On Spotify","Wong's released music. The Daily picks from these."],archive:["Wong Archive","Unreleased Wong. Practice only, with Wong mode on."],noai:["No'ai","Music by No'ai. Practice only, and off until you turn it on in Choose Practice songs."],gweeba:null,secret:null,greg:["Greg","Music by Greg. Practice only, and off until you turn it on in Choose Practice songs."],tonkor:["Tonkor56","Music by Tonkor56. Practice only, and off until you turn it on in Choose Practice songs."]};
 const CLIPS=[1,2,4,7,11,16];       // seconds unlocked per try
 const MAX=CLIPS[CLIPS.length-1];
 /* ================================== */
@@ -366,14 +368,14 @@ let pstats=Object.assign({played:0,won:0,streak:0,best:0,dist:[0,0,0,0,0,0]},sto
 const curStats=()=>mode==='daily'?stats:pstats;
 const au=new Audio();au.preload='metadata';let stopT=0,raf=0;
 
-function pickDaily(){const d=today(),pool=PLAY.filter(s=>!s.wongMode&&!s.noai&&!s.greg&&(!s.since||s.since<=d)&&!(s.bonus&&d>='2026-12-05'));/* Gweeba Ave songs left the Daily from Dec 5, so Dec 4's song stays the same */return pool[Math.floor(seeded('wongdle-'+d)*pool.length)]}
+function pickDaily(){const d=today(),pool=PLAY.filter(s=>!s.wongMode&&!s.noai&&!s.greg&&!s.tonkor&&(!s.since||s.since<=d)&&!(s.bonus&&d>='2026-12-05'));/* Gweeba Ave songs left the Daily from Dec 5, so Dec 4's song stays the same */return pool[Math.floor(seeded('wongdle-'+d)*pool.length)]}
 // Wong mode: songs marked wongMode:true only join the Practice pool while the Wong mode switch is on.
 const HAS_WONG_MODE=SONGS.some(s=>s.wongMode);
 const wongModeOn=()=>{if(!HAS_WONG_MODE)return false;try{return localStorage.getItem('wongdle-wong-mode')==='1'}catch(e){return false}};
 // Practice song picks: unchecked songs never come up in Practice. Wong mode songs start unchecked.
 const PICK_KEY='wongdle-practice-songs';
 const picks=()=>{try{return JSON.parse(localStorage.getItem(PICK_KEY))||{}}catch(e){return {}}};
-const defaultPick=s=>s.noai||s.greg?false:s.wongMode?wongModeOn():(s.bonus?secretsOn():true);
+const defaultPick=s=>s.noai||s.greg||s.tonkor?false:s.wongMode?wongModeOn():(s.bonus?secretsOn():true);
 const inPool=s=>{const v=picks()[s.t];return typeof v==='boolean'?v:defaultPick(s)};
 function setPick(list,on){const p=picks();for(const s of list)p[s.t]=on;try{localStorage.setItem(PICK_KEY,JSON.stringify(p))}catch(e){}}
 const secretsOn=()=>{try{return localStorage.getItem('wongdle-no-secrets')!=='1'}catch(e){return true}};
@@ -536,7 +538,7 @@ $('copy').onclick=async()=>{const sq=CLIPS.map((_,i)=>{const g=guesses[i];return
   const txt=`sWongdle${mode==='daily'?' '+today():''} ${won?guesses.length:'X'}/${CLIPS.length}\n${sq}`;
   try{await navigator.clipboard.writeText(txt);$('copy').textContent='Copied'}catch(e){$('copy').textContent='Copy blocked'}setTimeout(()=>$('copy').textContent='Copy result',1500)};
 /* song list */
-const TAB_OF={spotify:'wong',archive:'wong',gweeba:'gweeban',secret:'gweeban',noai:'noai',greg:'greg'};let listTab='wong';
+const TAB_OF={spotify:'wong',archive:'wong',gweeba:'gweeban',secret:'gweeban',noai:'noai',greg:'greg',tonkor:'tonkor'};let listTab='wong';
 $('ltabs').addEventListener('click',e=>{const b=e.target.closest('button[data-lt]');if(!b||b.dataset.lt===listTab)return;listTab=b.dataset.lt;renderList();const mb=$('listModal').querySelector('.mbox');if(mb)mb.scrollTop=0;document.querySelectorAll('#albums input[data-mixed]').forEach(i=>i.indeterminate=true)});
 function renderList(){
   const pk=listPicking&&mode==='practice';lpOn=!pk&&mode==='practice';$('listTitle').textContent=pk?'Choose Practice songs':'Gweeban Music';$('listNote').textContent=pk?'Uncheck songs to keep them out of Practice.':(done?'Every song in sWongdle.':'Tap a song to put it in your guess box.');$('listModal').classList.toggle('picking',pk);const got=secretFound();
