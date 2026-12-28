@@ -984,7 +984,7 @@ function render() {
 function inviteLink() {
   // Points at the hub page, which opens Gwibble with this room code filled in
   let hub = location.origin + location.pathname.replace(/gwibble\/(index\.html)?$/, '');
-  try { if (EMBEDDED) hub = window.parent.location.origin + window.parent.location.pathname; } catch {}
+  try { if (EMBEDDED) hub = window.parent.location.origin + window.parent.location.pathname.replace(/[^\/]*\.html$/, ''); } catch {}
   return hub + '#gwibble-' + roomCode;
 }
 

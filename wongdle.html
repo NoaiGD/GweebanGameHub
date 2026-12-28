@@ -349,7 +349,7 @@ const ALBUM_COVER={"World Premiers":"greg-world-premiers","Frame Perfect":"frame
 const SINGLE_COVERS=["polygonal-tragedy","flour-tiles","bisco","plywood","grok","euphoric-acres","morphic-glass","js-epiphany"];
 const covImg=(c,cls)=>`<img class="${cls}" src="assets/covers/${c}.webp" alt="" loading="lazy" draggable="false">`;
 const songCov=x=>x.cover?covImg(x.cover,'scov'):x.album==='Singles'&&SINGLE_COVERS.includes(x.file)?covImg(x.file,'scov'):'';
-const GROUPS={spotify:["On Spotify","Wong's released music. The Daily picks from these."],archive:["Wong Archive","Unreleased Wong. Practice only, with Wong mode on."],noai:["No'ai","Music by No'ai. Practice only, and off until you turn it on in Choose Practice songs."],gweeba:null,secret:null,greg:["Greg","Music by Greg. Practice only, and off until you turn it on in Choose Practice songs."],tonkor:["Tonkor56","Music by Tonkor56. Practice only, and off until you turn it on in Choose Practice songs."],brotater:["BroTater Tot","Music by BroTater Tot. Practice only, and off until you turn it on in Choose Practice songs."]};
+const GROUPS={spotify:["On Spotify","Wong's released music. The Daily picks from these."],archive:["Wong Archive","Unreleased Wong. Practice only, and off until you turn it on in Choose Practice songs."],noai:["No'ai","Music by No'ai. Practice only, and off until you turn it on in Choose Practice songs."],gweeba:null,secret:null,greg:["Greg","Music by Greg. Practice only, and off until you turn it on in Choose Practice songs."],tonkor:["Tonkor56","Music by Tonkor56. Practice only, and off until you turn it on in Choose Practice songs."],brotater:["BroTater Tot","Music by BroTater Tot. Practice only, and off until you turn it on in Choose Practice songs."]};
 const CLIPS=[1,2,4,7,11,16];       // seconds unlocked per try
 const MAX=CLIPS[CLIPS.length-1];
 /* ================================== */
@@ -367,6 +367,7 @@ const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMon
 function seeded(seed){let h=1779033703;for(const c of seed)h=Math.imul(h^c.charCodeAt(0),3432918353),h=h<<13|h>>>19;h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);return((h^=h>>>16)>>>0)/4294967296}
 const fmt=s=>`0:${String(Math.floor(s)).padStart(2,'0')}`;
 
+let dayKey='',staleShown=false;   // the day the Daily on screen belongs to
 let mode='daily',song=null,off=0,offReady=Promise.resolve(),rnd=0,cursedOn=false,guesses=[],done=false,won=false,sel=-1,lastPractice=null;
 let stats=Object.assign({played:0,won:0,streak:0,best:0,dist:[0,0,0,0,0,0]},store.get('wongdle-stats',{}));
 /* Practice keeps its own stats, separate from the Daily */
@@ -387,15 +388,24 @@ function setPick(list,on){const p=picks();for(const s of list)p[s.t]=on;try{loca
 const secretsOn=()=>{try{return localStorage.getItem('wongdle-no-secrets')!=='1'}catch(e){return true}};
 function pickPractice(){let pool=PLAY.filter(inPool);if(!pool.length)pool=PLAY.filter(s=>!s.wongMode);let s;do{s=pool[Math.floor(Math.random()*pool.length)]}while(pool.length>1&&s===lastPractice);lastPractice=s;return s}
 function load(){
-  stopClip();
-  if(mode==='daily'){song=pickDaily();const sv=store.get('wongdle-daily',{});if(sv.date===today()&&sv.song===song.t){guesses=sv.guesses||[];done=!!sv.done;won=!!sv.won}else{guesses=[];done=false;won=false}}
+  stopClip();dayKey=today();staleShown=false;
+  if(mode==='daily'){song=pickDaily();const sv=store.get('wongdle-daily',{});if(sv.date===dayKey&&sv.song===song.t){guesses=sv.guesses||[];done=!!sv.done;won=!!sv.won}else{guesses=[];done=false;won=false}}
   else{song=pickPractice();guesses=[];done=false;won=false}
   au.src='assets/music/'+song.file+'.mp3';off=0;
-  rnd=mode==='daily'?seeded('wongdle-offset-'+today()):Math.random();
+  rnd=mode==='daily'?seeded('wongdle-offset-'+dayKey):Math.random();
   prepare();
   $('gIn').value='';sel=-1;$('sugg').hidden=true;render();
 }
-function saveDaily(){if(mode==='daily')store.set('wongdle-daily',{date:today(),song:song.t,guesses,done,won})}
+// The Daily on screen is from an earlier day (the tab was left open past midnight)
+const isStale=()=>mode==='daily'&&dayKey!==today();
+// Coming back to the game loads today's song. While the page stays in view, an untouched puzzle also swaps by itself,
+// but one you're partway through or have just finished stays put.
+function rollDay(back){
+  if(!isStale()||playing)return;
+  if(back||(!guesses.length&&!done))load();
+  else if(done&&!staleShown){staleShown=true;render()}
+}
+function saveDaily(){if(mode==='daily')store.set('wongdle-daily',{date:dayKey,song:song.t,guesses,done,won})}
 const unlocked=()=>done?MAX:CLIPS[Math.min(guesses.length,CLIPS.length-1)];
 function render(){
   const n=guesses.length;
@@ -418,12 +428,12 @@ function render(){
     $('endTitle').textContent=won?`Got it in ${n} ${n===1?'try':'tries'}`:'Out of tries';
     $('endSong').textContent=song.t;$('endBy').textContent=song.by||'Wong';
     $('squares').innerHTML=CLIPS.map((_,i)=>{const g=guesses[i];return `<b class="${!g?'':g.ok?'g':g.skip?'s':'r'}"></b>`}).join('');
-    $('next').hidden=mode!=='practice';
+    $('next').hidden=mode!=='practice'&&!isStale();$('next').textContent=mode==='practice'?'Next song':"Play today's sWongdle";
   }
   showUncursed();
   $('mDaily').classList.toggle('on',mode==='daily');$('mPractice').classList.toggle('on',mode==='practice');$('pickBtn').hidden=mode!=='practice';
   renderStats();
-  $('note').textContent=mode==='daily'?(done?'A new sWongdle drops at midnight.':'One song a day, the same for everyone.'):'Practice mode: endless random songs, with their own stats.';
+  $('note').textContent=mode==='daily'?(isStale()?"This is an earlier day's sWongdle. Today's is ready.":done?'A new sWongdle drops at midnight.':'One song a day, the same for everyone.'):'Practice mode: endless random songs, with their own stats.';
 }
 function renderStats(){
   const stats=curStats();
@@ -438,7 +448,7 @@ function finish(w){
   {const n=guesses.length,sk=guesses.filter(g=>g.skip).length,wr=guesses.filter(g=>!g.skip&&!g.ok).length,p=mode==='daily'?'daily':'practice';
    const o={add:{[p+'_played']:1,guesses:n-sk,wrong:wr,skips:sk},streak:[{k:p+'_streak',b:p+'_best_streak',win:w}]};
    if(w){o.add[p+'_won']=1;o.add[p+'_dist.'+n]=1;o.union={songs:[song.t]};if(song.secret)o.union.secrets=[song.t];if(isDeep())o.add.cursed_wins=1}
-   if(mode==='daily')o.guard={last_daily:today()};
+   if(mode==='daily')o.guard={last_daily:dayKey};
    gpT(o)}
   saveDaily();render();
 }
@@ -467,12 +477,15 @@ function prepare(){
   });
 }
 let segRate=1;const now=()=>segKind==='rev'?((getCtx().currentTime-segStart)*segRate+segFrom):au.currentTime;
-function stopAll(){clearTimeout(stopT);cancelAnimationFrame(raf);playing=false;au.pause();if(src){try{src.onended=null;src.stop()}catch(e){}src=null}}
+let segTok=0;   // goes up whenever sound stops, so a play that was still loading can't start late
+function stopAll(){segTok++;clearTimeout(stopT);cancelAnimationFrame(raf);playing=false;au.pause();if(src){try{src.onended=null;src.stop()}catch(e){}src=null}}
+// from=null means the clip's own starting point, which is only known once the song has loaded
 function playSeg(from,len,onStart){
-  stopAll();
+  stopAll();const tok=segTok;
   return offReady.then(()=>{
-    if(cursedOn&&revBuf){const c=getCtx();return c.resume().then(()=>{src=c.createBufferSource();src.buffer=revBuf;segRate=rate();src.playbackRate.value=segRate;src.connect(c.destination);segKind='rev';segFrom=from;segStart=c.currentTime;src.start(0,from,len||undefined);playing=true;src.onended=()=>{playing=false;onEnd()};onStart()})}
-    segKind='au';setRate();try{au.currentTime=from}catch(e){}return au.play().then(()=>{playing=true;onStart()});
+    if(tok!==segTok)return;if(from==null)from=off;
+    if(cursedOn&&revBuf){const c=getCtx();return c.resume().then(()=>{if(tok!==segTok)return;src=c.createBufferSource();src.buffer=revBuf;segRate=rate();src.playbackRate.value=segRate;if(!revGain){revGain=c.createGain();revGain.connect(c.destination)}revGain.gain.value=(gMuted?0:gVol)/100;src.connect(revGain);segKind='rev';segFrom=from;segStart=c.currentTime;src.start(0,from,len||undefined);playing=true;src.onended=()=>{playing=false;onEnd()};onStart()})}
+    segKind='au';setRate();try{au.currentTime=from}catch(e){}return au.play().then(()=>{if(tok!==segTok)return;playing=true;onStart()});
   }).catch(()=>{});
 }
 let onEnd=()=>{};
@@ -481,7 +494,7 @@ function playClip(){
   if(playing){stopClip();return}
   if(typeof lpStop==='function'&&lpFile)lpStop();
   const lim=done?MAX:unlocked();onEnd=stopClip;
-  playSeg(off,lim,()=>{$('icoPlay').style.display='none';$('icoStop').style.display='';
+  playSeg(null,lim,()=>{$('icoPlay').style.display='none';$('icoStop').style.display='';
     const tick=()=>{const t=now()-off;$('fill').style.width=Math.min(100,t/MAX*100)+'%';$('tNow').textContent=fmt(Math.max(0,t));if(t>=lim){stopClip();return}raf=requestAnimationFrame(tick)};raf=requestAnimationFrame(tick);
     stopT=setTimeout(stopClip,lim*1000/rate()+400)});
 }
@@ -506,8 +519,9 @@ function deepUI(m){const on=isDeep();const b=$('deep');b.classList.toggle('on',o
 const zolanHorn=new Audio('assets/sfx/fof-horn.mp3');zolanHorn.preload='auto';zolanHorn.volume=0.8;
 /* Game volume for the clips and the horn (separate from the hub's soundtrack), saved in this browser */
 const VOLKEY='wongdle-volume',V_ON='<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',V_OFF='<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9l5 6M21 9l-5 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
-let gVol=100,gMuted=false;try{const v=JSON.parse(localStorage.getItem(VOLKEY));if(v){gVol=Math.max(0,Math.min(100,+v.v||0));gMuted=!!v.m}}catch(e){}
-function applyVol(){const shown=gMuted?0:gVol,v=shown/100;au.volume=v;zolanHorn.volume=0.8*v;
+let gVol=100,gMuted=false,revGain=null;const volAlso=[];   // volAlso: other players that follow the slider
+try{const v=JSON.parse(localStorage.getItem(VOLKEY));if(v){gVol=Math.max(0,Math.min(100,+v.v||0));gMuted=!!v.m}}catch(e){}
+function applyVol(){const shown=gMuted?0:gVol,v=shown/100;au.volume=v;zolanHorn.volume=0.8*v;if(revGain)revGain.gain.value=v;volAlso.forEach(a=>a.volume=v);
  $('gVol').value=shown;$('gVol').style.setProperty('--fill',shown+'%');$('gVolTxt').textContent=shown+'%';$('gMute').innerHTML=shown?V_ON:V_OFF;
  try{localStorage.setItem(VOLKEY,JSON.stringify({v:gVol,m:gMuted}))}catch(e){}}
 $('gVol').addEventListener('input',e=>{gVol=+e.target.value;gMuted=false;applyVol()});
@@ -521,14 +535,14 @@ au.addEventListener('ended',()=>{if(segKind==='au')stopClip()});
 function suggest(){
   const q=norm($('gIn').value);const box=$('sugg');
   if(!q){box.hidden=true;sel=-1;return}
-  const hits=SONGS.filter(s=>(!s.secret||secretFound(s.t))&&norm(s.t).includes(q)).slice(0,6);
+  const hits=SONGS.filter(s=>(!s.secret||secretFound(s.t))&&(norm(s.t).includes(q)||(s.alt||[]).some(a=>norm(a).includes(q)))).slice(0,6);
   if(!hits.length){box.hidden=true;sel=-1;return}
   sel=Math.min(sel,hits.length-1);
   box.innerHTML=hits.map((s,i)=>`<button type="button" class="${i===sel?'act':''}" data-t="${esc(s.t)}">${esc(s.t)}<small>${esc(s.by||'Wong')}</small></button>`).join('');
   box.hidden=false;
 }
 $('gIn').addEventListener('input',()=>{sel=-1;suggest()});
-$('gIn').addEventListener('keydown',e=>{const items=[...$('sugg').querySelectorAll('button')];
+$('gIn').addEventListener('keydown',e=>{const items=$('sugg').hidden?[]:[...$('sugg').querySelectorAll('button')];   // only what's on screen
   if(e.key==='ArrowDown'&&items.length){e.preventDefault();sel=(sel+1)%items.length;suggest()}
   else if(e.key==='ArrowUp'&&items.length){e.preventDefault();sel=(sel-1+items.length)%items.length;suggest()}
   else if(e.key==='Enter'){e.preventDefault();if(sel>=0&&items[sel])guess(items[sel].dataset.t);else if(items.length===1)guess(items[0].dataset.t);else guess($('gIn').value)}
@@ -541,7 +555,7 @@ $('next').onclick=()=>load();
 $('mDaily').onclick=()=>{mode='daily';load()};
 $('mPractice').onclick=()=>{mode='practice';load()};
 $('copy').onclick=async()=>{const sq=CLIPS.map((_,i)=>{const g=guesses[i];return !g?'⬛':g.ok?'🟩':g.skip?'⬜':'🟥'}).join('');
-  const txt=`sWongdle${mode==='daily'?' '+today():''} ${won?guesses.length:'X'}/${CLIPS.length}\n${sq}`;
+  const txt=`sWongdle${mode==='daily'?' '+dayKey:''} ${won?guesses.length:'X'}/${CLIPS.length}\n${sq}`;
   try{await navigator.clipboard.writeText(txt);$('copy').textContent='Copied'}catch(e){$('copy').textContent='Copy blocked'}setTimeout(()=>$('copy').textContent='Copy result',1500)};
 /* song list */
 const TAB_OF={spotify:'wong',archive:'wong',gweeba:'gweeban',secret:'gweeban',noai:'noai',greg:'greg',tonkor:'tonkor',brotater:'brotater'};let listTab='wong';
@@ -555,7 +569,7 @@ $('albums').addEventListener('change',e=>{const c=e.target;let list=null;if(c.da
 let listPicking=false;
 /* Practice-only song player inside the Music list */
 const mmss=t=>{t=Math.max(0,Math.floor(t||0));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
-let lpOn=false,lpFile='',lpDrag=false;const lpa=new Audio();lpa.preload='metadata';
+let lpOn=false,lpFile='',lpDrag=false;const lpa=new Audio();lpa.preload='metadata';volAlso.push(lpa);applyVol();
 const LP_PLAY='<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5l11 7-11 7z"/></svg>',LP_PAUSE='<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
 function lpIcons(){$('lpPlay').innerHTML=lpa.paused?LP_PLAY:LP_PAUSE;document.querySelectorAll('#albums .pv').forEach(b=>{const me=b.dataset.pv===lpFile;b.classList.toggle('on',me);b.innerHTML=me&&!lpa.paused?LP_PAUSE:LP_PLAY})}
 function lpTime(){const d=lpa.duration;$('lpTime').textContent=mmss(lpa.currentTime||0)+' / '+(isFinite(d)?mmss(d):'0:00');if(!lpDrag)$('lpSeek').value=isFinite(d)&&d>0?Math.round(lpa.currentTime/d*1000):0;$('lpSeek').style.setProperty('--p',($('lpSeek').value/10)+'%')}
@@ -570,11 +584,13 @@ function openList(picking){listPicking=!!picking;renderList();$('listModal').hid
 $('pickBtn').onclick=()=>openList(true);
 $('listBtn').onclick=()=>openList(false);$('mDaily').addEventListener('click',()=>lpStop());
 $('listClose').onclick=()=>{$('listModal').hidden=true;lpStop()};
-$('listModal').addEventListener('click',e=>{if(e.target.id==='listModal'){$('listModal').hidden=true;lpStop();return}const pvb=e.target.closest('button[data-pv]');if(pvb){lpStart(pvb.dataset.pv,pvb.dataset.pt);return}const b=e.target.closest('button[data-t]');if(b&&!done){lpStop();$('gIn').value=b.dataset.t;$('listModal').hidden=true;$('gIn').focus();suggest()}});
+$('listModal').addEventListener('click',e=>{if(e.target.id==='listModal'){$('listModal').hidden=true;lpStop();return}const pvb=e.target.closest('button[data-pv]');if(pvb){lpStart(pvb.dataset.pv,pvb.dataset.pt);return}const b=e.target.closest('button[data-t]');if(b&&listPicking&&mode==='practice'){const c=b.closest('li').querySelector('input[data-pk]');if(c)c.click();return}if(b&&!done){lpStop();$('gIn').value=b.dataset.t;$('listModal').hidden=true;$('gIn').focus();suggest()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('listModal').hidden){$('listModal').hidden=true;lpStop()}});
 /* back link inside the hub */
 document.querySelectorAll('a[href="index.html"]').forEach(a=>a.addEventListener('click',e=>{if(window.parent!==window){e.preventDefault();stopClip();window.parent.postMessage('gweeba-home','*')}}));
-window.addEventListener('message',e=>{if(e.data==='wongdle-hide'){stopClip();lpStop()}else if(e.data==='wongdle-show'&&song&&isCursed()!==cursedOn){stopClip();prepare()}});
+window.addEventListener('message',e=>{if(e.data==='wongdle-hide'){stopClip();lpStop()}else if(e.data==='wongdle-show'&&song){rollDay(true);if(isCursed()!==cursedOn){stopClip();prepare()}}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&song)rollDay(true)});
+setInterval(()=>{if(song)rollDay(false)},20000);
 if(!PLAY.length){document.querySelector('.wrap').innerHTML='<p class="note">No songs yet. Add mp3 files to start sWongdle.</p>'}else load();
 }
 </script>

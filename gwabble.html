@@ -758,7 +758,7 @@ function hostHandle(from, m) {
       if (seat) {
         delete lastSeen[seat.id];
         seat.id = from; seat.away = false; seat.char = char;
-        logLine(`${name} is back.`);
+        logLine(`${esc(name)} is back.`);
         if (G.phase === 'playing' && G.players.filter(q => !q.away).length === 1) G.turn = G.players.indexOf(seat);
         broadcastState(); return;
       }
@@ -766,7 +766,7 @@ function hostHandle(from, m) {
       const np = { id: from, name, char, score: 0, rack: [], wilds: RULES.WILDS, away: false, best: null, jackpots: 0, combos: 0, words: 0 };
       G.players.push(np);
       if (G.phase === 'playing') draw(np);
-      logLine(`${name} joined.`);
+      logLine(`${esc(name)} joined.`);
       broadcastState();
       break;
     }
@@ -789,7 +789,7 @@ function hostHandle(from, m) {
       G.players.forEach(draw);
       G.turn = Math.floor(Math.random() * G.players.length);
       G.phase = 'playing';
-      logLine('Game started! ' + curPlayer().name + ' goes first.');
+      logLine('Game started! ' + esc(curPlayer().name) + ' goes first.');
       startTurn();
       break;
     }
@@ -1344,7 +1344,7 @@ function hostSettings(label) {
 function inviteLink() {
   // Points at the hub page, which opens Gwabble with this room code filled in
   let hub = location.origin + location.pathname.replace(/gwabble\.html$/, '');
-  try { if (EMBEDDED) hub = window.parent.location.origin + window.parent.location.pathname; } catch {}
+  try { if (EMBEDDED) hub = window.parent.location.origin + window.parent.location.pathname.replace(/[^\/]*\.html$/, ''); } catch {}
   return hub + '#gwabble-' + roomCode;
 }
 
