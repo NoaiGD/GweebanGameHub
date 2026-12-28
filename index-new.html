@@ -393,18 +393,13 @@ button.mem:hover{background:rgba(78,80,88,.3)}
 body.pfopen{overflow:hidden}
 @keyframes pfIn{from{opacity:0}to{opacity:1}}
 @media(max-width:600px){.pmodal{padding:0;place-items:stretch}.pbox{max-height:100vh;height:100%;border-radius:0;padding-top:16px}}
-/* ================= New look (index-new.html): Discord-style server layout =================
+/* ================= Discord-style server layout (the old home page is kept in index-old.html) =================
    Wide screens (1120px+): game icon rail on the left, channel list with the user panel, members always shown.
-   Narrower screens keep the old layout. Cards everywhere get "today" status chips. */
+   Narrower screens keep the old layout. Cards show who is playing right now. */
 .rail,.chan{display:none}
 .gstat{display:flex;flex-wrap:wrap;gap:6px}
 .gstat[hidden]{display:none}
 .chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;background:#2b2d31;border:1px solid #3f4147;font-size:12.5px;font-weight:600;color:#dbdee1;line-height:1.45;white-space:nowrap}
-.chip b{font-weight:700;font-variant-numeric:tabular-nums}
-.chip.ok{color:#5ee08c;border-color:#1f5134;background:#18271d}
-.chip.bad{color:#f28b82;border-color:#5c2323;background:#2a1717}
-.chip.new{color:#fee75c;border-color:#5c5217;background:#2a2713}
-.chip.dim{color:#949ba4;font-weight:500}
 .chip.live{color:#5ee08c}
 .chip .dot{width:8px;height:8px;border-radius:50%;background:#23a55a;box-shadow:0 0 0 0 rgba(35,165,90,.6);animation:svPulse 2s ease-out infinite}
 @keyframes svPulse{70%{box-shadow:0 0 0 6px rgba(35,165,90,0)}100%{box-shadow:0 0 0 0 rgba(35,165,90,0)}}
@@ -1657,13 +1652,10 @@ $('#toHome').onclick=()=>{if(curApp)closeGweeble();else home()};
 const relock=()=>{if(location.hash==='#lock-wong'){try{localStorage.removeItem(WONGKEY)}catch(e){}S.wongSession=false;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}return true}if(location.hash!=='#lock-dlc')return false;try{localStorage.removeItem(DLCKEY)}catch(e){}S.dlcSession=false;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}return true};relock();window.addEventListener('hashchange',()=>{if(relock())home()});
 if(location.hash==='#gweebillion')intro();else{home();if(location.hash==='#gweeble')openGweeble();else if(location.hash==='#wongdle')openApp('wongdle');else if(/^#gwibble(-[A-Za-z0-9]+)?$/.test(location.hash)){const c=location.hash.slice(9);openApp('gwibble',c?'#'+c:'')}else if(/^#gwabble(-[A-Za-z0-9]+)?$/.test(location.hash)){const c=location.hash.slice(9);openApp('gwabble',c?'#'+c:'')}}
 
-/* ================= New look (index-new.html): server layout, today's status, user panel ================= */
+/* ================= Server layout, who's playing on each card, user panel ================= */
 const SVQ=matchMedia('(min-width:1120px)');
 const SV_GAMES=[['gweebillion','Gweebillion'],['gweeble','Gweeble'],['wongdle','sWongdle'],['gwibble','Gwibble'],['gwabble','Gwabble']];
 const SV_GUEST='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" fill="#5865f2"/><circle cx="16" cy="12.5" r="5.5" fill="#fff"/><path d="M6 27c1.5-5.5 5.6-8 10-8s8.5 2.5 10 8z" fill="#fff"/></svg>');
-const svLS=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
-const svToday=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
-function svUntilMidnight(){const n=new Date(),m=new Date(n);m.setHours(24,0,0,0);const t=Math.max(0,m-n),h=Math.floor(t/36e5),mi=Math.floor(t%36e5/6e4);return h?`${h}h ${mi}m`:`${mi}m`}
 const svOnHome=()=>!!document.querySelector('#panel .home');
 const svWhere=()=>curApp?(curApp==='gweeble'?'gweeble':curApp):svOnHome()?(homeTab==='leaderboards'?'leaderboards':'home'):$('#topName').textContent==='Gweebillion'?'gweebillion':'';
 // who is playing what, from the "Who's online" connection
@@ -1699,17 +1691,12 @@ function svChan(){const c=$('#svChans');if(!c)return;const w=svWhere(),P=svPlayi
 function svUser(){const u=$('#svUser');if(!u)return;const m=GPok()&&GP.me();
  u.innerHTML=`<span class="mav"><img src="${m?charImg(m.avatar):SV_GUEST}" alt=""><i class="st ${m?'on':'off'}" aria-hidden="true"></i></span><span class="mtx"><span class="mnm">${m?esc(m.name):'Guest'}</span><small>${m?'Online · view profile':'Sign in or make a profile'}</small></span>`;
  u.setAttribute('aria-label',m?'Your profile':'Sign in or make a profile');u.onclick=()=>openProfile()}
-// "today" chips on the game cards
+// "playing now" label on the game cards
 const SV_CARDS={playGb:'gweebillion',playGw:'gweeble',playWd:'wongdle',playGwb:'gwibble',playGwa:'gwabble'};
 function svStatus(){const P=svPlaying();
  for(const [id,g] of Object.entries(SV_CARDS)){const b=document.getElementById(id);if(!b)continue;const card=b.closest('.game');if(!card)continue;
   let el=card.querySelector('.gstat');if(!el){el=document.createElement('div');el.className='gstat';b.before(el)}
   const chips=[];
-  if(g==='wongdle'){const d=svLS('wongdle-daily'),s=svLS('wongdle-stats')||{},done=d&&d.date===svToday()&&d.done;
-   chips.push(done?(d.won?`<span class="chip ok">✓ Today's song: got it in ${(d.guesses||[]).length}</span>`:`<span class="chip bad">✗ Today's song got away</span>`):`<span class="chip new">Today's song is waiting</span>`);
-   if(s.streak>0)chips.push(`<span class="chip">🔥 Streak: ${s.streak}</span>`);
-   chips.push(`<span class="chip dim">New song in&nbsp;<b data-svclock>${svUntilMidnight()}</b></span>`)}
-  if(g==='gweeble'){const f=svLS('father-found')||[],s=svLS('father-stats')||{};if(f.length||s.played)chips.push(`<span class="chip">${f.length} / 17 Fathers found</span>`);if(s.streak>0)chips.push(`<span class="chip">🔥 Streak: ${s.streak}</span>`)}
   const pl=P[g]||[];
   if(pl.length)chips.push(`<span class="chip live"><span class="dot"></span><span class="avs">${pl.slice(0,4).map(p=>`<img src="${svAv(p)}" alt="">`).join('')}</span>${pl.length} playing now</span>`);
   el.innerHTML=chips.join('');el.hidden=!chips.length}}
@@ -1726,8 +1713,6 @@ window.SV_READY=true;
 SVQ.addEventListener('change',svApply);
 new MutationObserver(()=>{svRail();svChan();svStatus()}).observe($('#panel'),{childList:true});
 window.addEventListener('message',e=>{if(e.data==='gweeba-home')setTimeout(()=>{svRail();svLive()},50)});
-addEventListener('focus',svStatus);
-setInterval(()=>{document.querySelectorAll('[data-svclock]').forEach(x=>x.textContent=svUntilMidnight());svStatus()},30000);
 svApply();
 }
 </script>
