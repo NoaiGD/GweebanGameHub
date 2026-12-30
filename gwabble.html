@@ -350,7 +350,8 @@ dialog .row{display:flex;justify-content:center;margin-top:12px}
 
 <script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
 <script src="assets/profile.js?v=13"></script>
-<script src="assets/rooms.js?v=1"></script>
+<script src="assets/rooms.js?v=2"></script>
+<script src="assets/wager.js?v=1"></script>
 <script>
 /* ============================ RULES =================================
    Everything about the board, tiles and scoring lives here.
@@ -722,7 +723,7 @@ async function joinRoom() {
 function hostGone() {
   if (view.phase === 'disconnected') return;
   view = { phase: 'disconnected', players: [] };
-  render();
+  render(); GWager.sync();
 }
 
 /* ============================ HOST LOGIC ============================
@@ -871,8 +872,13 @@ function hostHandle(from, m) {
       nextTurn();
       break;
     }
+    case 'wager': {                      // a player's profile, so their wager can be matched to them (assets/wager.js)
+      const id = GWager.clean(m.pid); if (!p || (id && G.players.some(q => q !== p && q.pid === id))) return;
+      p.pid = id; G.wagerTick = (G.wagerTick || 0) + 1; broadcastState(); break;
+    }
     case 'end': {
       if (from !== myId || G.phase !== 'playing') return;
+      if (GWager.live) return toast("There's a wager on this game, so it has to be played out.", 'err');
       logLine('The host ended the game.');
       endGame(null);
       break;
@@ -967,14 +973,14 @@ function hostLeave(id) {
 function broadcastState() {
   const cur = curPlayer();
   const pub = {
-    t: 'state', phase: G.phase, hostId: myId, settings: G.settings,
+    t: 'state', phase: G.phase, hostId: myId, settings: G.settings, wager: G.wager || null, wagerTick: G.wagerTick || 0,
     board: RULES.boardToStr(G.board), bag: G.bag.length, last: G.last, moveNo: G.moveNo,
     turnId: G.phase === 'playing' && cur ? cur.id : null,
     left: G.phase === 'playing' && G.endsAt ? Math.max(0, G.endsAt - Date.now()) : null,
     scoreless: G.scoreless, scorelessLimit: scorelessLimit(),
     peek: G.phase === 'playing' && cur && G.peek && G.peek.id === cur.id ? G.peek.keys.filter(k => !G.board[Math.floor(k / N)][k % N]) : [],
     log: G.log.slice(-60), results: G.results,
-    players: G.players.map(p => ({ id: p.id, name: p.name, char: p.char, score: p.score, tiles: p.rack.length, wilds: p.wilds,
+    players: G.players.map(p => ({ id: p.id, pid: p.pid || null, name: p.name, char: p.char, score: p.score, tiles: p.rack.length, wilds: p.wilds,
                                    away: p.away, best: p.best, jackpots: p.jackpots, combos: p.combos, bingos: p.bingos || 0 })),
   };
   // Each player gets the public state plus their own rack
@@ -1040,7 +1046,7 @@ function onState(m) {
     if (myTurn() && m.players.length > 1) { toast('Your turn!', 'mine'); try { navigator.vibrate && navigator.vibrate(80); } catch {} }
   }
   document.title = (myTurn() ? '▶ Your turn · ' : '') + GAME_TITLE;
-  render();
+  render(); GWager.sync();
 }
 
 // Keep the rack in the order the player arranged it, and add new tiles at the end
@@ -1257,7 +1263,7 @@ function renderOverlay() {
   if (v.phase === 'disconnected') {
     box.append(el('h2', { textContent: 'The host left the game.' }),
       el('p', { className: 'note', textContent: 'The game runs in the host\'s browser, so it ends when they close the page.' }),
-      el('button', { textContent: 'Back to the start', onclick: () => { location.hash = ''; location.reload(); } }));
+      el('button', { textContent: 'Back to the start', onclick: () => { location.hash = ''; location.reload(); } }), GWager.panel);
     return;
   }
   if (v.phase === 'lobby') {
@@ -1266,6 +1272,7 @@ function renderOverlay() {
     copy.onclick = () => { navigator.clipboard?.writeText(inviteLink()).catch(() => {}); copy.textContent = 'Copied!'; };
     box.append(copy, playerChips(v.players || []));
     if (isHost && window.GRooms) box.append(GRooms.picker());
+    if (isHost || v.wager) box.append(GWager.panel);
     if (isHost) box.append(...hostSettings('Start game'));
     else box.append(el('p', { className: 'note', textContent: 'Waiting for the host to start…' }), settingsSummary(v.settings));
     box.append(el('button', { className: 'sec leave', textContent: '← Leave room', onclick: leaveLobby }));
@@ -1276,6 +1283,7 @@ function renderOverlay() {
     box.append(el('h2', { className: 'gold', textContent: 'Game over!', style: 'font-size:34px' }));
     if (v.results && v.results.locked) box.append(el('p', { className: 'lockmsg', textContent: '🔒 The board is locked! No Gweeban word fits anywhere.' }));
     if (ranked[0]) box.append(el('img', { className: 'big', src: charSrc(ranked[0].char), alt: '' }));
+    box.append(GWager.panel);
     const ol = el('ol');
     const res = v.results || {}, leftById = Object.fromEntries((res.left || []).map(x => [x.id, x.left]));
     ranked.forEach((p, i) => {
@@ -1331,6 +1339,7 @@ function hostSettings(label) {
       start.disabled = false; start.textContent = n < 2 ? 'Start solo practice' : label;
       if (!ok) return;
     }
+    start.disabled = true; const go = await GWager.start(); start.disabled = false; if (!go) return;      // everyone's coins go in the pot first
     sendToHost({ t: 'start', settings: hostPrefs });
   };
   const classic = hostPrefs.mode === 'classic';
@@ -1759,6 +1768,16 @@ $('joinBtn').onclick = joinRoom;
 $('codeInput').addEventListener('keydown', e => { if (e.key === 'Enter') joinRoom(); });
 $('nameInput').addEventListener('keydown', e => { if (e.key === 'Enter') ($('codeInput').value ? joinRoom : createRoom)(); });
 buildLogo(); buildBoard(); applyProfile();
+// Wagers (assets/wager.js)
+GWager.init({
+  game: 'gwabble', host: () => isHost, send: sendToHost,
+  set: id => { if (G) { G.wager = id; broadcastState(); } },
+  onPaid: (r, text) => { if (view.phase === 'playing') toast(text + '. ' + (r.state === 'void' ? 'Everyone got their coins back.' : 'Someone was gone too long, so the pot was paid out.')); },
+  state: () => ({ phase: view.phase === 'gameover' ? 'over' : view.phase === 'disconnected' ? 'gone' : view.phase, wager: view.wager, wagerTick: view.wagerTick,
+    host: ((view.players || []).find(p => p.id === view.hostId) || {}).pid, players: (view.players || []).map(p => ({ pid: p.pid, name: p.name, score: p.score, away: p.away })) })
+});
+$('bagChip').after(GWager.chip); GWager.chip.classList.add('chip');
+
 // Open rooms on the start screen (assets/rooms.js)
 if (window.GRooms) GRooms.init({
   game: 'gwabble', slot: $('roomSlot'),

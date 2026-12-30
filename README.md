@@ -33,6 +33,7 @@ casino/           casino games (roulette, slots)
 assets/joe.js     reads Joe's lines
 assets/casino.js  the Gweebcoin wallet, shared by every casino game
 assets/sfx.js      sound effect switch, volume and player (no sounds in it yet)
+assets/wager.js    wagers on Gwibble, Gwabble and Gwibbage
 assets/rooms.js    the open rooms list on the start screens of Gwibble, Gwabble and Gwibbage
 assets/           images, plus all the music (assets/music), shared by every game
 ```

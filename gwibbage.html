@@ -323,7 +323,8 @@ button.cd.sel{transform:translateY(-14px);box-shadow:0 0 0 3px var(--accent),0 8
 
 <script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
 <script src="assets/profile.js?v=13"></script>
-<script src="assets/rooms.js?v=1"></script>
+<script src="assets/rooms.js?v=2"></script>
+<script src="assets/wager.js?v=1"></script>
 <script src="assets/sfx.js?v=2"></script>
 <script>
 /* ======================= CRIBBAGE RULES =============================
@@ -531,7 +532,7 @@ function joinRoom() {
   peer.on('error', e => fail(e.type === 'peer-unavailable' ? 'Room not found.' : "Couldn't connect (" + e.type + '). Try again.'));
   peer.on('disconnected', () => { if (peer && !peer.destroyed) peer.reconnect(); });
 }
-function hostGone() { if (view.phase === 'gone') return; view = Object.assign({}, view, { phase: 'gone' }); render(); }
+function hostGone() { if (view.phase === 'gone') return; view = Object.assign({}, view, { phase: 'gone' }); render(); GWager.sync(); }
 
 /* ============================ HOST LOGIC ============================
    The host's browser runs the real game. The other player sends moves and only ever receives cards they're allowed to see.
@@ -702,6 +703,10 @@ function hostHandle(from, m) {
     }
     case 'start': if (from === myId && G.seats.length === 2 && !G.seats[1].away && (G.phase === 'lobby' || G.phase === 'over')) startGame(); return;
     case 'leave': return hostLeave(from);
+    case 'wager': {                      // a player's profile, so their wager can be matched to them (assets/wager.js)
+      const id = GWager.clean(m.pid); if (id && G.seats.some((s, k) => k !== i && s.pid === id)) return;
+      G.seats[i].pid = id; G.wagerTick = (G.wagerTick || 0) + 1; return share();
+    }
   }
 }
 function hostJoin(from, m) {
@@ -722,18 +727,18 @@ function hostLeave(id) {
   if (G.seats[i].away) return;
   G.seats[i].away = true; note(i, 'lost connection'); sync();       // keep their seat and cards so they can rejoin
 }
-function sync() {
+function sync() { share(); schedule(); }
+function share() {                     // send everyone the state, without touching the timer
   const pub = {
-    t: 'state', phase: G.phase, solo, dealer: G.dealer, turn: G.turn, starter: G.starter, pile: G.pile, count: G.count, wait: G.wait, crib: G.crib.length,
+    t: 'state', phase: G.phase, solo, wager: G.wager || null, wagerTick: G.wagerTick || 0, dealer: G.dealer, turn: G.turn, starter: G.starter, pile: G.pile, count: G.count, wait: G.wait, crib: G.crib.length,
     cuts: G.phase === 'cutdeal' ? G.cuts : null, step: G.step, shows: G.shows, auto: !!G.auto, counting: G.counting, handNo: G.handNo, wins: G.wins, log: G.log,
     winner: G.phase === 'over' ? G.winner : null, skunk: G.phase === 'over' ? G.skunk : 0,
-    seats: G.seats.map(s => ({ name: s.name, char: s.char, bot: s.bot, away: s.away, score: s.score, prev: s.prev, tossed: !!s.tossed, ready: s.ready,
+    seats: G.seats.map(s => ({ name: s.name, pid: s.pid || null, char: s.char, bot: s.bot, away: s.away, score: s.score, prev: s.prev, tossed: !!s.tossed, ready: s.ready,
       n: G.phase === 'discard' ? s.hand.length : s.left.length, tally: s.tally })),
   };
   // Save before sending, so a game against the computer survives closing the page
   if (solo) { if (G.phase === 'over') store.del(SAVE_KEY); else store.set(SAVE_KEY, JSON.stringify(G)); }
   G.seats.forEach((s, i) => { if (!s.bot && !s.away) sendTo(s.id, Object.assign({}, pub, { me: i, hand: s.hand, left: s.left, tossed: s.tossed })); });
-  schedule();
 }
 
 /* ---- Against the computer ---- */
@@ -786,7 +791,7 @@ function onState(m) {
   if (m.phase === 'over' && prev !== 'over' && prev !== 'lobby') { statsOver(m); if (m.winner === m.me) confetti(90); }
   if (myPlay() && !wasMine && !m.solo) { try { navigator.vibrate && navigator.vibrate(60); } catch {} }
   document.title = (!m.solo && needsMe() ? '▶ Your turn · ' : '') + GAME_TITLE;
-  render();
+  render(); GWager.sync();
   pileSeen = m.pile.length; handSeen = m.handNo;
 }
 const iCount = () => view.phase === 'show' && !!view.counting && view.counting.s === view.me;
@@ -1027,13 +1032,14 @@ function render() {
   renderPoints();
   renderOverlay();
 }
+async function hostStart(e) { const b = e.target; if (!solo) { b.disabled = true; const go = await GWager.start(); b.disabled = false; if (!go) return; } sendToHost({ t: 'start' }); }      // with a wager, everyone's coins go in the pot first
 function renderOverlay() {
   const o = $('overlay'), v = view;
   const on = v.phase === 'gone' || (v.phase === 'lobby' && !!peer && !$('game').classList.contains('hidden')) || (v.phase === 'over' && !hideOver);
   o.classList.toggle('hidden', !on); if (!on) { o.replaceChildren(); return; }
   const box = el('div', { className: 'box' }); o.replaceChildren(box);
   if (v.phase === 'gone') {
-    box.append(el('h2', { textContent: 'The host left the game' }), el('p', { className: 'note', textContent: "The game runs in the host's browser, so it ends when they close the page." }), el('button', { textContent: 'Back to the start', onclick: backToStart }));
+    box.append(el('h2', { textContent: 'The host left the game' }), el('p', { className: 'note', textContent: "The game runs in the host's browser, so it ends when they close the page." }), el('button', { textContent: 'Back to the start', onclick: backToStart }), GWager.panel);
     return;
   }
   if (v.phase === 'lobby') {
@@ -1041,8 +1047,8 @@ function renderOverlay() {
     copy.onclick = async () => { try { await navigator.clipboard.writeText(inviteLink()); copy.textContent = 'Copied!'; } catch { copy.textContent = 'Couldn\'t copy. Share the code instead.'; } };
     const list = el('div', { className: 'plist' }, ...v.seats.map((s, i) => el('span', {}, el('img', { src: charSrc(s.char), alt: '' }), s.name + (i === v.me ? ' (you)' : ''))));
     box.append(el('h2', { textContent: 'Room code' }), el('div', { className: 'code', textContent: roomCode }), copy, list);
-    if (isHost) { const b = el('button', { className: 'good', textContent: 'Start game', onclick: () => sendToHost({ t: 'start' }) }); b.disabled = v.seats.length < 2; box.append(b, el('p', { className: 'note', textContent: v.seats.length < 2 ? 'Send the link or code to a friend. Gwibbage is for two players.' : 'Ready when you are.' }), el('div', { className: 'lbl', textContent: 'Counting hands' }), ...countPick()); if (window.GRooms) box.append(GRooms.picker()); }
-    else box.append(el('p', { className: 'note', textContent: v.auto ? 'Counting is automatic.' : 'Counting is manual, so you count your own hands.' }), el('p', { className: 'note', textContent: 'Waiting for the host to start…' }));
+    if (isHost) { const b = el('button', { className: 'good', textContent: 'Start game', onclick: hostStart }); b.disabled = v.seats.length < 2; box.append(b, el('p', { className: 'note', textContent: v.seats.length < 2 ? 'Send the link or code to a friend. Gwibbage is for two players.' : 'Ready when you are.' }), el('div', { className: 'lbl', textContent: 'Counting hands' }), ...countPick()); if (window.GRooms) box.append(GRooms.picker()); box.append(GWager.panel); }
+    else box.append(el('p', { className: 'note', textContent: v.auto ? 'Counting is automatic.' : 'Counting is manual, so you count your own hands.' }), el('p', { className: 'note', textContent: 'Waiting for the host to start…' }), GWager.panel);
     box.append(el('button', { className: 'sec', textContent: '← Leave room', onclick: leave }));
     return;
   }
@@ -1054,8 +1060,8 @@ function renderOverlay() {
   tb.append(el('tr', { className: 'tot' }, el('td', { textContent: 'Final score' }), ...two.map(s => el('td', { textContent: s.score }))));
   const row = el('div', { className: 'row' }, el('button', { className: 'sec', textContent: 'Look at the table', onclick: () => { hideOver = true; render(); } }));
   const gone = v.seats[opp()].away;
-  if (isHost) { const b = el('button', { className: 'good', textContent: 'Play again', onclick: () => sendToHost({ t: 'start' }) }); b.disabled = gone; row.append(b); }
-  box.append(tb, row);
+  if (isHost) { const b = el('button', { className: 'good', textContent: 'Play again', onclick: hostStart }); b.disabled = gone; row.append(b); }
+  box.append(tb); if (!v.solo) box.append(GWager.panel); box.append(row);
   if (gone) box.append(el('p', { className: 'note', textContent: `${v.seats[opp()].name} left.` }));
   else if (!isHost) box.append(el('p', { className: 'note', textContent: 'Waiting for the host to start another game…' }));
   else box.append(el('p', { className: 'note', textContent: `${won ? nmCap(1 - v.winner) + ' lost, so ' + (v.solo ? 'it' : 'they') : 'You lost, so you'} deal${won && v.solo ? 's' : ''} first next game.` }));
@@ -1160,7 +1166,7 @@ function showGame() {
 }
 function backToStart() { try { if (hostConn && hostConn.open) hostConn.send({ t: 'leave' }); } catch {} setTimeout(() => { try { if (peer) peer.destroy(); } catch {} try { history.replaceState(null, '', location.pathname + location.search); } catch {} location.reload(); }, 60); }
 function leave() {
-  if (!solo && view.phase !== 'lobby' && view.phase !== 'over' && !confirm(isHost ? 'Leave the game? This ends it for both of you.' : 'Leave the game? You can rejoin with the same name and room code.')) return;
+  if (!solo && view.phase !== 'lobby' && view.phase !== 'over' && !confirm((isHost ? 'Leave the game? This ends it for both of you.' : 'Leave the game? You can rejoin with the same name and room code.') + (GWager.live ? ' If you\'re gone for 3 minutes, you lose your wager.' : ''))) return;
   if (isHost && view.phase === 'lobby' && view.seats.length > 1 && !confirm('Leave the room? This closes it for your friend too.')) return;
   backToStart();      // a game against the computer is saved, so it can be picked up again
 }
@@ -1203,6 +1209,16 @@ $('nameInput').value = guestName();
 const codeFromHash = () => { if (!peer && !solo) { const c = location.hash.slice(1).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6); if (c) $('codeInput').value = c; } };
 codeFromHash(); addEventListener('hashchange', codeFromHash);
 $('soloBtn').onclick = () => startSolo(false);
+// Wagers (assets/wager.js). Only in rooms: never against the computer
+GWager.init({
+  game: 'gwibbage', two: true, host: () => isHost && !solo, send: m => { if (!solo) sendToHost(m); },
+  set: id => { if (G && !solo) { G.wager = id; share(); } },
+  onPaid: (r, text) => { if (!['over', 'lobby', 'gone'].includes(view.phase)) toast(text); },
+  state: () => ({ phase: ['lobby', 'over', 'gone'].includes(view.phase) ? view.phase : 'playing', wager: solo ? null : view.wager, wagerTick: view.wagerTick,
+    host: ((view.seats || [])[0] || {}).pid, players: solo ? [] : (view.seats || []).map(s => ({ pid: s.pid, name: s.name, score: s.score, away: s.away })) })
+});
+$('series').after(GWager.chip); GWager.chip.classList.add('chip');
+
 // Open rooms on the start screen (assets/rooms.js)
 if (window.GRooms) GRooms.init({
   game: 'gwibbage', slot: $('roomSlot'),

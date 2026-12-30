@@ -71,6 +71,7 @@
   function payload() {
     const i = hostInfo && hostInfo(); if (!i) return null;
     const p = { g: cfg.game, n: String(i.name || 'Player').slice(0, 20), a: i.char, p: i.players, m: i.max || 0, s: i.playing ? 1 : 0, f: i.full ? 1 : 0, o: open ? 1 : 0, w: (i.away || []).slice(0, 6) };
+    const b = window.GWager && GWager.label; if (b) p.b = b;      // the wager: ['pct' or 'coins', how much]
     if (open) p.c = i.code;            // a code-only room never sends its code
     return p;
   }
@@ -88,7 +89,7 @@
       const r = Array.isArray(arr) ? arr[arr.length - 1] : null;
       if (k === key || !r || r.g !== cfg.game || typeof r.n !== 'string' || !r.n.trim()) continue;
       const code = r.o && typeof r.c === 'string' && /^[A-Z0-9]{4,6}$/.test(r.c) ? r.c : '';
-      out.push({ k, name: r.n.slice(0, 20), char: r.a, n: Math.max(1, Math.min(99, +r.p | 0)), max: Math.max(0, Math.min(99, +r.m | 0)), playing: !!r.s, full: !!r.f, code, away: Array.isArray(r.w) ? r.w.filter(x => typeof x === 'string').slice(0, 6) : [] });
+      out.push({ k, name: r.n.slice(0, 20), char: r.a, n: Math.max(1, Math.min(99, +r.p | 0)), max: Math.max(0, Math.min(99, +r.m | 0)), playing: !!r.s, full: !!r.f, code, bet: Array.isArray(r.b) && +r.b[1] > 0 && +r.b[1] <= 1e9 ? (r.b[0] === 'pct' ? Math.min(100, r.b[1] | 0) + '% wager' : r.b[0] === 'coins' ? (r.b[1] | 0).toLocaleString('en-US') + ' coin wager' : '') : '', away: Array.isArray(r.w) ? r.w.filter(x => typeof x === 'string').slice(0, 6) : [] });
     }
     return out.sort((a, b) => a.full - b.full || a.playing - b.playing || !a.code - !b.code || a.name.localeCompare(b.name)).slice(0, 40);
   }
@@ -106,7 +107,7 @@
       else act = el('button', { type: 'button', className: 'rl-code', textContent: 'Enter code', onclick: () => { say(`Ask ${r.name} for the room code.`); cfg.askCode(); } });
       act.setAttribute('aria-label', `${act.textContent}: ${r.name}'s room`);
       body.append(el('div', { className: 'rl-row' }, el('img', { src: here + 'chars/' + (chars.includes(r.char) ? r.char : 'c01') + '.webp', alt: '' }),
-        el('div', {}, el('b', { textContent: r.name + "'s room" }), el('small', { textContent: `${r.playing ? 'Playing' : 'Waiting to start'}, ${count}` })), act));
+        el('div', {}, el('b', { textContent: r.name + "'s room" }), el('small', { textContent: `${r.playing ? 'Playing' : 'Waiting to start'}, ${count}${r.bet ? ', ' + r.bet : ''}` })), act));
     }
     const focus = document.activeElement && box.contains(document.activeElement) ? document.activeElement.getAttribute('aria-label') : null;
     box.replaceChildren(el('h2', { textContent: 'Open rooms' }), list.length ? body : el('p', { textContent: live ? "No rooms right now. Create one and it'll show up here for everyone." : failed ? "Couldn't load the room list. You can still join with a code." : 'Looking for rooms…' }));
