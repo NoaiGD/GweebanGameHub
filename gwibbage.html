@@ -198,6 +198,22 @@ button.cd.sel{transform:translateY(-14px);box-shadow:0 0 0 3px var(--accent),0 8
 #tools{display:flex;gap:8px}
 #tools button{flex:1;min-height:38px;font-size:14px}
 
+/* Points list: beside the table on wide screens, a tab everywhere else */
+#cheat{display:none}
+@media(min-width:1180px){#game{max-width:1400px}.layout{grid-template-columns:236px minmax(0,1fr) 280px}
+  #cheat{display:block;position:sticky;top:8px;padding:12px 14px;max-height:calc(100vh - 64px);overflow-y:auto}.inhub #cheat{max-height:calc(100vh - 128px)}
+  #ptsTab{display:none}}
+.pt{width:100%;border-collapse:collapse;font-size:14px;line-height:1.3}
+.pt thead th{font-size:13px;font-weight:700;color:var(--soft);padding:0 0 6px;text-align:right}
+.pt thead th:first-child{font-size:16px;color:var(--head);text-align:left}
+.pt tbody{border-top:1px solid var(--line)}
+.pt tbody th{text-align:left;font-weight:600;color:var(--ink);padding:6px 0}
+.pt td{width:46px;text-align:right;font-weight:800;color:var(--head);padding:6px 0;font-variant-numeric:tabular-nums}
+.pt td.nil{color:#6d6f78;font-weight:500}
+.pt td.sub{width:auto;text-align:left;font-weight:400;font-size:12.5px;color:var(--soft);padding:0 0 7px}
+.pt tr:has(+ tr) th,.pt tr:has(+ tr) td{padding-bottom:1px}
+.pt.playing .k1:not(.nil),.pt.counting .k2:not(.nil){color:#f5c542}
+
 /* Overlay */
 #overlay{position:fixed;inset:0;z-index:50;background:rgba(10,11,14,.78);display:flex;align-items:safe center;justify-content:center;padding:16px;overflow-y:auto}
 #overlay .box{background:var(--panel);border-radius:14px;padding:20px;width:min(440px,100%);display:flex;flex-direction:column;gap:12px;box-shadow:0 12px 40px rgba(0,0,0,.5);text-align:center}
@@ -281,6 +297,7 @@ button.cd.sel{transform:translateY(-14px);box-shadow:0 0 0 3px var(--accent),0 8
     <span class="chip" id="roomBox" title="Room code">Room <b id="roomChip"></b></span>
   </div>
   <div class="layout">
+    <aside class="card" id="cheat" aria-label="How points are earned"></aside>
     <section class="play">
       <div id="peg"></div>
       <div id="felt">
@@ -294,7 +311,7 @@ button.cd.sel{transform:translateY(-14px);box-shadow:0 0 0 3px var(--accent),0 8
     </section>
     <aside class="side">
       <div class="card tabs">
-        <div class="tabbar"><button data-tab="log" class="on">Game log</button><button data-tab="rules">How to play</button></div>
+        <div class="tabbar"><button data-tab="log" class="on">Game log</button><button data-tab="points" id="ptsTab">Points</button><button data-tab="rules">Rules</button></div>
         <div class="tabbody" id="tabBody"></div>
       </div>
       <div id="tools"><button class="sec hidden" id="autoBtn"></button><button class="sec" id="leaveBtn">Leave game</button></div>
@@ -1007,6 +1024,7 @@ function render() {
   const w = v.wins || [0, 0]; $('series').classList.toggle('hidden', !(ok && w[0] + w[1]));
   if (ok) $('series').textContent = `Games: you ${w[v.me]}, ${v.solo ? 'computer' : 'them'} ${w[opp()]}`;
   if (curTab === 'log') renderLog();
+  renderPoints();
   renderOverlay();
 }
 function renderOverlay() {
@@ -1046,7 +1064,7 @@ function renderOverlay() {
 
 /* ---------- Side panel ---------- */
 let curTab = 'log';
-document.querySelectorAll('.tabbar button').forEach(b => { b.onclick = () => { curTab = b.dataset.tab; document.querySelectorAll('.tabbar button').forEach(x => x.classList.toggle('on', x === b)); $('tabBody').replaceChildren(); $('tabBody').scrollTop = 0; if (curTab === 'log') renderLog(); else renderRules(); }; });
+document.querySelectorAll('.tabbar button').forEach(b => { b.onclick = () => { curTab = b.dataset.tab; document.querySelectorAll('.tabbar button').forEach(x => x.classList.toggle('on', x === b)); $('tabBody').replaceChildren(); $('tabBody').scrollTop = 0; if (curTab === 'log') renderLog(); else if (curTab === 'points') $('tabBody').append(pointsList()); else renderRules(); }; });
 function renderLog() {
   const body = $('tabBody'), end = body.scrollTop + body.clientHeight >= body.scrollHeight - 24;
   const ol = el('ul', { id: 'log' });
@@ -1058,15 +1076,40 @@ function renderLog() {
   }
   body.replaceChildren(ol); if (end) body.scrollTop = body.scrollHeight;
 }
+/* Every way to score, in one place: name, what it means, points while playing cards, points when counting hands */
+const POINTS = [
+  ['Fifteen', 'Cards that add up to 15', 2, 2],
+  ['Thirty-one', 'The count hits 31', 2, 0],
+  ['Pair', '', 2, 2], ['Three of a kind', '', 6, 6], ['Four of a kind', '', 12, 12],
+  ['Run of 3 or more', '1 point per card, any suits', '3+', '3+'],
+  ['Go or last card', "They can't play, or no cards are left", 1, 0],
+  ['Flush', "4 of one suit in your hand. Doesn't count in the crib", 0, 4],
+  ['Flush + starter', 'All 5 cards are one suit', 0, 5],
+  ['Nobs', "Your Jack matches the starter's suit", 0, 1],
+  ['Heels', 'The starter is a Jack. Dealer gets it', 2, 0]];
+function pointsList() {
+  const t = el('table', { className: 'pt' + (view.phase === 'peg' ? ' playing' : view.phase === 'show' ? ' counting' : '') });
+  t.append(el('thead', {}, el('tr', {}, el('th', { textContent: 'Points' }), el('th', { className: 'k1', textContent: 'Play' }), el('th', { className: 'k2', textContent: 'Count' }))));
+  const cell = (n, k) => el('td', { className: k + (n ? '' : ' nil'), textContent: n || '–' });
+  for (const [name, sub, p, c] of POINTS) {
+    t.append(el('tbody', {}, el('tr', {}, el('th', { scope: 'row', textContent: name }), cell(p, 'k1'), cell(c, 'k2')), sub ? el('tr', {}, el('td', { colSpan: 3, className: 'sub', textContent: sub })) : null));
+  }
+  return t;
+}
+let ptsFor = null;
+function renderPoints() {          // the column for what's happening now turns gold
+  const k = view.phase === 'peg' || view.phase === 'show' ? view.phase : ''; if (k === ptsFor) return; ptsFor = k;
+  const c = $('cheat'), y = c.scrollTop; c.replaceChildren(pointsList()); c.scrollTop = y;
+  if (curTab === 'points') { const b = $('tabBody'), z = b.scrollTop; b.replaceChildren(pointsList()); b.scrollTop = z; }
+}
+// If the window gets wide enough for the list to sit beside the table, its tab goes away
+matchMedia('(min-width:1180px)').addEventListener('change', e => { if (e.matches && curTab === 'points') document.querySelector('.tabbar [data-tab=log]').click(); });
 function renderRules() {
   const d = el('div', { className: 'rules' });
   d.innerHTML = `<h4>The goal</h4><p>First to 121 points wins, even in the middle of a hand.</p>
   <h4>Each hand</h4><p>You both get 6 cards and put 2 in the crib. The crib is an extra hand that the dealer scores. The other player cuts the deck for the starter card. If it's a Jack, the dealer gets 2.</p>
-  <h4>Playing cards</h4><p>Take turns playing a card and adding to the count, up to 31. Face cards are worth 10 and Aces are worth 1. If you can't play without passing 31, it's a "go" and the other player keeps going. Then the count starts over.</p>
-  <table><tr><td>Count hits 15 or 31</td><td>2</td></tr><tr><td>Pair / three / four of a kind</td><td>2 / 6 / 12</td></tr><tr><td>Run of 3 or more, in any order</td><td>1 per card</td></tr><tr><td>The go, or the last card</td><td>1</td></tr></table>
+  <h4>Playing cards</h4><p>Take turns playing a card and adding to the count, up to 31. Face cards are worth 10 and Aces are worth 1. If you can't play without passing 31, it's a "go" and the other player keeps going. Then the count starts over. The points list shows what scores.</p>
   <h4>Counting hands</h4><p>The non-dealer counts first, then the dealer's hand, then the crib. The starter counts as a fifth card in all of them. In manual counting, you say how many points your hand is worth. Points you miss are lost. If you count too high you get one more try, and too high twice scores nothing. In automatic counting it's all done for you. Afterwards, tap a combination to see its cards.</p>
-  <table><tr><td>Any cards that add up to 15</td><td>2</td></tr><tr><td>Pair / three / four of a kind</td><td>2 / 6 / 12</td></tr><tr><td>Run of 3 or more</td><td>1 per card</td></tr><tr><td>Flush (4 in hand)</td><td>4</td></tr><tr><td>Flush with the starter too</td><td>5</td></tr><tr><td>His nobs: Jack matching the starter's suit</td><td>1</td></tr></table>
-  <p>In the crib, a flush only counts if all 5 cards match.</p>
   <h4>Skunks</h4><p>Win before the other player reaches 91 and it's a skunk. Before 61, it's a double skunk. The dotted lines on the board mark both.</p>
   <h4>Keyboard</h4><p>Press 1 to 6 for your cards and Enter for the green button. When you're counting, type the number.</p>`;
   $('tabBody').replaceChildren(d);
