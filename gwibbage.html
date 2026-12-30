@@ -1,0 +1,1133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gwibbage</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* Same dark chat-app look as the hub and Gwabble */
+:root{color-scheme:dark;--app:#1e1f22;--bg:#313338;--panel:#2b2d31;--raised:#383a40;--line:#3f4147;--ink:#dbdee1;--head:#f2f3f5;--soft:#a3a9b3;
+  --accent:#5865f2;--accent2:#4752c4;--good:#23a55a;--bad:#f23f43;--warn:#f0b232;--me:#8b95ff;--them:#f5c542;
+  --cw:clamp(46px,calc((100vw - 58px) / 6),82px)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 Figtree,system-ui,sans-serif;min-height:100vh;-webkit-tap-highlight-color:transparent}
+.hidden{display:none!important}
+button{font:600 15px Figtree,system-ui,sans-serif;min-height:42px;padding:8px 16px;border:0;border-radius:8px;background:var(--accent);color:#fff;cursor:pointer;transition:background .15s,opacity .15s}
+button:hover{background:var(--accent2)}
+button.sec{background:#4e5058}button.sec:hover{background:#6d6f78}
+button.danger{background:#da373c}button.danger:hover{background:#a12828}
+button.good{background:#1f8f4e}button.good:hover{background:#1a7a42}
+button:disabled{opacity:.45;cursor:default}
+button:disabled:hover{background:var(--accent)}
+button.good:disabled:hover{background:#1f8f4e}
+button:focus-visible,input:focus-visible{outline:2px solid #00a8fc;outline-offset:2px}
+input{font:16px Figtree,system-ui,sans-serif;min-height:44px;padding:8px 12px;border:0;border-radius:8px;background:var(--raised);color:var(--head)}
+input::placeholder{color:var(--soft)}
+.card{background:var(--panel);border-radius:12px;padding:14px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.gold{font-weight:800;letter-spacing:.01em;background:linear-gradient(110deg,#a8740a 0%,#f5c542 22%,#fff3c4 32%,#ffd75e 42%,#b8860b 60%,#f5c542 78%,#fff3c4 88%,#a8740a 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shimmer 4s linear infinite;filter:drop-shadow(0 1px 0 rgba(0,0,0,.45))}
+@keyframes shimmer{from{background-position:100% 0}to{background-position:-150% 0}}
+.homelink{display:inline-flex;align-items:center;gap:4px;color:var(--soft);text-decoration:none;font-weight:600;font-size:14px;white-space:nowrap}
+.homelink:hover{color:var(--head)}
+.homelink svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- Start screen ---------- */
+#home{max-width:440px;margin:0 auto;padding:4vh 16px 40px;display:flex;flex-direction:column;gap:12px}
+#home .homelink{align-self:center}
+#home h1{text-align:center;font-size:clamp(34px,9vw,46px);margin:0;line-height:1.05}
+.logo{display:flex;justify-content:center;--cw:46px;padding:6px 0 2px}
+.logo .cd{margin:0 -5px}
+.logo .cd:nth-child(1){transform:rotate(-14deg) translateY(5px)}.logo .cd:nth-child(2){transform:rotate(-5deg)}
+.logo .cd:nth-child(3){transform:rotate(5deg)}.logo .cd:nth-child(4){transform:rotate(14deg) translateY(5px)}
+#home .card{display:flex;flex-direction:column;gap:10px}
+#home .row{display:flex;gap:8px}
+#home .row input{flex:1;text-transform:uppercase;letter-spacing:.1em}
+#status{color:#ff9a9c;min-height:1.2em;font-size:14px}
+.lbl{color:var(--soft);font-size:14px;font-weight:700}
+.profnote{font-size:13px;color:var(--soft)}
+.profnote:empty{display:none}
+#nameInput[readonly]{opacity:.85}
+#charGrid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+#charGrid button{aspect-ratio:1;min-height:0;padding:3px;background:var(--raised);border:2px solid var(--line);border-radius:10px;position:relative}
+#charGrid button.active{border-color:var(--accent);background:#2a3657}
+#charGrid button.mine::after{content:'★';position:absolute;top:-7px;right:-7px;width:20px;height:20px;border-radius:50%;background:#f5c542;color:#1e1f22;font-size:12px;font-weight:800;display:grid;place-items:center}
+#charGrid img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none}
+.or{display:flex;align-items:center;gap:10px;color:var(--soft);font-size:13px;font-weight:600}
+.or::before,.or::after{content:'';flex:1;height:1px;background:var(--line)}
+
+/* ---------- Playing cards ---------- */
+.cd{position:relative;flex:none;width:var(--cw);height:calc(var(--cw) * 1.4);min-height:0;padding:0;border:0;border-radius:calc(var(--cw) * .1);background:#fbfaf6;color:#1e1f22;
+  box-shadow:0 0 0 1px rgba(0,0,0,.25),0 2px 6px rgba(0,0,0,.4);display:block;user-select:none;-webkit-user-select:none;font-weight:800;line-height:1}
+.cd:hover{background:#fbfaf6}
+.cd.red{color:#cf2430}
+.cd .ix{position:absolute;left:7%;top:5%;display:flex;flex-direction:column;align-items:center;gap:calc(var(--cw) * .03);font-size:calc(var(--cw) * .34);letter-spacing:-.05em}
+.cd .ix svg{width:calc(var(--cw) * .22);height:calc(var(--cw) * .22)}
+.cd svg{fill:currentColor;display:block}
+.cd .mid{position:absolute;right:9%;bottom:8%;width:52%;height:auto}
+.cd img{position:absolute;right:3%;bottom:4%;width:68%;height:auto;pointer-events:none}
+.cd.back{background:repeating-linear-gradient(45deg,#4752c4 0 5px,#5865f2 5px 10px);box-shadow:inset 0 0 0 calc(var(--cw) * .06) #fbfaf6,0 0 0 1px rgba(0,0,0,.25),0 2px 5px rgba(0,0,0,.4)}
+button.cd{transition:transform .13s,box-shadow .13s,filter .15s}
+button.cd:disabled{opacity:1}
+button.cd:not(:disabled):hover{transform:translateY(-6px)}
+button.cd.sel{transform:translateY(-14px);box-shadow:0 0 0 3px var(--accent),0 8px 14px rgba(0,0,0,.45)}
+.cd.no{filter:brightness(.52)}
+.cd.done{filter:brightness(.42)}
+.cd.hot{box-shadow:0 0 0 3px #f5c542,0 0 14px rgba(245,197,66,.6);transform:translateY(-6px)}
+.cd.in{animation:cin .26s ease-out}
+@keyframes cin{from{transform:translateY(var(--from,40px)) scale(1.08);opacity:0}}
+
+/* ---------- Game layout ---------- */
+#game{max-width:1120px;margin:0 auto;padding:6px 10px 24px}
+.top{display:flex;align-items:center;gap:10px;padding:6px 4px 8px}
+.top .gold{font-size:22px}
+.top .spacer{flex:1}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--panel);border-radius:999px;padding:4px 12px;font-weight:700;font-size:14px;color:var(--soft)}
+.chip b{color:var(--head);letter-spacing:.12em}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:12px;align-items:start}
+.play{display:flex;flex-direction:column;gap:8px}
+/* The board */
+#peg{background:linear-gradient(#6b4a2a,#4b3119);border-radius:12px;padding:4px 6px;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+#peg svg{display:block;width:100%;height:auto}
+#peg .hole{fill:#21150a}
+#peg .tr0{stroke:rgba(139,149,255,.30)}#peg .tr1{stroke:rgba(245,197,66,.26)}
+#peg .trk{fill:none;stroke-width:9;stroke-linecap:round;stroke-linejoin:round}
+#peg text{fill:#e7cfa6;font:700 8px Figtree,system-ui,sans-serif;text-anchor:middle}
+#peg .sk{stroke:#e7cfa6;stroke-width:1;stroke-dasharray:2 2;opacity:.75}
+#peg .pin{transition:transform .55s cubic-bezier(.3,1.2,.5,1)}
+#peg .pin circle{stroke:#1b1208;stroke-width:1.2}
+#peg .p0 circle{fill:var(--me)}#peg .p1 circle{fill:var(--them)}
+#peg .prev circle{fill-opacity:.62}
+/* The table */
+#felt{background:radial-gradient(ellipse at 50% 40%,#27513e,#1c3a2d 75%);border-radius:12px;padding:10px 12px 12px;display:flex;flex-direction:column;gap:8px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.05),0 8px 24px rgba(0,0,0,.3)}
+.bar{display:flex;align-items:center;gap:10px;min-height:46px}
+.bar>img{width:42px;height:42px;object-fit:contain;flex:none}
+.bar .nm{font-weight:700;color:var(--head);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.25}
+.bar .nm small{display:block;color:#b7cbbf;font-weight:600;font-size:13px}
+.bar .pts{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums;margin-left:auto;padding-left:8px}
+#meBar .pts{color:var(--me)}#opBar .pts{color:var(--them)}
+.bar.turn>img{filter:drop-shadow(0 0 5px #7ee2a8) drop-shadow(0 0 2px #7ee2a8)}
+.bar.away{opacity:.55}
+.bub{background:#111214;color:var(--head);font-weight:700;border-radius:10px;padding:5px 11px;font-size:15px;animation:pop .2s ease-out;white-space:nowrap}
+.bub.pts2{background:#f5c542;color:#1e1f22}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+.backs{display:flex;--cw:26px;margin-left:auto;padding-left:14px}
+.backs .cd{margin-left:-14px}
+.backs+.pts{margin-left:0}
+#mid{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;min-height:calc(var(--cw) * 1.4 + 26px);--cw:clamp(44px,calc((100vw - 58px) / 6.6),76px)}
+.pilelbl{font-size:13px;font-weight:600;color:#b7cbbf;text-align:center;margin-top:5px;white-space:nowrap}
+#deck{position:relative}
+#deck button{display:block}
+#deck .stack{position:relative;width:var(--cw);height:calc(var(--cw) * 1.4)}
+#deck .stack .cd{position:absolute;left:0;top:0}
+#deck .stack .cd:nth-child(1){transform:translate(3px,3px)}
+#deck .cutme{animation:glow 1.3s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 0 0 4px #f5c542,0 0 18px #f5c542}}
+#pile{display:flex;justify-content:center;padding-left:calc(var(--cw) * .5)}
+#pile .cd{margin-left:calc(var(--cw) * -.5)}
+#pile .me{transform:translateY(7px)}#pile .op{transform:translateY(-7px)}
+#pile .me.in{--from:60px}#pile .op.in{--from:-60px}
+#pile .note{color:#b7cbbf;font-weight:600;text-align:center;margin-left:calc(var(--cw) * -.5)}
+#right{display:flex;flex-direction:column;align-items:center;gap:8px}
+#count{width:58px;height:58px;border-radius:50%;background:#12241b;box-shadow:inset 0 0 0 3px #4d7a63;display:grid;place-items:center;font-size:25px;font-weight:800;color:#fff;font-variant-numeric:tabular-nums}
+#count.hot{box-shadow:inset 0 0 0 3px #f5c542;color:#ffe08a}
+#crib{display:flex;flex-direction:column;align-items:center}
+#crib .cs{display:flex;--cw:22px;padding-left:15px;min-height:31px}
+#crib .cs .cd{margin-left:-15px}
+#hand{display:flex;justify-content:center;gap:calc(var(--cw) * .08);min-height:calc(var(--cw) * 1.4);padding-top:14px}
+#acts{position:sticky;bottom:8px;z-index:5;box-shadow:0 0 0 1px var(--line),0 6px 18px rgba(0,0,0,.35);display:flex;align-items:center;gap:10px;min-height:46px;background:var(--panel);border-radius:12px;padding:8px 10px 8px 14px}
+#say{flex:1;font-weight:700;color:var(--head)}
+#say.mine{color:#7ee2a8}
+#say small{display:block;color:var(--soft);font-weight:500;font-size:13px}
+/* Inside the hub, stay clear of the radio in the bottom left corner */
+.inhub #acts{bottom:78px}.inhub #game{padding-bottom:84px}
+/* Cutting for the deal */
+.cutrow{display:flex;justify-content:center;gap:34px;grid-column:1/-1;padding:18px 0}
+.cutrow div{display:flex;flex-direction:column;align-items:center;gap:8px;font-weight:700;color:var(--head)}
+/* Counting the hands */
+#show{display:flex;flex-direction:column;gap:6px;--cw:clamp(38px,calc((100vw - 90px) / 7),46px)}
+.counting #show{order:3}.counting .bar{min-height:28px}.counting .bar>img{width:28px;height:28px}.counting .bar .nm{display:flex;gap:8px;align-items:baseline}.counting .bar .pts{font-size:22px}
+.cnt{background:rgba(10,24,17,.45);border-radius:10px;padding:7px 12px 9px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 14px;align-items:center;animation:pop2 .3s ease-out}
+@keyframes pop2{from{transform:translateY(10px);opacity:0}}
+.cnt h3{grid-column:1/-1;margin:0;font-size:15px;color:var(--head)}
+.cnt h3 span{color:#b7cbbf;font-weight:600}
+.cnt .cs{display:flex;gap:4px}
+.cnt .cs .st{margin-left:8px}
+.cnt .its{display:flex;flex-wrap:wrap;gap:5px}
+.cnt .its button{min-height:30px;padding:3px 9px;font-size:13px;font-weight:600;background:rgba(255,255,255,.1);color:var(--ink);border-radius:7px}
+.cnt .its button:hover,.cnt .its button.on{background:#f5c542;color:#1e1f22}
+.cnt .its b{color:#7ee2a8;margin-left:4px}.cnt .its button:hover b,.cnt .its button.on b{color:inherit}
+.cnt .tot{font-size:30px;font-weight:800;color:#fff;font-variant-numeric:tabular-nums;min-width:44px;text-align:right}
+.cnt .wait{color:#b7cbbf;font-weight:600}
+
+.cnt.now{box-shadow:inset 0 0 0 2px #f5c542}
+.cnt .miss{grid-column:1/-1;margin:0;font-size:14px;font-weight:600;color:#ffd75e}
+.nums{grid-column:1/-1;display:grid;grid-template-columns:repeat(15,1fr);gap:4px;margin-top:4px}
+.nums button{min-height:38px;padding:0;font-size:15px;font-weight:700;background:rgba(255,255,255,.1);color:var(--head);border-radius:7px;font-variant-numeric:tabular-nums}
+.nums button:hover{background:rgba(255,255,255,.2)}
+.nums button.on{background:#f5c542;color:#1e1f22}
+.seg{display:flex;background:var(--app);border-radius:9px;padding:3px;gap:3px}
+.seg button{flex:1;min-height:38px;background:none;color:var(--soft);padding:6px 8px}
+.seg button:hover{background:rgba(255,255,255,.05);color:var(--ink)}
+.seg button.on{background:var(--raised);color:var(--head)}
+.segnote{margin:0;font-size:13px;color:var(--soft)}
+#countPick{display:grid;gap:6px}
+
+/* Side */
+.side{display:flex;flex-direction:column;gap:12px}
+.tabs{padding:0;overflow:hidden}
+.tabbar{display:flex;border-bottom:1px solid var(--line)}
+.tabbar button{flex:1;background:none;color:var(--soft);border-radius:0;border-bottom:3px solid transparent;min-height:42px;padding:6px 8px}
+.tabbar button:hover{background:rgba(255,255,255,.04);color:var(--ink)}
+.tabbar button.on{color:var(--head);border-bottom-color:var(--accent)}
+.tabbody{max-height:min(58vh,520px);overflow-y:auto;padding:8px 12px 12px;overscroll-behavior:contain}
+#log{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px;font-size:14px}
+#log li{padding:3px 6px;border-radius:6px}
+#log li b{color:var(--me)}#log li.op b{color:var(--them)}
+#log li.hd{color:var(--soft);font-weight:700;margin-top:8px}
+#log li .p{color:#7ee2a8;font-weight:700}
+.rules{font-size:14px}
+.rules h4{margin:12px 0 2px;color:var(--head);font-size:14px}.rules h4:first-child{margin-top:0}
+.rules p{margin:0 0 4px}
+.rules table{border-collapse:collapse;width:100%}
+.rules td{padding:3px 0;border-bottom:1px solid var(--line)}.rules td:last-child{text-align:right;font-weight:700;color:var(--head);white-space:nowrap;padding-left:10px}
+#tools{display:flex;gap:8px}
+#tools button{flex:1;min-height:38px;font-size:14px}
+
+/* Overlay */
+#overlay{position:fixed;inset:0;z-index:50;background:rgba(10,11,14,.78);display:flex;align-items:safe center;justify-content:center;padding:16px;overflow-y:auto}
+#overlay .box{background:var(--panel);border-radius:14px;padding:20px;width:min(440px,100%);display:flex;flex-direction:column;gap:12px;box-shadow:0 12px 40px rgba(0,0,0,.5);text-align:center}
+#overlay h2{margin:0;color:var(--head);font-size:24px}
+#overlay h2.gold{color:transparent;font-size:34px;line-height:1.15}
+#overlay .code{font-family:ui-monospace,Consolas,monospace;font-size:34px;font-weight:800;letter-spacing:.2em;color:var(--head);background:var(--raised);border-radius:10px;padding:4px 10px}
+#overlay .plist{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+#overlay .plist span{display:inline-flex;align-items:center;gap:6px;background:var(--raised);border-radius:999px;padding:3px 12px 3px 4px;font-weight:600}
+#overlay .plist img{width:26px;height:26px;object-fit:contain}
+#overlay .note{color:var(--soft);font-size:14px;margin:0}
+#overlay .big{width:110px;height:110px;object-fit:contain;align-self:center;filter:drop-shadow(0 4px 8px rgba(0,0,0,.5))}
+#overlay .row{display:flex;gap:8px;flex-wrap:wrap}
+#overlay .row button{flex:1}
+#overlay table{border-collapse:collapse;width:100%}
+#overlay th,#overlay td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
+#overlay th{color:var(--head);font-weight:700;overflow:hidden;text-overflow:ellipsis;max-width:110px;white-space:nowrap}
+#overlay th:first-child,#overlay td:first-child{text-align:left;color:var(--soft)}
+#overlay tr.tot td{font-weight:800;color:var(--head);font-size:18px;border:0}
+.skunk{color:#ffd75e;font-weight:700;margin:0}
+
+#toasts{position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:80;display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none;width:min(94vw,520px)}
+.toast{background:#111214;color:var(--head);border:1px solid var(--line);border-radius:10px;padding:8px 14px;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.5);animation:pop .25s ease-out;text-align:center}
+.toast.gld{border-color:#f5c542}
+.conf{position:fixed;top:-20px;width:10px;height:16px;border-radius:2px;z-index:90;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+
+@media (max-width:860px){
+  .layout{grid-template-columns:1fr}
+  .tabbody{max-height:60vh}
+}
+@media (max-width:520px){
+  #game{padding:4px 6px 24px}
+  .inhub #game{padding-bottom:84px}
+  .top{gap:8px;padding:4px 2px 6px}
+  .chip{padding:3px 9px;font-size:13px}
+  #felt{padding:8px 8px 10px}
+  #count{width:48px;height:48px;font-size:21px}
+  .bar>img{width:36px;height:36px}
+  .cnt{grid-template-columns:minmax(0,1fr) auto;padding:6px 10px 8px}
+  .cnt .its{grid-column:1/-1;order:3}.cnt .miss{order:4}
+  .nums{grid-template-columns:repeat(10,1fr);order:3}
+}
+@media (prefers-reduced-motion:reduce){.gold{animation:none;background-position:30% 0}.cd.in,.cnt,.bub,.toast,#deck .cutme{animation:none}#deck .cutme{box-shadow:0 0 0 4px #f5c542}#peg .pin,button.cd{transition:none}.conf{display:none}}
+</style>
+</head>
+<body>
+<!-- ================= START SCREEN ================= -->
+<div id="home">
+  <a class="homelink" href="./" title="Back to Gweeba Avenue"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>Gweeba Avenue</a>
+  <div class="logo" aria-hidden="true"></div>
+  <h1><span class="gold">Gwibbage</span></h1>
+  <div class="card">
+    <div class="lbl">Your name</div>
+    <input id="nameInput" maxlength="20" placeholder="Your name" autocomplete="off" aria-label="Your name">
+    <div class="profnote" id="profNote"></div>
+    <div class="lbl">Pick your character</div>
+    <div id="charGrid"></div>
+    <div class="lbl">Counting hands</div>
+    <div id="countPick"></div>
+    <button id="resumeBtn" class="good hidden"></button>
+    <button id="soloBtn">Play the computer</button>
+    <div class="or">or play a friend</div>
+    <button id="createBtn">Create room</button>
+    <div class="row">
+      <input id="codeInput" maxlength="6" placeholder="Room code" autocomplete="off" aria-label="Room code">
+      <button id="joinBtn" class="sec">Join</button>
+    </div>
+    <div id="status" role="status"></div>
+  </div>
+</div>
+
+<!-- ================= GAME SCREEN ================= -->
+<div id="game" class="hidden">
+  <div class="top">
+    <a class="homelink" href="./" title="Back to Gweeba Avenue" aria-label="Back to Gweeba Avenue"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></a>
+    <span class="gold">Gwibbage</span>
+    <span class="spacer"></span>
+    <span class="chip hidden" id="series" title="Games won this session"></span>
+    <span class="chip" id="roomBox" title="Room code">Room <b id="roomChip"></b></span>
+  </div>
+  <div class="layout">
+    <section class="play">
+      <div id="peg"></div>
+      <div id="felt">
+        <div class="bar" id="opBar"></div>
+        <div id="mid"><div id="deck"></div><div id="pile"></div><div id="right"><div id="count" title="The count"></div><div id="crib"></div></div></div>
+        <div id="show" class="hidden"></div>
+        <div id="hand"></div>
+        <div class="bar" id="meBar"></div>
+      </div>
+      <div id="acts"><div id="say" role="status" aria-live="polite"></div><button id="actBtn" class="good hidden"></button></div>
+    </section>
+    <aside class="side">
+      <div class="card tabs">
+        <div class="tabbar"><button data-tab="log" class="on">Game log</button><button data-tab="rules">How to play</button></div>
+        <div class="tabbody" id="tabBody"></div>
+      </div>
+      <div id="tools"><button class="sec hidden" id="autoBtn"></button><button class="sec" id="leaveBtn">Leave game</button></div>
+    </aside>
+  </div>
+</div>
+<div id="overlay" class="hidden"></div>
+<div id="toasts"></div>
+
+<script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
+<script src="assets/profile.js?v=12"></script>
+<script>
+/* ======================= CRIBBAGE RULES =============================
+   Pure rules and scoring, plus the computer's decisions. Nothing here touches the page.
+   A card is a number 0-51: rank = card % 13 (0 is the Ace, 12 the King), suit = 0-3. */
+const CRIB = (() => {
+  const RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+  const NAMES = ['Ace', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Jack', 'Queen', 'King'];
+  const SUITS = ['spades', 'hearts', 'clubs', 'diamonds'], GLYPH = ['♠', '♥', '♣', '♦'];
+  const GOAL = 121;
+  const rank = c => c % 13, suit = c => Math.floor(c / 13), val = c => Math.min(10, c % 13 + 1);
+  const short = c => RANKS[rank(c)] + GLYPH[suit(c)], long = c => NAMES[rank(c)] + ' of ' + SUITS[suit(c)];
+  const byRank = (a, b) => rank(a) - rank(b) || suit(a) - suit(b);
+
+  function newDeck(rand = Math.random) {
+    const d = Array.from({ length: 52 }, (_, i) => i);
+    for (let i = 51; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [d[i], d[j]] = [d[j], d[i]]; }
+    return d;
+  }
+
+  /* Count a hand of 4 plus the starter. Returns every scoring combination, in the order people call them out. */
+  function scoreHand(hand, starter, isCrib) {
+    const cs = [...hand, starter], items = [];
+    const subs = [];
+    for (let m = 1; m < 32; m++) subs.push(cs.filter((_, i) => m >> i & 1));
+    for (const s of subs) if (s.length > 1 && s.reduce((n, c) => n + val(c), 0) === 15) items.push({ k: 'fifteen', name: 'Fifteen', cards: s, pts: 2 });
+    const groups = {};
+    for (const c of cs) (groups[rank(c)] = groups[rank(c)] || []).push(c);
+    // Runs: the longest stretch of 3 or more ranks in a row, once for every way to make it
+    const rs = Object.keys(groups).map(Number).sort((a, b) => a - b);
+    for (let i = 0; i < rs.length;) {
+      let j = i; while (j + 1 < rs.length && rs[j + 1] === rs[j] + 1) j++;
+      if (j - i >= 2) {
+        let ways = [[]];
+        for (let k = i; k <= j; k++) ways = ways.flatMap(w => groups[rs[k]].map(c => [...w, c]));
+        for (const w of ways) items.push({ k: 'run', name: `Run of ${w.length}`, cards: w, pts: w.length });
+      }
+      i = j + 1;
+    }
+    for (const r of rs) { const g = groups[r], n = g.length;
+      if (n > 1) items.push({ k: 'pair', name: ['', '', 'Pair', 'Three of a kind', 'Four of a kind'][n], cards: g, pts: n * (n - 1) }); }
+    if (hand.every(c => suit(c) === suit(hand[0]))) {
+      if (suit(starter) === suit(hand[0])) items.push({ k: 'flush', name: 'Flush', cards: cs, pts: 5 });
+      else if (!isCrib) items.push({ k: 'flush', name: 'Flush', cards: hand, pts: 4 });
+    }
+    const nob = hand.find(c => rank(c) === 10 && suit(c) === suit(starter));
+    if (nob !== undefined) items.push({ k: 'nobs', name: 'His nobs', cards: [nob], pts: 1 });
+    return { items, total: items.reduce((n, x) => n + x.pts, 0) };
+  }
+  /* The same total worked out quickly, for the computer's thinking */
+  function quick(a, b, c, d, st, isCrib) {
+    const cs = [a, b, c, d, st], cnt = new Array(14).fill(0); let pts = 0;
+    for (let m = 3; m < 32; m++) { let s = 0; for (let i = 0; i < 5; i++) if (m >> i & 1) s += val(cs[i]); if (s === 15) pts += 2; }
+    for (const x of cs) cnt[rank(x)]++;
+    let len = 0, mul = 1;
+    for (let r = 0; r < 14; r++) { const n = cnt[r]; if (n) { pts += n * (n - 1); len++; mul *= n; } else { if (len > 2) pts += len * mul; len = 0; mul = 1; } }
+    const s = suit(a);
+    if (suit(b) === s && suit(c) === s && suit(d) === s) { if (suit(st) === s) pts += 5; else if (!isCrib) pts += 4; }
+    for (const x of [a, b, c, d]) if (rank(x) === 10 && suit(x) === suit(st)) pts++;
+    return pts;
+  }
+
+  /* Points for the card just laid. `live` is the cards in the current count, newest last. */
+  function pegScore(live) {
+    const n = live.length, count = live.reduce((s, c) => s + val(c), 0), parts = [];
+    if (count === 15) parts.push({ name: '15', pts: 2 });
+    if (count === 31) parts.push({ name: '31', pts: 2 });
+    let same = 1; while (same < n && rank(live[n - 1 - same]) === rank(live[n - 1])) same++;
+    if (same > 1) parts.push({ name: ['', '', 'a pair', 'three of a kind', 'four of a kind'][Math.min(4, same)], pts: same * (same - 1) });
+    else for (let k = n; k >= 3; k--) {
+      const r = live.slice(n - k).map(rank).sort((a, b) => a - b);
+      if (r.every((x, i) => !i || x === r[i - 1] + 1)) { parts.push({ name: `a run of ${k}`, pts: k }); break; }
+    }
+    return { count, parts, pts: parts.reduce((s, p) => s + p.pts, 0) };
+  }
+
+  /* ---- The computer. It is only ever given what a player in its seat could see. ---- */
+  function chooseDiscard(hand, myCrib, rand = Math.random) {
+    const rest = newDeck(rand).filter(c => !hand.includes(c)), samples = [];
+    for (let i = 0; i < 160; i++) { const a = Math.floor(rand() * 46); let b, s; do b = Math.floor(rand() * 46); while (b === a); do s = Math.floor(rand() * 46); while (s === a || s === b); samples.push([rest[a], rest[b], rest[s]]); }
+    let best = null, bv = -1e9;
+    for (let i = 0; i < hand.length; i++) for (let j = i + 1; j < hand.length; j++) {
+      const k = hand.filter((_, x) => x !== i && x !== j); let h = 0, c = 0;
+      for (const st of rest) h += quick(k[0], k[1], k[2], k[3], st, false);
+      for (const [a, b, st] of samples) c += quick(hand[i], hand[j], a, b, st, true);
+      const v = h / rest.length + (myCrib ? 1 : -1) * c / samples.length;
+      if (v > bv) { bv = v; best = [hand[i], hand[j]]; }
+    }
+    return best;
+  }
+  function choosePlay({ left, live, seen, oppLeft }, rand = Math.random) {
+    const count = live.reduce((s, c) => s + val(c), 0), can = left.filter(c => val(c) + count <= 31);
+    const known = new Set([...seen, ...left, ...live]), unseen = []; for (let c = 0; c < 52; c++) if (!known.has(c)) unseen.push(c);
+    const hold = Math.min(1, oppLeft / unseen.length * 1.15);          // rough chance they hold any one card
+    let best = can[0], bv = -1e9;
+    for (const c of can) {
+      const now = [...live, c], n = count + val(c); let v = pegScore(now).pts;
+      if (oppLeft && n < 31) for (const o of unseen) if (n + val(o) <= 31) {
+        const r = pegScore([...now, o]).pts; if (!r) continue; v -= r * hold * .8;
+        const three = left.some(x => x !== c && rank(x) === rank(o) && rank(o) === rank(c) && n + 2 * val(o) <= 31); if (three) v += 6 * hold;   // they pair me, I make it three
+      }
+      if (!live.length) { if (rank(c) === 4) v -= 1; if (rank(c) < 4) v += .35; }
+      if (n === 21) v -= .7;
+      if (n >= 27 && n < 31) v += .4;
+      v += val(c) * .03 + rand() * .05;                                // keep small cards for later
+      if (v > bv) { bv = v; best = c; }
+    }
+    return best;
+  }
+  return { RANKS, SUITS, GLYPH, GOAL, rank, suit, val, short, long, byRank, newDeck, scoreHand, quick, pegScore, chooseDiscard, choosePlay };
+})();
+</script>
+<script>
+const GAME_TITLE = 'Gwibbage';
+const PEER_PREFIX = 'gweebcribbage-gh-v1-';      // keeps room ids from colliding with other apps
+const PEER_OPTS = window.PEER_OPTS || {};        // default = free PeerJS cloud server
+const SPEED = window.GWIB_SPEED || 1;            // tests turn this down to play fast
+const SAVE_KEY = 'gwibbage-solo';
+const $ = id => document.getElementById(id);
+const CHARS = ['c01','c02','c03','c04','c05','c06','c07','c08','c09','c10','c11','c12','c13','c14','c15','c17','c18','c19','c20','c21','c22','c23'];
+const charSrc = id => 'assets/chars/' + (CHARS.includes(id) ? id : CHARS[0]) + '.webp';
+// The Gweebans on the face cards: Jacks, Queens and Kings of spades, hearts, clubs and diamonds
+const FACES = { 10: ['c08', 'c15', 'c02', 'c18'], 11: ['c22', 'c06', 'c12', 'c05'], 12: ['c20', 'c21', 'c11', 'c09'] };
+const EMBEDDED = window.parent !== window;
+document.documentElement.classList.toggle('inhub', EMBEDDED);
+const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} }, del(k) { try { localStorage.removeItem(k); } catch {} } };
+let myChar = store.get('gwibbageChar') || store.get('scrabbleChar') || store.get('gwibbleChar');
+if (!CHARS.includes(myChar)) myChar = CHARS[Math.floor(Math.random() * CHARS.length)];
+function el(tag, props = {}, ...kids) { const e = Object.assign(document.createElement(tag), props); kids.forEach(k => k != null && e.append(k)); return e; }
+
+/* ============================ NETWORK =============================== */
+let peer = null, myId = null, myName = '', roomCode = '', isHost = false, solo = false, hostConn = null;
+const conns = {};
+function sendToHost(m) { if (isHost) hostHandle(myId, m); else if (hostConn && hostConn.open) hostConn.send(m); }
+function sendTo(id, m) { if (id === myId) clientHandle(m); else if (conns[id] && conns[id].open) conns[id].send(m); }
+const people = () => G.seats.filter(s => !s.bot && !s.away);
+function broadcast(m) { for (const s of people()) sendTo(s.id, m); }
+/* Counting hands: by hand unless this is switched on. The host's choice covers both players. */
+const AUTO_KEY = 'gwibbage-autocount';
+let autoPref = store.get(AUTO_KEY) === '1';
+function setAuto(v) { autoPref = v; store.set(AUTO_KEY, v ? '1' : '0'); renderCountPick(); if (isHost && G) hostHandle(myId, { t: 'auto', v }); }
+function countPick() {
+  const seg = el('div', { className: 'seg' }), n = el('p', { className: 'segnote', textContent: autoPref ? 'Every hand and crib is counted for you.' : "You count your own hands and cribs. If you miss points, you don't get them." });
+  for (const [t, v] of [['Manual', false], ['Automatic', true]]) { const b = el('button', { type: 'button', textContent: t, className: v === autoPref ? 'on' : '', onclick: () => setAuto(v) }); b.setAttribute('aria-pressed', v === autoPref); seg.append(b); }
+  return [seg, n];
+}
+const renderCountPick = () => $('countPick').replaceChildren(...countPick());
+const setStatus = t => { $('status').textContent = t; };
+function getName(need) {
+  const n = $('nameInput').value.trim().slice(0, 20);
+  if (!n && need) { setStatus('Enter a name first.'); $('nameInput').focus(); return null; }
+  if (n && !(window.GP && GP.me())) store.set('gwibbageName', n);
+  return n || 'You';
+}
+function randomCode() { const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; return Array.from({ length: 5 }, () => A[Math.floor(Math.random() * A.length)]).join(''); }
+const noPeer = () => { if (window.Peer) return false; setStatus("Couldn't load the online part. Check your connection and refresh. You can still play the computer."); return true; };
+
+function createRoom() {
+  if (peer || noPeer() || !(myName = getName(true))) return;
+  setStatus('Creating room…');
+  roomCode = randomCode();
+  peer = new Peer(PEER_PREFIX + roomCode, PEER_OPTS);
+  peer.on('open', id => {
+    if (G) return;                               // the room server reconnected: the room is already running
+    myId = id; isHost = true;
+    G = newRoom();
+    setInterval(() => {                          // heartbeat: mark a player silent for 10s as gone
+      broadcast({ t: 'ping' });
+      for (const s of [...G.seats]) if (s.id !== myId && !s.bot && !s.away && Date.now() - (lastSeen[s.id] || Date.now()) > 10000) { conns[s.id]?.close(); hostLeave(s.id); }
+    }, 2000);
+    peer.on('connection', c => {
+      c.on('open', () => { conns[c.peer] = c; });
+      c.on('data', d => hostHandle(c.peer, d));
+      c.on('close', () => hostLeave(c.peer));
+      c.on('error', () => hostLeave(c.peer));
+    });
+    showGame();
+    hostHandle(myId, { t: 'join', name: myName, char: myChar });
+  });
+  peer.on('error', e => {
+    if (e.type === 'unavailable-id' && !G) { peer.destroy(); peer = null; createRoom(); }
+    else if (!G) { setStatus("Couldn't create a room (" + e.type + '). Try again.'); peer.destroy(); peer = null; }
+  });
+  peer.on('disconnected', () => { if (peer && !peer.destroyed) peer.reconnect(); });
+}
+function joinRoom() {
+  if (peer || noPeer() || !(myName = getName(true))) return;
+  roomCode = $('codeInput').value.trim().toUpperCase();
+  if (!roomCode) { setStatus('Enter a room code.'); return; }
+  setStatus('Connecting…');
+  const fail = t => { if (hostConn && hostConn.open) return; setStatus(t); try { peer && peer.destroy(); } catch {} peer = null; hostConn = null; };
+  const p = peer = new Peer(PEER_OPTS);
+  peer.on('open', id => {
+    if (hostConn) return;
+    myId = id;
+    hostConn = peer.connect(PEER_PREFIX + roomCode, { reliable: true });
+    setTimeout(() => { if (peer === p && !hostConn.open) fail('Room not found (or the host is unreachable).'); }, 10000);
+    hostConn.on('open', () => { lastHostMsg = Date.now(); showGame(); hostConn.send({ t: 'join', name: myName, char: myChar }); });
+    hostConn.on('data', clientHandle);
+    hostConn.on('close', hostGone);
+    setInterval(() => { if (hostConn && hostConn.open && Date.now() - lastHostMsg > 10000) hostGone(); }, 2000);
+  });
+  peer.on('error', e => fail(e.type === 'peer-unavailable' ? 'Room not found.' : "Couldn't connect (" + e.type + '). Try again.'));
+  peer.on('disconnected', () => { if (peer && !peer.destroyed) peer.reconnect(); });
+}
+function hostGone() { if (view.phase === 'gone') return; view = Object.assign({}, view, { phase: 'gone' }); render(); }
+
+/* ============================ HOST LOGIC ============================
+   The host's browser runs the real game. The other player sends moves and only ever receives cards they're allowed to see.
+   Playing the computer works the same way, with this browser as the host and no network. */
+let G = null, timer = 0;
+const lastSeen = {};
+const newRoom = () => ({ phase: 'lobby', seats: [], dealer: 0, turn: 0, deck: [], starter: null, crib: [], pile: [], count: 0, gone: false, last: -1, wait: '', cuts: null, step: 0, shows: [], handNo: 0, wins: [0, 0], loser: null, log: [], auto: autoPref, counting: null });
+const newSeat = (id, name, char, bot) => ({ id, name, char, bot: !!bot, away: false, score: 0, prev: 0, hand: [], left: [], tossed: null, ready: false, tally: { peg: 0, hand: 0, crib: 0 }, skunked: 0 });
+const other = i => 1 - i;
+const seatOf = id => G.seats.findIndex(s => s.id === id);
+const canPlay = i => G.seats[i].left.some(c => CRIB.val(c) + G.count <= 31);
+const note = (s, x, p) => { G.log.push({ s, x, p }); if (G.log.length > 160) G.log.shift(); };
+const ev = m => broadcast(Object.assign({ t: 'ev' }, m));
+
+function startGame() {
+  for (const s of G.seats) Object.assign(s, { score: 0, prev: 0, hand: [], left: [], tossed: null, ready: false, tally: { peg: 0, hand: 0, crib: 0 }, skunked: 0 });
+  Object.assign(G, { handNo: 0, log: [], shows: [], step: 0, pile: [], count: 0, starter: null, crib: [], wait: '', counting: null });
+  if (G.loser == null) {                          // first game: cut for the deal, lowest card deals (Aces are low, ties cut again)
+    let d; do d = CRIB.newDeck(); while (CRIB.rank(d[0]) === CRIB.rank(d[1]));
+    G.cuts = [d[0], d[1]]; G.dealer = CRIB.rank(d[0]) < CRIB.rank(d[1]) ? 0 : 1; G.phase = 'cutdeal';
+    note(null, 'Cut for the deal: low card deals');
+    [0, 1].forEach(i => note(i, 'cut the ' + CRIB.short(G.cuts[i])));
+    sync();
+  } else { G.dealer = G.loser; G.cuts = null; dealHand(); }
+}
+function dealHand() {
+  G.handNo++; G.deck = CRIB.newDeck();
+  Object.assign(G, { phase: 'discard', starter: null, crib: [], pile: [], count: 0, gone: false, last: -1, wait: '', step: 0, shows: [], counting: null });
+  G.seats.forEach((s, i) => { s.hand = G.deck.splice(0, 6).sort(CRIB.byRank); s.left = []; s.tossed = null; s.ready = false; });
+  note(null, 'Hand ' + G.handNo); note(G.dealer, 'dealt');
+  sync();
+}
+function discard(i, cards) {
+  const s = G.seats[i];
+  if (G.phase !== 'discard' || s.tossed || !Array.isArray(cards) || cards.length !== 2 || cards[0] === cards[1] || !cards.every(c => s.hand.includes(c))) return;
+  s.tossed = cards; s.hand = s.hand.filter(c => !cards.includes(c)); s.left = [...s.hand]; G.crib.push(...cards);
+  if (G.seats.every(x => x.tossed)) { G.phase = 'cut'; G.turn = other(G.dealer); }
+  sync();
+}
+function cutStarter(i) {
+  if (G.phase !== 'cut' || i !== other(G.dealer)) return;
+  G.starter = G.deck[Math.floor(Math.random() * G.deck.length)];
+  note(i, 'cut the ' + CRIB.short(G.starter));
+  G.phase = 'peg'; G.turn = other(G.dealer);
+  if (CRIB.rank(G.starter) === 10) {
+    note(G.dealer, 'got his heels', 2); ev({ s: G.dealer, k: 'heels', pts: 2, text: 'His heels for 2' });
+    if (addPoints(G.dealer, 2, 'peg')) return;
+  }
+  sync();
+}
+/* Move a player's peg. Returns true if that wins the game. */
+function addPoints(i, n, from) {
+  const s = G.seats[i]; if (!n) return false;
+  s.prev = s.score; s.score = Math.min(CRIB.GOAL, s.score + n); s.tally[from] += n;
+  if (s.score < CRIB.GOAL) return false;
+  const lose = other(i), ls = G.seats[lose].score;
+  G.phase = 'over'; G.winner = i; G.loser = lose; G.wins[i]++; G.wait = ''; G.counting = null;
+  G.skunk = ls < 61 ? 2 : ls < 91 ? 1 : 0;
+  note(i, 'won the game' + ['', ' with a skunk', ' with a double skunk'][G.skunk] + '!');
+  sync(); return true;
+}
+const words = parts => parts.map(p => p.name).join(' and ');
+function playCard(i, c) {
+  const s = G.seats[i];
+  if (G.phase !== 'peg' || G.wait || G.turn !== i || !s.left.includes(c) || CRIB.val(c) + G.count > 31) return;
+  s.left = s.left.filter(x => x !== c); G.pile.push({ c, i, live: true }); G.last = i;
+  const r = CRIB.pegScore(G.pile.filter(x => x.live).map(x => x.c)); G.count = r.count;
+  const o = other(i), done = G.seats.every(x => !x.left.length);
+  let pts = r.pts, text = r.parts.length ? (/^\d/.test(r.parts[0].name) ? '' : r.count + ', ') + words(r.parts) + ' for ' + pts : '' + r.count, extra = '';
+  // Who goes next, and does this card also take the point for a go or the last card?
+  let next = -1;
+  if (done || r.count === 31) { if (r.count !== 31) extra = 'last card'; }
+  else if (!G.gone && G.seats[o].left.length) next = o;
+  else if (canPlay(i)) next = i;
+  else extra = 'the go';
+  if (extra) { pts++; text = (r.parts.length ? text.replace(/ for \d+$/, '') : r.count) + ', ' + extra + ' for ' + pts; }
+  note(i, 'played ' + CRIB.short(c) + ' (' + r.count + ')' + (r.parts.length || extra ? ': ' + [words(r.parts), extra].filter(Boolean).join(' and ') : ''), pts);
+  ev({ s: i, k: 'play', pts, text });
+  if (next < 0) G.wait = done ? 'show' : 'reset'; else G.turn = next;
+  if (addPoints(i, pts, 'peg')) return;
+  sync();
+}
+function sayGo(i) {                                 // they can't play: the other player carries on, or takes the go
+  if (G.phase !== 'peg' || G.wait || G.turn !== i || canPlay(i)) return;
+  const o = other(i); G.gone = true; note(i, 'said go'); ev({ s: i, k: 'go', pts: 0, text: 'Go' });
+  if (canPlay(o)) { G.turn = o; return sync(); }
+  G.wait = 'reset'; note(o, 'took the go', 1); ev({ s: o, k: 'last', pts: 1, text: 'The go for 1' });
+  if (addPoints(o, 1, 'peg')) return;
+  sync();
+}
+function resetCount() {
+  G.pile.forEach(x => { x.live = false; }); G.count = 0; G.gone = false; G.wait = '';
+  const o = other(G.last); G.turn = G.seats[o].left.length ? o : G.last;
+  sync();
+}
+function startShow() { G.phase = 'show'; G.wait = ''; G.step = 0; G.shows = []; sync(); }
+/* The three counts in order: the non-dealer's hand, the dealer's hand, then the crib */
+function nextCount() {
+  if (G.phase !== 'show' || G.counting || G.step > 2) return;
+  const s = G.step === 0 ? other(G.dealer) : G.dealer, crib = G.step === 2, cards = [...(crib ? G.crib : G.seats[s].hand)].sort(CRIB.byRank);
+  if (G.auto || G.seats[s].bot) return scoreCount(s, crib, cards, null);
+  G.counting = { s, crib, cards, high: null }; sync();             // wait for that player to say what it's worth
+}
+function claim(i, m) {
+  const c = G.counting, n = m.n;
+  if (!c || G.phase !== 'show' || c.s !== i || m.step !== G.step || m.high !== c.high || !Number.isInteger(n) || n < 0 || n > 29) return;
+  const r = CRIB.scoreHand(c.cards, G.starter, c.crib);
+  if (n > r.total && c.high === null) { c.high = n; note(i, `counted ${n}, which is too many`); return sync(); }   // one more try
+  G.counting = null; scoreCount(i, c.crib, c.cards, n > r.total ? 0 : n, n > r.total);
+}
+/* `said` is what the player counted, or null when it was counted for them */
+function scoreCount(i, crib, cards, said, tooHigh) {
+  const r = CRIB.scoreHand(cards, G.starter, crib), pts = said === null ? r.total : said, k = crib ? 'crib' : 'hand';
+  G.shows.push({ s: i, crib, cards, items: r.items, total: r.total, pts, tooHigh: !!tooHigh }); G.step++;
+  note(i, (crib ? 'counted the crib' : 'counted their hand') + (pts < r.total ? ` and missed ${r.total - pts}` : ''), pts);
+  ev({ s: i, k, pts, total: r.total, manual: said !== null, cards, starter: G.starter });
+  if (addPoints(i, pts, k)) return;
+  sync();
+}
+function ready(i) {
+  if (G.phase !== 'show') return;
+  if (G.step < 3) { if (solo) nextCount(); return; }   // against the computer, the button skips ahead
+  G.seats[i].ready = true;
+  if (G.seats.every(s => s.ready || s.bot)) { G.dealer = other(G.dealer); dealHand(); } else sync();
+}
+
+/* Everything that happens by itself: the computer's moves, "go", turning the pile over and counting. One timer at a time. */
+function schedule() {
+  clearTimeout(timer);
+  const go = (ms, f) => { timer = setTimeout(f, ms * SPEED); };
+  if (!G || G.seats.length < 2) return;
+  const bot = G.seats.findIndex(s => s.bot), B = G.seats[bot];
+  switch (G.phase) {
+    case 'cutdeal': return go(3000, dealHand);
+    case 'discard': if (B && !B.tossed) return go(1100, () => discard(bot, CRIB.chooseDiscard(B.hand, G.dealer === bot))); return;
+    case 'cut': if (other(G.dealer) === bot) return go(1100, () => cutStarter(bot)); return;
+    case 'peg':
+      if (G.wait === 'reset') return go(1500, resetCount);
+      if (G.wait === 'show') return go(1700, startShow);
+      if (!canPlay(G.turn)) return go(850, () => sayGo(G.turn));
+      if (G.turn === bot) return go(1000 + Math.random() * 500, () => playCard(bot, CRIB.choosePlay({
+        left: B.left, live: G.pile.filter(x => x.live).map(x => x.c), oppLeft: G.seats[other(bot)].left.length,
+        seen: [...B.hand, ...B.tossed, G.starter, ...G.pile.map(x => x.c)] })));     // only what its seat can see
+      return;
+    case 'show': {
+      if (G.step > 2 || G.counting) return;
+      const s = G.step ? G.dealer : other(G.dealer), byHand = !G.auto && !G.seats[s].bot;
+      return go(!G.step ? 400 : byHand ? 900 : 3000, nextCount);
+    }
+  }
+}
+function hostHandle(from, m) {
+  lastSeen[from] = Date.now();
+  if (!m || typeof m !== 'object') return;
+  if (m.t === 'join') return hostJoin(from, m);
+  const i = seatOf(from); if (i < 0) return;
+  switch (m.t) {
+    case 'discard': return discard(i, m.cards);
+    case 'cut': return cutStarter(i);
+    case 'play': return playCard(i, m.c);
+    case 'ready': return ready(i);
+    case 'claim': return claim(i, m);
+    case 'auto': {
+      if (from !== myId || typeof m.v !== 'boolean' || m.v === !!G.auto) return;
+      G.auto = m.v; if (G.phase !== 'lobby') note(null, `Counting is now ${m.v ? 'automatic' : 'manual'}`);
+      if (m.v && G.counting) { const c = G.counting; G.counting = null; return scoreCount(c.s, c.crib, c.cards, null); }
+      return sync();
+    }
+    case 'start': if (from === myId && G.seats.length === 2 && !G.seats[1].away && (G.phase === 'lobby' || G.phase === 'over')) startGame(); return;
+    case 'leave': return hostLeave(from);
+  }
+}
+function hostJoin(from, m) {
+  const name = String(m.name || 'Player').trim().slice(0, 20) || 'Player', char = CHARS.includes(m.char) ? m.char : CHARS[0];
+  if (seatOf(from) >= 0) return;
+  const seat = G.seats.find(s => s.away && s.name.toLowerCase() === name.toLowerCase());
+  if (seat) { Object.assign(seat, { id: from, away: false, char }); note(G.seats.indexOf(seat), 'rejoined'); return sync(); }
+  if (G.seats.length >= 2) {
+    if (G.phase !== 'over' || !G.seats[1].away) { if (conns[from]) conns[from].send({ t: 'full' }); return; }
+    G.seats.pop(); Object.assign(G, { phase: 'lobby', wins: [0, 0], loser: null, log: [] });   // the last opponent left after the game: a new friend can take the seat
+  }
+  G.seats.push(newSeat(from, name, char)); sync();
+}
+function hostLeave(id) {
+  delete conns[id];
+  const i = seatOf(id); if (i < 0 || !G) return;
+  if (G.phase === 'lobby') { G.seats.splice(i, 1); return sync(); }
+  if (G.seats[i].away) return;
+  G.seats[i].away = true; note(i, 'lost connection'); sync();       // keep their seat and cards so they can rejoin
+}
+function sync() {
+  const pub = {
+    t: 'state', phase: G.phase, solo, dealer: G.dealer, turn: G.turn, starter: G.starter, pile: G.pile, count: G.count, wait: G.wait, crib: G.crib.length,
+    cuts: G.phase === 'cutdeal' ? G.cuts : null, step: G.step, shows: G.shows, auto: !!G.auto, counting: G.counting, handNo: G.handNo, wins: G.wins, log: G.log,
+    winner: G.phase === 'over' ? G.winner : null, skunk: G.phase === 'over' ? G.skunk : 0,
+    seats: G.seats.map(s => ({ name: s.name, char: s.char, bot: s.bot, away: s.away, score: s.score, prev: s.prev, tossed: !!s.tossed, ready: s.ready,
+      n: G.phase === 'discard' ? s.hand.length : s.left.length, tally: s.tally })),
+  };
+  // Save before sending, so a game against the computer survives closing the page
+  if (solo) { if (G.phase === 'over') store.del(SAVE_KEY); else store.set(SAVE_KEY, JSON.stringify(G)); }
+  G.seats.forEach((s, i) => { if (!s.bot && !s.away) sendTo(s.id, Object.assign({}, pub, { me: i, hand: s.hand, left: s.left, tossed: s.tossed })); });
+  schedule();
+}
+
+/* ---- Against the computer ---- */
+function savedSolo() {
+  try { const g = JSON.parse(store.get(SAVE_KEY)); return g && Array.isArray(g.seats) && g.seats.length === 2 && g.seats[1].bot && g.phase !== 'over' && g.phase !== 'lobby' ? g : null; } catch { return null; }
+}
+function startSolo(resume) {
+  if (peer) return;
+  const old = savedSolo();
+  if (!resume && old && !confirm(`Start a new game? This replaces your unfinished one (${old.seats[0].score} to ${old.seats[1].score}).`)) return;
+  myName = getName(false); myId = 'me'; isHost = solo = true; roomCode = '';
+  if (resume && old) { G = old; Object.assign(G.seats[0], { name: myName, char: myChar }); G.auto = autoPref; if (G.auto) G.counting = null; showGame(); sync(); return; }
+  G = newRoom();
+  const rest = CHARS.filter(c => c !== myChar);
+  G.seats = [newSeat('me', myName, myChar), newSeat('bot', 'Computer', rest[Math.floor(Math.random() * rest.length)], true)];
+  showGame(); startGame();
+}
+
+/* ============================ CLIENT ================================ */
+let view = { phase: 'lobby', seats: [], me: 0 };
+let guess = null, guessKey = '';     // the number I've picked while counting
+let picked = [], lastHostMsg = Date.now(), pileSeen = 0, handSeen = 0, hideOver = false, sent = '';
+const bubbles = {};
+const opp = () => 1 - view.me;
+const nm = i => i === view.me ? 'You' : (view.seats[i] || {}).name || 'Opponent';
+// The same, for the middle of a sentence and for the start of one
+const nmMid = i => i === view.me ? 'you' : view.solo ? 'the computer' : nm(i), nmCap = i => { const s = nmMid(i); return i === view.me || view.solo ? s[0].toUpperCase() + s.slice(1) : s; };
+const myPlay = () => view.phase === 'peg' && !view.wait && view.turn === view.me;
+const playable = c => CRIB.val(c) + view.count <= 31;
+
+function clientHandle(m) {
+  lastHostMsg = Date.now();
+  if (!m || typeof m !== 'object') return;
+  switch (m.t) {
+    case 'ping': return sendToHost({ t: 'ping' });
+    case 'state': return onState(m);
+    case 'ev': return onEvent(m);
+    case 'full': setStatus('That room already has two players.'); $('game').classList.add('hidden'); $('home').classList.remove('hidden'); view = { phase: 'lobby', seats: [], me: 0 }; render();
+      try { peer.destroy(); } catch {} peer = null; hostConn = null; try { history.replaceState(null, '', location.pathname + location.search); } catch {} return;
+  }
+}
+function onState(m) {
+  const prev = view.phase, wasMine = myPlay();
+  view = m; sent = '';
+  picked = m.phase === 'discard' && !m.tossed ? picked.filter(c => m.hand.includes(c)) : [];
+  const gk = m.counting ? `${m.handNo}-${m.step}-${m.counting.high}` : ''; if (gk !== guessKey) { guessKey = gk; guess = null; }
+  if (m.phase !== prev) hideOver = false;
+  if (m.phase === 'over' && prev !== 'over' && prev !== 'lobby') { statsOver(m); if (m.winner === m.me) confetti(90); }
+  if (myPlay() && !wasMine && !m.solo) { try { navigator.vibrate && navigator.vibrate(60); } catch {} }
+  document.title = (!m.solo && needsMe() ? '▶ Your turn · ' : '') + GAME_TITLE;
+  render();
+  pileSeen = m.pile.length; handSeen = m.handNo;
+}
+const iCount = () => view.phase === 'show' && !!view.counting && view.counting.s === view.me;
+const needsMe = () => myPlay() || iCount() || (view.phase === 'discard' && !view.tossed) || (view.phase === 'cut' && view.dealer !== view.me);
+function onEvent(m) {
+  statsEvent(m);
+  if (m.k === 'hand' || m.k === 'crib') {
+    if (m.pts === 29) { toast(`${nmCap(m.s)} got a 29, the perfect hand!`, 'gld'); confetti(160); }
+    else if (m.pts >= 20) { toast(`${m.pts} points! What a ${m.k}.`, 'gld'); if (m.s === view.me) confetti(50); }
+    return;
+  }
+  const b = bubbles[m.s] = { text: m.text, pts: m.pts };
+  setTimeout(() => { if (bubbles[m.s] === b) { delete bubbles[m.s]; renderBars(); } }, 2600 * Math.max(SPEED, .3));
+}
+function act(m) { const k = JSON.stringify(m); if (sent === k) return; sent = k; sendToHost(m); }   // ignore double taps while waiting for the host
+
+/* ---------- Drawing cards ---------- */
+const PIPS = [
+  'M50 4C38 24 8 40 8 64c0 17 24 22 36 9-1 10-5 17-12 23h36c-7-6-11-13-12-23 12 13 36 8 36-9C92 40 62 24 50 4z',
+  'M50 94C22 70 6 52 6 32 6 6 40 2 50 26 60 2 94 6 94 32c0 20-16 38-44 62z',
+  'M50 4a21 21 0 0 0-17 34C18 32 5 42 5 57c0 22 29 26 39 11-1 12-5 20-12 28h36c-7-8-11-16-12-28 10 15 39 11 39-11 0-15-13-25-28-19A21 21 0 0 0 50 4z',
+  'M50 3C60 22 74 38 90 50 74 62 60 78 50 97 40 78 26 62 10 50 26 38 40 22 50 3z'];
+const pip = (s, cls) => `<svg${cls ? ` class="${cls}"` : ''} viewBox="0 0 100 100" aria-hidden="true"><path d="${PIPS[s]}"/></svg>`;
+function cardEl(c, cls = '', click) {
+  if (c == null) return el('span', { className: 'cd back ' + cls });
+  const r = CRIB.rank(c), s = CRIB.suit(c), e = el(click ? 'button' : 'span', { className: `cd ${s % 2 ? 'red ' : ''}${cls}` });
+  e.innerHTML = `<span class="ix"><span>${CRIB.RANKS[r]}</span>${pip(s)}</span>` + (r > 9 ? `<img src="${charSrc(FACES[r][s])}" alt="">` : pip(s, 'mid'));
+  e.dataset.c = c;
+  if (click) { e.type = 'button'; e.setAttribute('aria-label', CRIB.long(c)); e.onclick = click; } else { e.setAttribute('role', 'img'); e.setAttribute('aria-label', CRIB.long(c)); }
+  return e;
+}
+
+/* ---------- The board: 120 holes in an S shape, two lanes, and the winning hole ---------- */
+const PEG = { x0: 32, pitch: 10, gap: 4, y0: 15, row: 30, lane: 11 };
+const rowEnd = PEG.x0 + 39 * PEG.pitch + 7 * PEG.gap;
+function holeAt(lane, n) {
+  if (n <= 0) return [PEG.x0 - 12 - (n < 0 ? 9 : 0), PEG.y0 + lane * PEG.lane];
+  if (n >= CRIB.GOAL) return [rowEnd + 14, PEG.y0 + 2 * PEG.row + PEG.lane / 2];
+  const st = Math.floor((n - 1) / 40), k = (n - 1) % 40, kk = st === 1 ? 39 - k : k, ln = st === 1 ? 1 - lane : lane;
+  return [PEG.x0 + kk * PEG.pitch + Math.floor(kk / 5) * PEG.gap, PEG.y0 + st * PEG.row + ln * PEG.lane];
+}
+let pins = null;
+function buildPeg() {
+  const y = (st, ln) => PEG.y0 + st * PEG.row + ln * PEG.lane, W = rowEnd + 32, H = PEG.y0 * 2 + 2 * PEG.row + PEG.lane;
+  let h = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Cribbage board">`;
+  for (const l of [0, 1]) { const r1 = (y(1, 1 - l) - y(0, l)) / 2, r2 = (y(2, l) - y(1, 1 - l)) / 2;
+    h += `<path class="trk tr${l}" d="M${PEG.x0 - 21} ${y(0, l)}H${rowEnd}a${r1} ${r1} 0 0 1 0 ${2 * r1}H${PEG.x0}a${r2} ${r2} 0 0 0 0 ${2 * r2}H${rowEnd}"/>`; }
+  for (const n of [60, 90]) { const [a, y1] = holeAt(0, n), [b] = holeAt(0, n + 1), [, y2] = holeAt(1, n), x = (a + b) / 2;
+    h += `<path class="sk" d="M${x} ${Math.min(y1, y2) - 7}V${Math.max(y1, y2) + 7}"/>`; }
+  for (const l of [0, 1]) for (let n = -1; n <= 120; n++) { const [x, yy] = holeAt(l, n); h += `<circle class="hole" cx="${x}" cy="${yy}" r="2.3"/>`; }
+  const [fx, fy] = holeAt(0, 121); h += `<circle cx="${fx}" cy="${fy}" r="7" fill="none" stroke="#f5c542" stroke-width="1.6"/><circle class="hole" cx="${fx}" cy="${fy}" r="2.8"/>`;
+  for (const l of [0, 1]) for (const w of ['prev', 'cur']) h += `<g class="pin p${l} ${w}" data-p="${l}${w}"><circle r="4.4"/></g>`;
+  $('peg').innerHTML = h + '</svg>';
+  pins = {}; document.querySelectorAll('#peg .pin').forEach(p => { pins[p.dataset.p] = p; });
+}
+function renderPeg() {
+  if (!pins) buildPeg();
+  [view.me, opp()].forEach((i, l) => {
+    const s = view.seats[i]; if (!s) return;
+    const cur = s.score, prev = s.score ? s.prev : -1;
+    for (const [k, n] of [['prev', prev], ['cur', cur]]) { const [x, y] = holeAt(l, n); pins[l + k].style.transform = `translate(${x}px,${y}px)`; }
+  });
+  $('peg').firstChild.setAttribute('aria-label', `Cribbage board. ${view.seats.map((s, i) => `${nm(i)}: ${s.score}`).join(', ')}`);
+}
+
+/* ---------- Drawing the game ---------- */
+function renderBars() {
+  const v = view; if (!v.seats[1]) return;
+  for (const [id, i] of [['meBar', v.me], ['opBar', opp()]]) {
+    const s = v.seats[i], b = $(id), bub = bubbles[i];
+    const turn = v.phase === 'peg' && !v.wait ? v.turn === i : v.phase === 'discard' ? !s.tossed : v.phase === 'cut' ? v.dealer !== i : false;
+    b.className = 'bar' + (turn ? ' turn' : '') + (s.away ? ' away' : '');
+    const deals = v.phase !== 'cutdeal' && v.dealer === i;
+    b.replaceChildren(el('img', { src: charSrc(s.char), alt: '' }),
+      el('div', { className: 'nm' }, i === v.me ? 'You' : s.name, s.away || deals ? el('small', { textContent: s.away ? 'Lost connection' : 'Dealer' }) : null));
+    if (bub) b.append(el('div', { className: 'bub' + (bub.pts ? ' pts2' : ''), textContent: bub.text }));
+    if (id === 'opBar' && ['discard', 'cut', 'peg'].includes(v.phase) && s.n) { const d = el('div', { className: 'backs', title: `${s.n} cards left` }); for (let k = 0; k < s.n; k++) d.append(cardEl(null)); b.append(d); }
+    b.append(el('div', { className: 'pts', textContent: s.score, title: 'Points' }));
+  }
+}
+function renderMid() {
+  const v = view, mid = $('mid'), deck = $('deck'), pile = $('pile');
+  mid.querySelector('.cutrow')?.remove();
+  const cutting = v.phase === 'cutdeal';
+  [deck, pile, $('right')].forEach(e => e.classList.toggle('hidden', cutting));
+  if (cutting) {
+    mid.append(el('div', { className: 'cutrow' }, ...[v.me, opp()].map(i => el('div', {}, cardEl(v.cuts[i], 'in'), nm(i) + (v.dealer === i ? ' (deals first)' : '')))));
+    return;
+  }
+  const iCut = v.phase === 'cut' && v.dealer !== v.me;
+  const top = v.starter != null ? cardEl(v.starter) : iCut ? el('button', { type: 'button', className: 'cd back cutme', onclick: () => act({ t: 'cut' }) }) : cardEl(null);
+  if (iCut) top.setAttribute('aria-label', 'Cut the deck');
+  deck.replaceChildren(el('div', { className: 'stack' }, cardEl(null), top), el('div', { className: 'pilelbl', textContent: v.starter != null ? 'Starter' : 'Deck' }));
+  pile.replaceChildren(...v.pile.map((x, k) => cardEl(x.c, (x.i === v.me ? 'me' : 'op') + (x.live ? '' : ' done') + (k >= pileSeen ? ' in' : ''))));
+  if (!v.pile.length) pile.append(el('div', { className: 'note', textContent: v.phase === 'discard' ? `Hand ${v.handNo}. It's ${v.dealer === v.me ? 'your' : nmMid(v.dealer) + "'s"} crib.` : '' }));
+  $('count').textContent = v.count; $('count').classList.toggle('hot', v.count === 15 || v.count === 31);
+  $('count').classList.toggle('hidden', v.phase !== 'peg');
+  const cs = el('div', { className: 'cs' }); for (let k = 0; k < v.crib; k++) cs.append(cardEl(null));
+  $('crib').replaceChildren(cs, el('div', { className: 'pilelbl', style: 'margin-top:2px', textContent: v.dealer === v.me ? 'Your crib' : 'Their crib' }));
+}
+function renderHand() {
+  const v = view, h = $('hand'), fresh = v.handNo !== handSeen;
+  const show = v.phase === 'discard' || v.phase === 'cut' || v.phase === 'peg';
+  h.classList.toggle('hidden', !show && v.phase !== 'cutdeal');
+  if (!show) { h.replaceChildren(); return; }
+  if (v.phase === 'discard' && !v.tossed) {
+    h.replaceChildren(...v.hand.map(c => { const b = cardEl(c, (picked.includes(c) ? 'sel' : '') + (fresh ? ' in' : ''), () => pick(c)); b.setAttribute('aria-pressed', picked.includes(c)); return b; }));
+    return;
+  }
+  const mine = myPlay();
+  h.replaceChildren(...(v.phase === 'peg' ? v.left : v.hand).map(c => {
+    const ok = mine && playable(c), b = cardEl(c, v.phase === 'peg' && !ok && (mine || !playable(c)) ? 'no' : '', () => { if (myPlay() && playable(c)) act({ t: 'play', c }); });
+    b.disabled = !ok; return b;
+  }));
+}
+function pick(c) {
+  if (picked.includes(c)) picked = picked.filter(x => x !== c);
+  else { picked.push(c); if (picked.length > 2) picked.shift(); }
+  const f = document.activeElement && document.activeElement.dataset.c; render();
+  if (f) $('hand').querySelector(`[data-c="${f}"]`)?.focus();
+}
+const countTitle = s => el('h3', {}, `${s.s === view.me ? 'Your' : nmCap(s.s) + "'s"} ${s.crib ? 'crib' : 'hand'}`, el('span', { textContent: s.crib ? '' : s.s === view.dealer ? ' (dealer)' : ' (counts first)' }));
+const countCards = s => el('div', { className: 'cs' }, ...s.cards.map(c => cardEl(c)), cardEl(view.starter, 'st'));
+const drawGuess = () => document.querySelectorAll('#show .nums button').forEach((b, n) => { b.classList.toggle('on', n === guess); b.setAttribute('aria-pressed', n === guess); });
+function setGuess(n) { if (!iCount()) return; guess = n; drawGuess(); renderActs(); }
+function renderShow() {
+  const v = view, box = $('show'), on = v.phase === 'show' || (v.phase === 'over' && v.shows.length > 0);
+  $('mid').classList.toggle('hidden', on); box.classList.toggle('hidden', !on); $('felt').classList.toggle('counting', on);
+  if (!on) { if (box.children.length && scrollY) scrollTo({ top: 0, behavior: 'smooth' }); box.replaceChildren(); return; }
+  const c = v.counting, key = `${v.handNo}-${v.shows.length}-${c ? 'c' : ''}`;
+  if (box.dataset.k === key && box.children.length) { drawGuess(); return; }    // nothing new: keep it still
+  box.querySelector('.now')?.remove();
+  const had = box.dataset.k && box.dataset.k.startsWith(v.handNo + '-') ? box.querySelectorAll('.cnt').length : 0;
+  if (!had) box.replaceChildren();
+  box.dataset.k = key;
+  v.shows.slice(had).forEach(s => {
+    const cs = countCards(s);
+    const its = el('div', { className: 'its' });
+    const light = (x, b) => { its.querySelectorAll('.on').forEach(z => z !== b && z.classList.remove('on')); const set = b.classList.contains('on') ? x.cards : []; cs.querySelectorAll('.cd').forEach(e => e.classList.toggle('hot', set.includes(+e.dataset.c))); };
+    let run = 0;
+    s.items.forEach(x => { run += x.pts; const b = el('button', { type: 'button' }, x.name, el('b', { textContent: run }));
+      b.title = x.cards.map(CRIB.short).join(' ') + ' for ' + x.pts;
+      b.onclick = () => { b.classList.toggle('on'); light(x, b); };
+      b.onmouseenter = () => { b.classList.add('on'); light(x, b); }; b.onmouseleave = () => { b.classList.remove('on'); light(x, b); };
+      its.append(b); });
+    if (!s.items.length) its.append(el('span', { className: 'wait', textContent: 'Nothing. Not a single point.' }));
+    const w = el('div', { className: 'cnt' }, countTitle(s), cs, its, el('div', { className: 'tot', textContent: s.pts }));
+    if (s.pts < s.total) w.append(el('p', { className: 'miss', textContent: s.tooHigh ? `Counted too high twice, so no points. It was worth ${s.total}.` : `${nmCap(s.s)} missed ${s.total - s.pts}. It was worth ${s.total}.` }));
+    box.append(w);
+  });
+  if (c) {
+    const w = el('div', { className: 'cnt now' }, countTitle(c), countCards(c));
+    if (c.s === v.me) {
+      const g = el('div', { className: 'nums' }); g.setAttribute('role', 'group'); g.setAttribute('aria-label', 'How many points is it worth?');
+      for (let n = 0; n < 30; n++) g.append(el('button', { type: 'button', textContent: n, onclick: () => setGuess(n) }));
+      w.append(g);
+    } else w.append(el('div', { className: 'its' }, el('span', { className: 'wait', textContent: `${nmCap(c.s)} is counting…` })));
+    box.append(w); drawGuess();
+  }
+  // On short screens, scroll just enough that the hand being counted isn't behind the message bar
+  requestAnimationFrame(() => { const last = box.lastElementChild, a = $('acts'); if (!last) return;
+    const d = last.getBoundingClientRect().bottom + 10 - (innerHeight - (parseFloat(getComputedStyle(a).bottom) || 0) - a.offsetHeight); if (d > 0) scrollBy({ top: d, behavior: 'smooth' }); });
+}
+function renderActs() {
+  const v = view, say = $('say'), b = $('actBtn'), on = opp(), o = nmMid(on), O = nmCap(on), away = v.seats[on] && v.seats[on].away;
+  let t = '', sub = '', mine = false, btn = null;
+  if (away && v.phase !== 'over') { t = `Waiting for ${o} to come back`; sub = `They can rejoin with the same name and room code ${roomCode}.`; }
+  else switch (v.phase) {
+    case 'cutdeal': t = `${nmCap(v.dealer)} cut the low card and deal${v.dealer === v.me ? '' : 's'} first`; break;
+    case 'discard':
+      if (v.tossed) t = `Waiting for ${o} to pick 2 cards for the crib`;
+      else { mine = true; t = v.dealer === v.me ? 'Pick 2 cards for your crib' : `Pick 2 cards for ${o}'s crib`; sub = v.dealer === v.me ? 'You score the crib this hand.' : `${O} scores the crib this hand.`;
+        btn = ['Put in crib', () => { if (picked.length === 2) act({ t: 'discard', cards: [...picked] }); }, picked.length !== 2]; }
+      break;
+    case 'cut': if (v.dealer !== v.me) { mine = true; t = 'Cut the deck'; sub = 'This turns up the starter card.'; btn = ['Cut', () => act({ t: 'cut' })]; } else t = `Waiting for ${o} to cut the deck`; break;
+    case 'peg':
+      if (v.wait === 'show') t = 'Now count the hands';
+      else if (v.wait) t = v.count === 31 ? '31! Starting a new count' : 'Starting a new count';
+      else if (v.turn === v.me) { mine = v.left.some(playable); t = mine ? 'Your turn: play a card' : "You can't play. Go!"; if (mine && v.left.some(c => !playable(c))) sub = "Dark cards would go over 31."; }
+      else t = `${O}'s turn`;
+      break;
+    case 'show': {
+      const s = v.seats[v.me];
+      if (iCount()) {
+        const c = v.counting, w = c.crib ? 'crib' : 'hand'; mine = true;
+        t = c.high !== null ? `${c.high} is too many. Count again` : `Count your ${w}`; sub = c.high !== null ? `If it's too high again, you get nothing for this ${w}.` : 'How many points is it worth with the starter?';
+        btn = [guess === null ? 'Pick a number' : `Count ${guess}`, () => { if (guess !== null) act({ t: 'claim', n: guess, step: v.step, high: c.high }); }, guess === null];
+      } else if (v.counting) t = `Waiting for ${o} to count`;
+      else if (v.step < 3) { t = 'Counting the hands'; if (v.solo) btn = ['Skip ahead', () => act({ t: 'ready', n: v.step })]; }
+      else if (s.ready) t = `Waiting for ${o}`;
+      else { t = 'Hand over'; sub = `${nmCap(1 - v.dealer)} deal${1 - v.dealer === v.me ? '' : 's'} next.`; mine = true; btn = ['Next hand', () => act({ t: 'ready', n: 3, h: v.handNo })]; }
+      break;
+    }
+    case 'over': t = `${nmCap(v.winner)} won ${v.seats[v.winner].score} to ${v.seats[1 - v.winner].score}`; if (hideOver) btn = ['Show results', () => { hideOver = false; render(); }]; break;
+  }
+  if (say.textContent !== t + sub) say.replaceChildren(t, ...(sub ? [el('small', { textContent: sub })] : []));
+  say.className = mine ? 'mine' : '';
+  b.classList.toggle('hidden', !btn);
+  if (btn) { b.textContent = btn[0]; b.onclick = btn[1]; b.disabled = !!btn[2]; }
+}
+function render() {
+  const v = view, ok = v.seats && v.seats.length === 2 && v.phase !== 'lobby';
+  document.querySelector('.play').style.visibility = ok ? '' : 'hidden';
+  if (ok) { renderPeg(); renderBars(); renderMid(); renderShow(); renderHand(); renderActs(); }
+  $('autoBtn').classList.toggle('hidden', !isHost); $('autoBtn').textContent = v.auto ? 'Count by hand' : 'Count for me'; $('autoBtn').title = v.auto ? 'Counting is automatic. Switch to manual.' : 'Counting is manual. Switch to automatic.';
+  $('roomBox').classList.toggle('hidden', !roomCode); $('roomChip').textContent = roomCode;
+  const w = v.wins || [0, 0]; $('series').classList.toggle('hidden', !(ok && w[0] + w[1]));
+  if (ok) $('series').textContent = `Games: you ${w[v.me]}, ${v.solo ? 'computer' : 'them'} ${w[opp()]}`;
+  if (curTab === 'log') renderLog();
+  renderOverlay();
+}
+function renderOverlay() {
+  const o = $('overlay'), v = view;
+  const on = v.phase === 'gone' || (v.phase === 'lobby' && !!peer && !$('game').classList.contains('hidden')) || (v.phase === 'over' && !hideOver);
+  o.classList.toggle('hidden', !on); if (!on) { o.replaceChildren(); return; }
+  const box = el('div', { className: 'box' }); o.replaceChildren(box);
+  if (v.phase === 'gone') {
+    box.append(el('h2', { textContent: 'The host left the game' }), el('p', { className: 'note', textContent: "The game runs in the host's browser, so it ends when they close the page." }), el('button', { textContent: 'Back to the start', onclick: backToStart }));
+    return;
+  }
+  if (v.phase === 'lobby') {
+    const copy = el('button', { className: 'sec', textContent: 'Copy invite link' });
+    copy.onclick = async () => { try { await navigator.clipboard.writeText(inviteLink()); copy.textContent = 'Copied!'; } catch { copy.textContent = 'Couldn\'t copy. Share the code instead.'; } };
+    const list = el('div', { className: 'plist' }, ...v.seats.map((s, i) => el('span', {}, el('img', { src: charSrc(s.char), alt: '' }), s.name + (i === v.me ? ' (you)' : ''))));
+    box.append(el('h2', { textContent: 'Room code' }), el('div', { className: 'code', textContent: roomCode }), copy, list);
+    if (isHost) { const b = el('button', { className: 'good', textContent: 'Start game', onclick: () => sendToHost({ t: 'start' }) }); b.disabled = v.seats.length < 2; box.append(b, el('p', { className: 'note', textContent: v.seats.length < 2 ? 'Send the link or code to a friend. Gwibbage is for two players.' : 'Ready when you are.' }), el('div', { className: 'lbl', textContent: 'Counting hands' }), ...countPick()); }
+    else box.append(el('p', { className: 'note', textContent: v.auto ? 'Counting is automatic.' : 'Counting is manual, so you count your own hands.' }), el('p', { className: 'note', textContent: 'Waiting for the host to start…' }));
+    box.append(el('button', { className: 'sec', textContent: '← Leave room', onclick: leave }));
+    return;
+  }
+  const W = v.seats[v.winner], L = v.seats[1 - v.winner], won = v.winner === v.me, two = [v.seats[v.me], v.seats[opp()]];
+  box.append(el('h2', { className: 'gold', textContent: won ? 'You win!' : `${nmCap(v.winner)} wins!` }), el('img', { className: 'big', src: charSrc(W.char), alt: '' }));
+  if (v.skunk) box.append(el('p', { className: 'skunk', textContent: `${v.skunk === 2 ? 'Double skunk' : 'Skunk'}! ${nmCap(1 - v.winner)} didn't make it to ${v.skunk === 2 ? 61 : 91}.` }));
+  const tb = el('table'); tb.append(el('tr', {}, el('th'), ...two.map((s, i) => el('th', { textContent: i ? s.name : 'You' }))));
+  for (const [n, k] of [['Pegging', 'peg'], ['Hands', 'hand'], ['Cribs', 'crib']]) tb.append(el('tr', {}, el('td', { textContent: n }), ...two.map(s => el('td', { textContent: s.tally[k] }))));
+  tb.append(el('tr', { className: 'tot' }, el('td', { textContent: 'Final score' }), ...two.map(s => el('td', { textContent: s.score }))));
+  const row = el('div', { className: 'row' }, el('button', { className: 'sec', textContent: 'Look at the table', onclick: () => { hideOver = true; render(); } }));
+  const gone = v.seats[opp()].away;
+  if (isHost) { const b = el('button', { className: 'good', textContent: 'Play again', onclick: () => sendToHost({ t: 'start' }) }); b.disabled = gone; row.append(b); }
+  box.append(tb, row);
+  if (gone) box.append(el('p', { className: 'note', textContent: `${v.seats[opp()].name} left.` }));
+  else if (!isHost) box.append(el('p', { className: 'note', textContent: 'Waiting for the host to start another game…' }));
+  else box.append(el('p', { className: 'note', textContent: `${won ? nmCap(1 - v.winner) + ' lost, so ' + (v.solo ? 'it' : 'they') : 'You lost, so you'} deal${won && v.solo ? 's' : ''} first next game.` }));
+  box.append(el('button', { className: 'sec', textContent: 'Back to the start', onclick: backToStart }));
+}
+
+/* ---------- Side panel ---------- */
+let curTab = 'log';
+document.querySelectorAll('.tabbar button').forEach(b => { b.onclick = () => { curTab = b.dataset.tab; document.querySelectorAll('.tabbar button').forEach(x => x.classList.toggle('on', x === b)); $('tabBody').replaceChildren(); $('tabBody').scrollTop = 0; if (curTab === 'log') renderLog(); else renderRules(); }; });
+function renderLog() {
+  const body = $('tabBody'), end = body.scrollTop + body.clientHeight >= body.scrollHeight - 24;
+  const ol = el('ul', { id: 'log' });
+  for (const x of view.log || []) {
+    if (x.s == null) { ol.append(el('li', { className: 'hd', textContent: x.x })); continue; }
+    const li = el('li', { className: x.s === view.me ? '' : 'op' }, el('b', { textContent: nm(x.s) }), ' ' + (x.s === view.me ? x.x.replace('their hand', 'your hand') : x.x));
+    if (x.p != null && (x.p || /counted/.test(x.x))) li.append(' ', el('span', { className: 'p', textContent: '+' + x.p }));
+    ol.append(li);
+  }
+  body.replaceChildren(ol); if (end) body.scrollTop = body.scrollHeight;
+}
+function renderRules() {
+  const d = el('div', { className: 'rules' });
+  d.innerHTML = `<h4>The goal</h4><p>First to 121 points wins, even in the middle of a hand.</p>
+  <h4>Each hand</h4><p>You both get 6 cards and put 2 in the crib. The crib is an extra hand that the dealer scores. The other player cuts the deck for the starter card. If it's a Jack, the dealer gets 2.</p>
+  <h4>Playing cards</h4><p>Take turns playing a card and adding to the count, up to 31. Face cards are worth 10 and Aces are worth 1. If you can't play without passing 31, it's a "go" and the other player keeps going. Then the count starts over.</p>
+  <table><tr><td>Count hits 15 or 31</td><td>2</td></tr><tr><td>Pair / three / four of a kind</td><td>2 / 6 / 12</td></tr><tr><td>Run of 3 or more, in any order</td><td>1 per card</td></tr><tr><td>The go, or the last card</td><td>1</td></tr></table>
+  <h4>Counting hands</h4><p>The non-dealer counts first, then the dealer's hand, then the crib. The starter counts as a fifth card in all of them. In manual counting, you say how many points your hand is worth. Points you miss are lost. If you count too high you get one more try, and too high twice scores nothing. In automatic counting it's all done for you. Afterwards, tap a combination to see its cards.</p>
+  <table><tr><td>Any cards that add up to 15</td><td>2</td></tr><tr><td>Pair / three / four of a kind</td><td>2 / 6 / 12</td></tr><tr><td>Run of 3 or more</td><td>1 per card</td></tr><tr><td>Flush (4 in hand)</td><td>4</td></tr><tr><td>Flush with the starter too</td><td>5</td></tr><tr><td>His nobs: Jack matching the starter's suit</td><td>1</td></tr></table>
+  <p>In the crib, a flush only counts if all 5 cards match.</p>
+  <h4>Skunks</h4><p>Win before the other player reaches 91 and it's a skunk. Before 61, it's a double skunk. The dotted lines on the board mark both.</p>
+  <h4>Keyboard</h4><p>Press 1 to 6 for your cards and Enter for the green button. When you're counting, type the number.</p>`;
+  $('tabBody').replaceChildren(d);
+}
+function toast(text, kind = '') { const t = el('div', { className: 'toast ' + kind, textContent: text }); $('toasts').append(t); setTimeout(() => t.remove(), 3400); while ($('toasts').children.length > 2) $('toasts').firstChild.remove(); }
+function confetti(n) {
+  const colors = ['#f5c542', '#fff3c4', '#ff6b6b', '#5865f2', '#23a55a', '#d8c4ff', '#ffffff'];
+  for (let i = 0; i < n; i++) { const c = el('i', { className: 'conf' }); Object.assign(c.style, { left: Math.random() * 100 + '%', background: colors[i % 7], animationDuration: 2.2 + Math.random() * 2.5 + 's', animationDelay: Math.random() + 's' }); document.body.append(c); setTimeout(() => c.remove(), 6000); }
+}
+
+/* ====================== PROFILE STATS ===============================
+   Only saved for players signed in to a Gweeban profile. Wins and games (the leaderboard) only count
+   finished games against another person; games against the computer are kept separately. */
+const gpT = o => { try { if (window.GP && GP.me()) GP.track('gwibbage', o); } catch (e) {} };
+if (window.GP) GP.clock('gwibbage', () => view.phase !== 'lobby');
+let pegAcc = 0;
+const flushPeg = () => { if (pegAcc) { gpT({ add: { peg_points: pegAcc } }); pegAcc = 0; } };
+function statsEvent(m) {
+  if (m.s !== view.me) return;
+  if (m.k === 'hand' || m.k === 'crib') {
+    flushPeg();
+    const cards = m.cards.map(CRIB.short).join(' ') + ' + ' + CRIB.short(m.starter), add = { [m.k + 's']: 1, [m.k + '_points']: m.pts };
+    if (m.pts === 29) add.perfect_hands = 1;
+    if (m.manual) { add.counted = 1; if (m.pts === m.total) add.counted_right = 1; else add.missed_points = m.total - m.pts; }
+    gpT({ add, best: m.pts ? [{ k: 'best_' + m.k, v: m.pts, item: { cards } }] : [] });
+  } else pegAcc += m.pts || 0;
+}
+function statsOver(m) {
+  flushPeg();
+  const won = m.winner === m.me, add = {}, p = m.solo ? 'solo_' : '';
+  add[p + 'games'] = 1; if (won) add[p + 'wins'] = 1;
+  if (m.skunk) add[p + (won ? 'skunks' : 'skunked')] = 1;
+  if (m.skunk === 2 && won) add[p + 'double_skunks'] = 1;
+  gpT(m.solo ? { add } : { add, streak: [{ k: 'streak', b: 'best_streak', win: won }] });
+}
+
+/* ============================ START ================================= */
+function inviteLink() {
+  // Points at the hub page, which opens Gwibbage with this room code filled in
+  let hub = location.origin + location.pathname.replace(/[^\/]*\.html$/, '');
+  try { if (EMBEDDED) hub = window.parent.location.origin + window.parent.location.pathname.replace(/[^\/]*\.html$/, ''); } catch {}
+  return hub + '#gwibbage-' + roomCode;
+}
+function showGame() {
+  $('home').classList.add('hidden'); $('game').classList.remove('hidden'); setStatus('');
+  if (roomCode) try { history.replaceState(null, '', '#' + roomCode); } catch {}
+  render();
+}
+function backToStart() { try { if (hostConn && hostConn.open) hostConn.send({ t: 'leave' }); } catch {} setTimeout(() => { try { if (peer) peer.destroy(); } catch {} try { history.replaceState(null, '', location.pathname + location.search); } catch {} location.reload(); }, 60); }
+function leave() {
+  if (!solo && view.phase !== 'lobby' && view.phase !== 'over' && !confirm(isHost ? 'Leave the game? This ends it for both of you.' : 'Leave the game? You can rejoin with the same name and room code.')) return;
+  if (isHost && view.phase === 'lobby' && view.seats.length > 1 && !confirm('Leave the room? This closes it for your friend too.')) return;
+  backToStart();      // a game against the computer is saved, so it can be picked up again
+}
+$('leaveBtn').onclick = leave;
+$('autoBtn').onclick = () => setAuto(!view.auto);
+function buildCharGrid() {
+  const g = $('charGrid'), prof = window.GP && GP.me(); g.replaceChildren();
+  CHARS.forEach((id, n) => {
+    const mine = prof && prof.avatar === id, b = el('button', { className: (id === myChar ? 'active' : '') + (mine ? ' mine' : ''), type: 'button', title: mine ? 'Your profile character' : 'Pick this character' }, el('img', { src: charSrc(id), alt: 'Character ' + (n + 1) }));
+    b.setAttribute('aria-pressed', id === myChar);
+    b.onclick = () => { myChar = id; if (!(window.GP && GP.me())) store.set('gwibbageChar', id); buildCharGrid(); };
+    g.append(b);
+  });
+}
+let profSeen = null;
+const guestName = () => store.get('gwibbageName') || store.get('scrabbleName') || store.get('gwibbleName') || '';
+function applyProfile() {
+  const m = window.GP && GP.me(), ni = $('nameInput');
+  if (m) { ni.value = m.name; ni.readOnly = true; if (profSeen !== m.id + m.avatar) { profSeen = m.id + m.avatar; if (CHARS.includes(m.avatar)) myChar = m.avatar; } $('profNote').textContent = `Signed in as ${m.name}.`; }
+  else { if (profSeen) { profSeen = null; ni.value = guestName(); } ni.readOnly = false; $('profNote').textContent = ''; }
+  buildCharGrid();
+}
+document.querySelectorAll('.homelink').forEach(a => a.addEventListener('click', e => {
+  if (EMBEDDED) { e.preventDefault(); window.parent.postMessage('gweeba-home', '*'); return; }        // the hub keeps the game open in the background
+  if (!solo && peer && view.phase !== 'lobby' && view.phase !== 'gone' && view.phase !== 'over' && !confirm('Leave this game?')) e.preventDefault();
+}));
+addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey || /INPUT|TEXTAREA/.test(e.target.tagName) || $('game').classList.contains('hidden') || !$('overlay').classList.contains('hidden')) return;
+  if (iCount()) {
+    if (/^\d$/.test(e.key)) { const n = (guess || 0) * 10 + +e.key; setGuess(n > 29 ? +e.key : n); e.preventDefault(); return; }
+    if (e.key === 'Backspace' && guess !== null) { setGuess(guess > 9 ? Math.floor(guess / 10) : null); e.preventDefault(); return; }
+    if (e.key === 'Enter' && guess !== null && (e.target.tagName !== 'BUTTON' || e.target.closest('.nums'))) { $('actBtn').click(); e.preventDefault(); return; }
+  }
+  if (/^[1-6]$/.test(e.key)) { const b = $('hand').querySelectorAll('button.cd')[+e.key - 1]; if (b && !b.disabled) { b.click(); e.preventDefault(); } }
+  else if (e.key === 'Enter' && e.target.tagName !== 'BUTTON' || (e.key === 'Enter' && e.target.classList.contains('cd') && view.phase === 'discard' && picked.length === 2)) { const b = $('actBtn'); if (!b.classList.contains('hidden') && !b.disabled) { b.click(); e.preventDefault(); } }
+});
+addEventListener('pagehide', () => { if (peer) peer.destroy(); });
+
+$('nameInput').value = guestName();
+const codeFromHash = () => { if (!peer && !solo) { const c = location.hash.slice(1).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6); if (c) $('codeInput').value = c; } };
+codeFromHash(); addEventListener('hashchange', codeFromHash);
+$('soloBtn').onclick = () => startSolo(false);
+$('createBtn').onclick = createRoom; $('joinBtn').onclick = joinRoom;
+$('codeInput').addEventListener('keydown', e => { if (e.key === 'Enter') joinRoom(); });
+$('nameInput').addEventListener('keydown', e => { if (e.key === 'Enter' && $('codeInput').value) joinRoom(); });
+const saved = savedSolo();
+if (saved) { const b = $('resumeBtn'); b.classList.remove('hidden'); b.textContent = `Continue your game (${saved.seats[0].score} to ${saved.seats[1].score})`; b.onclick = () => startSolo(true); $('soloBtn').textContent = 'New game against the computer'; $('soloBtn').className = 'sec'; }
+document.querySelector('.logo').append(...[4, 10 + 13, 5 + 26, 12 + 39].map(c => cardEl(c)));
+renderCountPick(); applyProfile(); if (window.GP) GP.onChange(applyProfile);
+</script>
+</body>
+</html>

@@ -248,6 +248,16 @@ body.cursed .heartbeat{opacity:1;animation:beat 1.4s ease-in-out infinite}
 .game .go.gwb{background:linear-gradient(135deg,#1a8f4c,#2dc770)}
 .go.gwa{background:linear-gradient(135deg,#9a6a1f,#d9a94e)}
 .games .game.wide{grid-column:1/-1}
+.game .go.gbg{background:linear-gradient(135deg,#a11f2b,#d9434f)}
+.game .go.gbg:hover{background:linear-gradient(135deg,#8a1a25,#c23641)}
+.crb{gap:0;flex-wrap:nowrap;padding-left:4px}
+.crb span{position:relative;width:36px;height:50px;margin:-4px -5px -2px 0;border-radius:5px;background:#fbfaf6;color:#1e1f22;box-shadow:0 0 0 1px rgba(0,0,0,.25),0 2px 5px rgba(0,0,0,.4);overflow:hidden}
+.crb span.r{color:#cf2430}
+.games .crb span b{color:inherit}
+.crb b{position:absolute;left:4px;top:3px;font-size:14px;font-weight:800;line-height:1}
+.crb i{position:absolute;right:4px;bottom:3px;font-style:normal;font-size:19px;line-height:1}
+.crb img{position:absolute;right:1px;bottom:2px;width:25px;height:25px;object-fit:contain}
+.crb span:nth-child(1){transform:rotate(-9deg) translateY(2px)}.crb span:nth-child(2){transform:rotate(-3deg)}.crb span:nth-child(3){transform:rotate(3deg)}.crb span:nth-child(3) i{display:none}.crb span:nth-child(4){transform:rotate(9deg) translateY(2px)}
 .scr{gap:4px;flex-wrap:nowrap}
 .scr span{position:relative;width:32px;height:32px;display:grid;place-items:center;border-radius:5px;background:linear-gradient(#f7e9c4,#e4cb8c);color:#3b2a12;font-weight:800;font-size:16px;box-shadow:0 2px 0 #a88648;padding:0 4px 2px 0}
 .scr sub{position:absolute;right:3px;bottom:1px;font-size:8px;font-weight:700;line-height:1}
@@ -412,7 +422,7 @@ body.pfopen{overflow:hidden}
   <span class="privlink"><a href="privacy.html">privacy &amp; credits</a> · <a href="devlog.html">dev log</a></span>
 </div>
 
-<script src="assets/profile.js?v=11"></script>
+<script src="assets/profile.js?v=12"></script>
 <script>
 /* ================== YOUR CONTENT GOES HERE ==================
    rarity = % of players you expect to give that answer (lower = rarer).
@@ -1218,7 +1228,7 @@ const foundIn=(f,n)=>{const p=P[n-1];if(!p||p.any)return 0;const ok=new Set(p.e.
 const pct=(a,b)=>b?Math.floor(a/b*100):0;
 const MODE_TAG={dlc:'DLC',wong:'Wong Pack',pick:'Single prompt'};const N=()=>GAME.order.length;const DLCKEY='gweebillion-dlc';const dlcOpen=()=>{try{return localStorage.getItem(DLCKEY)==='1'}catch(e){return false}};const unlockDlc=()=>{try{localStorage.setItem(DLCKEY,'1')}catch(e){}S.dlcSession=true;gpT('gweebillion',{set:{dlc_unlocked:true}})};const WONGKEY='gweebillion-wong';const wongOpen=()=>{try{return localStorage.getItem(WONGKEY)==='1'}catch(e){return false}};const wongOk=()=>wongOpen()||!!S.wongSession;const unlockWong=()=>{try{localStorage.setItem(WONGKEY,'1')}catch(e){}S.wongSession=true;gpT('gweebillion',{set:{wong_unlocked:true}})};
 
-const APPS={gweeble:['gweeble.html','Gweeble'],wongdle:['wongdle.html','sWongdle'],gwibble:['gwibble/index.html','Gwibble'],gwabble:['gwabble.html','Gwabble']};let curApp=null;
+const APPS={gweeble:['gweeble.html','Gweeble'],wongdle:['wongdle.html','sWongdle'],gwibble:['gwibble/index.html','Gwibble'],gwabble:['gwabble.html','Gwabble'],gwibbage:['gwibbage.html','Gwibbage']};let curApp=null;
 function openApp(name,extra){gpT('hub',{add:{['opens.'+name]:1}});const w=$('#gwFrame');let f=w.querySelector('iframe[data-app="'+name+'"]');if(!f){f=document.createElement('iframe');f.src=APPS[name][0]+(extra||'');f.title=APPS[name][1];f.dataset.app=name;w.appendChild(f)}w.querySelectorAll('iframe').forEach(x=>x.style.display=x===f?'':'none');curApp=name;w.hidden=false;document.body.classList.add('ingweeble');document.body.classList.toggle('inwongdle',name==='wongdle');if(name==='wongdle'){musicDuck(true);try{f.contentWindow.postMessage('wongdle-show','*')}catch(e){}}document.documentElement.style.overflow='hidden';try{location.hash=name}catch(e){}setTimeout(()=>{try{f.focus();f.contentWindow.focus()}catch(e){}},50)}
 function openGweeble(){openApp('gweeble')}
 function closeGweeble(){const wd=$('#gwFrame').querySelector('iframe[data-app="wongdle"]');if(wd)try{wd.contentWindow.postMessage('wongdle-hide','*')}catch(e){}if(curApp==='wongdle')musicDuck(false);curApp=null;$('#gwFrame').hidden=true;document.body.classList.remove('ingweeble','inwongdle');document.documentElement.style.overflow='';try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}home()}
@@ -1240,9 +1250,10 @@ function home(tab){homeTab=typeof tab==='string'&&tab!=='profile'?tab:'games';do
   <div class="game"><div class="art tiles"><span class="g">F</span><span class="y">A</span><span>T</span><span class="g">H</span><span>E</span><span class="y">R</span></div><h2>Gweeble</h2><p>Find every Father, before they find you.</p><button class="go" id="playGw">Play Gweeble</button></div>
   <div class="game"><div class="art wave">${[6,14,22,30,18,26,34,20,12,28,16,8].map(v=>`<i style="height:${v}px"></i>`).join('')}<img src="assets/wong.jpg" alt=""></div><h2>sWongdle</h2><p>How well do you know your Wong classics? New sWongdle every day at midnight!</p><button class="go wd" id="playWd">Play sWongdle</button></div>
   <div class="game"><div class="art swatches"><img class="gwart" src="assets/gwibble-art.png" alt="A scribbled monster chasing a screaming stick figure"><img src="assets/gwibble-guy.png" alt=""></div><h2>Gwibble</h2><p>Gweebans require a 4th-dimensional scribble, hence the Gwibble.</p><button class="go gwb" id="playGwb">Play Gwibble</button></div>
-  <div class="game wide"><div class="art scr">${[['G',2],['W',4],['A',1],['B',3],['B',3],['L',1],['E',1]].map(([l,v])=>`<span>${l}<sub>${v}</sub></span>`).join('')}</div><h2>Gwabble</h2><p>Scrabble, now in the 4th dimension for better Gweeban comprehension.</p><button class="go gwa" id="playGwa">Play Gwabble</button></div>
+  <div class="game"><div class="art scr">${[['G',2],['W',4],['A',1],['B',3],['B',3],['L',1],['E',1]].map(([l,v])=>`<span>${l}<sub>${v}</sub></span>`).join('')}</div><h2>Gwabble</h2><p>Scrabble, now in the 4th dimension for better Gweeban comprehension.</p><button class="go gwa" id="playGwa">Play Gwabble</button></div>
+  <div class="game"><div class="art crb">${[['5','♠'],['5','♥',1],['J','♦',1,'c18'],['5','♣']].map(([r,s,red,c])=>`<span${red?' class="r"':''}><b>${r}</b><i>${s}\uFE0E</i>${c?`<img src="assets/chars/${c}.webp" alt="">`:''}</span>`).join('')}</div><h2>Gwibbage</h2><p>Fifteen two, fifteen four, and the rest don't Gweeb. Cribbage against a friend or the computer.</p><button class="go gbg" id="playGbg">Play Gwibbage</button></div>
  </div><div class="cursewrap"><button class="curse${cursed()?' on':''}" id="curse" aria-pressed="${cursed()}">${cursed()?'Zhucks Curse · active':'Zhucks Curse'}</button><p class="cursemsg" id="curseMsg">${cursed()?'Every prompt lasts 5 seconds. Click again to lift it.':''}</p></div></div></div>`;document.querySelectorAll('.htabs button').forEach(x=>x.onclick=()=>showTab(x.dataset.tab));
- $('#playGb').onclick=()=>{gpT('hub',{add:{'opens.gweebillion':1}});intro()};$('#playGw').onclick=openGweeble;$('#playWd').onclick=()=>openApp('wongdle');$('#playGwb').onclick=()=>openApp('gwibble');$('#playGwa').onclick=()=>openApp('gwabble');$('#curse').onclick=toggleCurse}
+ $('#playGb').onclick=()=>{gpT('hub',{add:{'opens.gweebillion':1}});intro()};$('#playGw').onclick=openGweeble;$('#playWd').onclick=()=>openApp('wongdle');$('#playGwb').onclick=()=>openApp('gwibble');$('#playGwa').onclick=()=>openApp('gwabble');$('#playGbg').onclick=()=>openApp('gwibbage');$('#curse').onclick=toggleCurse}
 function folderProg(ids,f){let got=0,all=0;for(const n of ids){const p=P[n-1];if(!p||p.any)continue;all+=new Set(p.e.map(x=>x.l)).size;got+=foundIn(f,n)}
  const v=pct(got,all);return `<div class="fprog" title="Answers found across this folder"><div class="bar"><i style="width:${got?Math.max(v,1):0}%"></i></div><span><b>${got&&!v?'<1':v}%</b> · ${got} / ${all} answers found</span></div>`}
 function promptProg(n,f){const p=P[n-1];if(p.any)return '<span class="fmini anyq">Any answer</span>';
@@ -1390,6 +1401,7 @@ const LBDEF={
  gweeble_all:{name:'Gweeble: All Fathers',cap:()=>'Fastest full speedruns of #all-fathers: every Father from the Gweebillion. Each player can hold up to 10 spots.',keep:r=>r.v>0,sort:(a,b)=>a.v-b.v,show:r=>`${fmtMs(r.v)}<small>${r.d?esc(fmtDay(r.d)):'Earlier run'}</small>`,rows:rs=>topRows(rs)},
  wongdle:{name:'sWongdle',cap:()=>'Current Daily streak.',keep:r=>true,sort:(a,b)=>b.v-a.v||nz(b.b)-nz(a.b),show:r=>`${r.v}<small>best ${nz(r.b)}</small>`},
  gwabble:{name:'Gwabble',cap:()=>'All-time points from finished games with 2 or more players.',keep:r=>r.v>0,sort:(a,b)=>b.v-a.v,show:r=>`${r.v.toLocaleString()}<small>${nz(r.w)} win${nz(r.w)===1?'':'s'} · ${nz(r.n)} game${nz(r.n)===1?'':'s'}</small>`},
+ gwibbage:{name:'Gwibbage',cap:()=>'Wins against other players. Games against the computer don\'t count.',keep:r=>r.v>0,sort:(a,b)=>b.v-a.v||nz(a.n)-nz(b.n),show:r=>`${r.v}<small>${nz(r.n)} game${nz(r.n)===1?'':'s'}${nz(r.k)?` · ${nz(r.k)} skunk${nz(r.k)===1?'':'s'}`:''}</small>`},
  gwibble:{name:'Gwibble',cap:()=>'All-time points from finished games.',keep:r=>r.v>0,sort:(a,b)=>b.v-a.v,show:r=>`${r.v.toLocaleString()}<small>${nz(r.w)} win${nz(r.w)===1?'':'s'} · ${nz(r.n)} game${nz(r.n)===1?'':'s'}</small>`}
 };
 async function renderLB(b){
@@ -1459,13 +1471,13 @@ async function renderPublic(b,id){
  const x=$('#pfPub');if(!x)return;x.innerHTML=p?pfCard(p,false)+statsHTML(p):'<p class="note">That profile no longer exists.</p>';
 }
 function statsHTML(p){
- const S=p.stats||{},gb=S.gweebillion||{},gw=S.gweeble||{},ga2=S.gweeble_all||{},wd=S.wongdle||{},gx=S.gwibble||{},ga=S.gwabble||{},hub=S.hub||{};
+ const S=p.stats||{},gb=S.gweebillion||{},gw=S.gweeble||{},ga2=S.gweeble_all||{},wd=S.wongdle||{},gx=S.gwibble||{},ga=S.gwabble||{},cb=S.gwibbage||{},hub=S.hub||{};
  const card=(t,rows)=>`<section class="stcard"><h3>${t}</h3><dl>${rows.filter(Boolean).map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl></section>`;
  const yes=v=>v?'Yes':'No';
  const O=[GAME.wrong,...GAME.tiers],tiers=gb.tiers||{},best=gb.best||{},rounds=gb.rounds||{};
  const dist=o=>[1,2,3,4,5,6].map(i=>nz((o||{})[i])).join(' / ');
  const most=o=>{const e=Object.entries(o||{}).sort((a,b)=>b[1]-a[1])[0];return e?`${esc(e[0])} (${e[1]})`:'—'};
- const opens=hub.opens||{},time=['gweebillion','gweeble','gweeble_all','wongdle','gwibble','gwabble','hub'].reduce((n,k)=>n+nz((S[k]||{}).seconds),0);
+ const opens=hub.opens||{},time=['gweebillion','gweeble','gweeble_all','wongdle','gwibble','gwabble','gwibbage','hub'].reduce((n,k)=>n+nz((S[k]||{}).seconds),0);
  const badges=p.badges||[];
  return `<section class="stcard wide"><h3>Badges</h3>${badges.length?(()=>{const mine=GPok()&&GP.me()&&GP.me().id===p.id,shown=shownBadges({badges,sb:(S.hub||{}).shown_badges});const ids=bids(badges).sort((a,b)=>((BCAT.get(a)||{}).sort??999)-((BCAT.get(b)||{}).sort??999));
   return `${mine?`<p class="note bnote">Pick up to ${MAXSHOWN} to show next to your name in the member list. <b id="bCount">${shown.length} of ${MAXSHOWN}</b></p>`:''}<div class="badges">${ids.map(id=>{const c=BCAT.get(id)||{name:id,description:''};const on=shown.includes(id);
@@ -1477,7 +1489,8 @@ function statsHTML(p){
  card('sWongdle',[['Daily played',nz(wd.daily_played)],['Daily won',`${nz(wd.daily_won)} (${pctTxt(nz(wd.daily_won),nz(wd.daily_played))})`],['Current Daily streak',nz(wd.daily_streak)],['Best Daily streak',nz(wd.daily_best_streak)],['Daily wins on clip 1–6',dist(wd.daily_dist)],['Practice played',nz(wd.practice_played)],['Practice won',`${nz(wd.practice_won)} (${pctTxt(nz(wd.practice_won),nz(wd.practice_played))})`],['Best Practice streak',nz(wd.practice_best_streak)],['Practice wins on clip 1–6',dist(wd.practice_dist)],['Different songs named',nz(wd.songs_count)],['Secret songs found',nz(wd.secrets_count)],["Wins under Zolan's Curse",nz(wd.cursed_wins)],["Zolan's Curse switched on",nz(wd.curse_on)],['Guesses made',nz(wd.guesses)],['Wrong guesses',nz(wd.wrong)],['Skips',nz(wd.skips)],['Time played',fmtDur(wd.seconds)]])+
  card('Gwibble',[['All-time points',nz(gx.points).toLocaleString()],['Games finished',nz(gx.games)],['Wins',`${nz(gx.wins)} (${pctTxt(nz(gx.wins),nz(gx.games))})`],['Top-3 finishes',nz(gx.podiums)],['Best game score',nz(gx.best_game)],['Words guessed',nz(gx.words_guessed)],['Best single guess',nz(gx.best_guess)+' pts'],['Turns drawn',nz(gx.turns_drawn)],['Times your drawing was guessed',nz(gx.drawing_guesses)],['Drawings everyone guessed',nz(gx.perfect_drawings)],['Close guesses',nz(gx.close_guesses)],['Messages sent',nz(gx.messages)],['Games hosted',nz(gx.games_hosted)],['Time played',fmtDur(gx.seconds)]])+
  card('Gwabble',[['All-time points',nz(ga.points).toLocaleString()],['Games finished',nz(ga.games)],['Wins',`${nz(ga.wins)} (${pctTxt(nz(ga.wins),nz(ga.games))})`],['Top-3 finishes',nz(ga.podiums)],['Best game score',nz(ga.best_game)],['Gweeban-words games',nz(ga.games_gweeban)],['Classic games',nz(ga.games_classic)],['Moves played',nz(ga.moves)],['Words formed',nz(ga.words)],['Average points per move',nz(ga.moves)?Math.round(nz(ga.move_points)/nz(ga.moves)):'—'],['Best move',ga.best_move?`${nz(ga.best_move.v)} pts (${esc(ga.best_move.word||'')})`:'—'],['Longest word',ga.longest_word?`${esc(ga.longest_word.word||'')} (${nz(ga.longest_word.v)})`:'—'],['Jackpots',nz(ga.jackpots)],['Father combos',nz(ga.combos)],['Bingos',nz(ga.bingos)],['Gweeban words played',nz(ga.gweeban_words)],['Different Gweeban words played',nz(ga.gweeban_count)],['Tile swaps',nz(ga.swaps)],['Passes',nz(ga.passes)],['Solo practice games',nz(ga.solo_games)],['Best solo score',nz(ga.solo_best)],['Games hosted',nz(ga.games_hosted)],['Time played',fmtDur(ga.seconds)]])+
- card('Gweeba Avenue',[['Joined',fmtDate(p.created_at)],['Total time played',fmtDur(time)],['Songs played on the radio',nz(hub.songs)],['Gweebillion opened',nz(opens.gweebillion)],['Gweeble opened',nz(opens.gweeble)],['sWongdle opened',nz(opens.wongdle)],['Gwibble opened',nz(opens.gwibble)],['Gwabble opened',nz(opens.gwabble)]])+'</div>';
+ card('Gwibbage',[['Games finished',nz(cb.games)],['Wins',`${nz(cb.wins)} (${pctTxt(nz(cb.wins),nz(cb.games))})`],['Current win streak',nz(cb.streak)],['Best win streak',nz(cb.best_streak)],['Skunks',nz(cb.skunks)],['Double skunks',nz(cb.double_skunks)],['Times skunked',nz(cb.skunked)],['Wins against the computer',`${nz(cb.solo_wins)} of ${nz(cb.solo_games)}`],['Skunks against the computer',nz(cb.solo_skunks)],['Best hand',cb.best_hand?`${nz(cb.best_hand.v)} (${esc(cb.best_hand.cards||'')})`:'—'],['Best crib',cb.best_crib?`${nz(cb.best_crib.v)} (${esc(cb.best_crib.cards||'')})`:'—'],['Perfect 29 hands',nz(cb.perfect_hands)],['Hands counted',nz(cb.hands)],['Average hand',nz(cb.hands)?(nz(cb.hand_points)/nz(cb.hands)).toFixed(1):'—'],['Average crib',nz(cb.cribs)?(nz(cb.crib_points)/nz(cb.cribs)).toFixed(1):'—'],['Hands counted right',nz(cb.counted)?`${nz(cb.counted_right)} of ${nz(cb.counted)} (${pctTxt(nz(cb.counted_right),nz(cb.counted))})`:'—'],['Points missed counting',nz(cb.missed_points)],['Points pegged',nz(cb.peg_points).toLocaleString()],['Time played',fmtDur(cb.seconds)]])+
+ card('Gweeba Avenue',[['Joined',fmtDate(p.created_at)],['Total time played',fmtDur(time)],['Songs played on the radio',nz(hub.songs)],['Gweebillion opened',nz(opens.gweebillion)],['Gweeble opened',nz(opens.gweeble)],['sWongdle opened',nz(opens.wongdle)],['Gwibble opened',nz(opens.gwibble)],['Gwabble opened',nz(opens.gwabble)],['Gwibbage opened',nz(opens.gwibbage)]])+'</div>';
 }
 if(GPok()){GP.onChange(()=>{chip();if(pfOpen()&&!pfView)renderProfile($('#pBody'))});
  GP.onStats(st=>{const s=$('#pfStats'),m=GP.me();if(s&&m&&!pfView&&pfOpen())s.innerHTML=statsHTML({...m,stats:{...st,hub:{...(st.hub||{}),shown_badges:pfShown}},badges:pfBadges})});
@@ -1494,7 +1507,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&pfOpen()){e.preventDefault()
    Each open hub checks in on a Supabase Realtime "presence" channel. Nothing is stored:
    when a tab closes or loses connection, its entry disappears on its own. */
 const ON={ch:null,live:false,err:false,state:{},key:Math.random().toString(36).slice(2)+Date.now().toString(36),sig:'',players:null,playersAt:0};
-const GAME_NAMES={gweebillion:'Gweebillion',gweeble:'Gweeble',gweeble_all:'Gweeble: All Fathers',wongdle:'sWongdle',gwibble:'Gwibble',gwabble:'Gwabble'};
+const GAME_NAMES={gweebillion:'Gweebillion',gweeble:'Gweeble',gweeble_all:'Gweeble: All Fathers',wongdle:'sWongdle',gwibble:'Gwibble',gwabble:'Gwabble',gwibbage:'Gwibbage'};
 const SJS='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js';
 const wideMembers=()=>innerWidth>=1360;
 function membersOpen(){try{const v=localStorage.getItem('hub-members');return v===null?wideMembers():v==='1'}catch(e){return wideMembers()}}
@@ -1560,7 +1573,7 @@ setTimeout(startOnline,800);
 document.body.classList.toggle('cursed',cursed());
 $('#toHome').onclick=()=>{if(curApp)closeGweeble();else home()};
 const relock=()=>{if(location.hash==='#lock-wong'){try{localStorage.removeItem(WONGKEY)}catch(e){}S.wongSession=false;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}return true}if(location.hash!=='#lock-dlc')return false;try{localStorage.removeItem(DLCKEY)}catch(e){}S.dlcSession=false;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}return true};relock();window.addEventListener('hashchange',()=>{if(relock())home()});
-if(location.hash==='#gweebillion')intro();else{home();if(location.hash==='#gweeble')openGweeble();else if(location.hash==='#wongdle')openApp('wongdle');else if(/^#gwibble(-[A-Za-z0-9]+)?$/.test(location.hash)){const c=location.hash.slice(9);openApp('gwibble',c?'#'+c:'')}else if(/^#gwabble(-[A-Za-z0-9]+)?$/.test(location.hash)){const c=location.hash.slice(9);openApp('gwabble',c?'#'+c:'')}}
+if(location.hash==='#gweebillion')intro();else{home();if(location.hash==='#gweeble')openGweeble();else if(location.hash==='#wongdle')openApp('wongdle');else if(/^#gwibble(-[A-Za-z0-9]+)?$/.test(location.hash)){const c=location.hash.slice(9);openApp('gwibble',c?'#'+c:'')}else if(/^#gwabble(-[A-Za-z0-9]+)?$/.test(location.hash)){const c=location.hash.slice(9);openApp('gwabble',c?'#'+c:'')}else if(/^#gwibbage(-[A-Za-z0-9]+)?$/.test(location.hash)){const c=location.hash.slice(10);openApp('gwibbage',c?'#'+c:'')}}
 }
 </script>
 </body>

@@ -280,7 +280,8 @@
     gweeble_all: 'v:stats->gweeble_all->best_time,n:stats->gweeble_all->runs_completed,top:stats->gweeble_all->top_times',
     wongdle: 'v:stats->wongdle->daily_streak,b:stats->wongdle->daily_best_streak,last:stats->wongdle->last_daily',
     gwibble: 'v:stats->gwibble->points,w:stats->gwibble->wins,n:stats->gwibble->games',
-    gwabble: 'v:stats->gwabble->points,w:stats->gwabble->wins,n:stats->gwabble->games'
+    gwabble: 'v:stats->gwabble->points,w:stats->gwabble->wins,n:stats->gwabble->games',
+    gwibbage: 'v:stats->gwibbage->wins,n:stats->gwibbage->games,k:stats->gwibbage->skunks'
   };
   const leaderboard = game => req('/rest/v1/profiles?select=id,name,avatar,' + LB[game] + ',badges_earned(badge)&limit=1000');
   // The list of every badge (name, colour, whether it shows next to names). Empty until the badge setup has been run.
