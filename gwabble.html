@@ -281,6 +281,7 @@ dialog .row{display:flex;justify-content:center;margin-top:12px}
   <a class="homelink" href="./" title="Back to Gweeba Avenue"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>Gweeba Avenue</a>
   <div class="logo" aria-hidden="true"></div>
   <h1><span class="gold" id="gameTitle">Gwabble</span></h1>
+  <div id="roomSlot"></div>
   <div class="card">
     <div class="lbl">Your name</div>
     <input id="nameInput" maxlength="20" placeholder="Your name" autocomplete="off">
@@ -349,6 +350,7 @@ dialog .row{display:flex;justify-content:center;margin-top:12px}
 
 <script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
 <script src="assets/profile.js?v=12"></script>
+<script src="assets/rooms.js?v=1"></script>
 <script>
 /* ============================ RULES =================================
    Everything about the board, tiles and scoring lives here.
@@ -676,6 +678,8 @@ async function createRoom() {
   peer.on('open', id => {
     myId = id; isHost = true;
     initHost();
+    if (window.GRooms) GRooms.host(() => { if (!G) return null; const on = G.players.filter(p => !p.away);
+      return { code: roomCode, name: myName, char: myChar, players: on.length, max: MAX_PLAYERS, full: on.length >= MAX_PLAYERS, playing: G.phase === 'playing', away: G.phase === 'playing' ? G.players.filter(p => p.away).map(p => p.name) : [] }; });
     peer.on('connection', conn => {
       conn.on('open', () => { conns[conn.peer] = conn; });
       conn.on('data', d => hostHandle(conn.peer, d));
@@ -702,7 +706,8 @@ async function joinRoom() {
   peer.on('open', id => {
     myId = id;
     hostConn = peer.connect(PEER_PREFIX + roomCode, { reliable: true });
-    setTimeout(() => { if (!hostConn.open) { setStatus('Room not found (or the host is unreachable).'); peer.destroy(); } }, 10000);
+    const tried = hostConn, mine = peer;     // so a slow failure can't cancel a newer attempt
+    setTimeout(() => { if (!tried.open) { mine.destroy(); if (peer === mine) setStatus('Room not found (or the host is unreachable).'); } }, 10000);
     hostConn.on('open', () => { lastHostMsg = Date.now(); showGame(); hostConn.send({ t: 'join', name: myName, char: myChar }); });
     hostConn.on('data', clientHandle);
     hostConn.on('close', hostGone);
@@ -1260,6 +1265,7 @@ function renderOverlay() {
     const copy = el('button', { className: 'sec', textContent: 'Copy invite link' });
     copy.onclick = () => { navigator.clipboard?.writeText(inviteLink()).catch(() => {}); copy.textContent = 'Copied!'; };
     box.append(copy, playerChips(v.players || []));
+    if (isHost && window.GRooms) box.append(GRooms.picker());
     if (isHost) box.append(...hostSettings('Start game'));
     else box.append(el('p', { className: 'note', textContent: 'Waiting for the host to start…' }), settingsSummary(v.settings));
     box.append(el('button', { className: 'sec leave', textContent: '← Leave room', onclick: leaveLobby }));
@@ -1753,6 +1759,14 @@ $('joinBtn').onclick = joinRoom;
 $('codeInput').addEventListener('keydown', e => { if (e.key === 'Enter') joinRoom(); });
 $('nameInput').addEventListener('keydown', e => { if (e.key === 'Enter') ($('codeInput').value ? joinRoom : createRoom)(); });
 buildLogo(); buildBoard(); applyProfile();
+// Open rooms on the start screen (assets/rooms.js)
+if (window.GRooms) GRooms.init({
+  game: 'gwabble', slot: $('roomSlot'),
+  active: () => !$('home').classList.contains('hidden'),
+  name: () => $('nameInput').value, askName: () => $('nameInput').focus(),
+  askCode: () => { $('codeInput').value = ''; $('codeInput').focus(); },
+  join: code => { $('codeInput').value = code; joinRoom(); },
+});
 if (window.GP) GP.onChange(applyProfile);
 window.__scrabble = { RULES, get view() { return view; }, get board() { return board; }, get rack() { return myRack; }, get myId() { return myId; } };
 </script>

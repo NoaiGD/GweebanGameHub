@@ -85,6 +85,9 @@ button.cd.sel{transform:translateY(-14px);box-shadow:0 0 0 3px var(--accent),0 8
 .top .spacer{flex:1}
 .chip{display:inline-flex;align-items:center;gap:6px;background:var(--panel);border-radius:999px;padding:4px 12px;font-weight:700;font-size:14px;color:var(--soft)}
 .chip b{color:var(--head);letter-spacing:.12em}
+.snd{min-height:36px;width:40px;padding:0;display:grid;place-items:center;background:none;color:var(--soft)}
+.snd:hover{background:rgba(255,255,255,.07);color:var(--head)}
+.snd svg{width:20px;height:20px;fill:currentColor}.snd svg .w{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 .layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:12px;align-items:start}
 .play{display:flex;flex-direction:column;gap:8px}
 /* The board */
@@ -246,6 +249,7 @@ button.cd.sel{transform:translateY(-14px);box-shadow:0 0 0 3px var(--accent),0 8
   <a class="homelink" href="./" title="Back to Gweeba Avenue"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>Gweeba Avenue</a>
   <div class="logo" aria-hidden="true"></div>
   <h1><span class="gold">Gwibbage</span></h1>
+  <div id="roomSlot"></div>
   <div class="card">
     <div class="lbl">Your name</div>
     <input id="nameInput" maxlength="20" placeholder="Your name" autocomplete="off" aria-label="Your name">
@@ -273,6 +277,7 @@ button.cd.sel{transform:translateY(-14px);box-shadow:0 0 0 3px var(--accent),0 8
     <span class="gold">Gwibbage</span>
     <span class="spacer"></span>
     <span class="chip hidden" id="series" title="Games won this session"></span>
+    <button class="snd" id="sndBtn" type="button"></button>
     <span class="chip" id="roomBox" title="Room code">Room <b id="roomChip"></b></span>
   </div>
   <div class="layout">
@@ -301,6 +306,8 @@ button.cd.sel{transform:translateY(-14px);box-shadow:0 0 0 3px var(--accent),0 8
 
 <script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
 <script src="assets/profile.js?v=12"></script>
+<script src="assets/rooms.js?v=1"></script>
+<script src="assets/sfx.js?v=2"></script>
 <script>
 /* ======================= CRIBBAGE RULES =============================
    Pure rules and scoring, plus the computer's decisions. Nothing here touches the page.
@@ -466,6 +473,8 @@ function createRoom() {
     if (G) return;                               // the room server reconnected: the room is already running
     myId = id; isHost = true;
     G = newRoom();
+    if (window.GRooms) GRooms.host(() => { const on = people(), gone = G.seats.filter(s => s.away), free = G.phase === 'lobby' ? on.length < 2 : G.phase === 'over' && gone.length > 0;
+      return { code: roomCode, name: myName, char: myChar, players: on.length, max: 2, full: !free, playing: !['lobby', 'over'].includes(G.phase), away: gone.map(s => s.name) }; });
     setInterval(() => {                          // heartbeat: mark a player silent for 10s as gone
       broadcast({ t: 'ping' });
       for (const s of [...G.seats]) if (s.id !== myId && !s.bot && !s.away && Date.now() - (lastSeen[s.id] || Date.now()) > 10000) { conns[s.id]?.close(); hostLeave(s.id); }
@@ -750,10 +759,12 @@ function clientHandle(m) {
   }
 }
 function onState(m) {
-  const prev = view.phase, wasMine = myPlay();
+  const prev = view.phase, wasMine = myPlay(), waited = needsMe();
+  soundsForState(m, view);
   view = m; sent = '';
+  if (!m.solo && needsMe() && !waited && m.phase !== 'discard') sfx('turn', 0, 250);
   picked = m.phase === 'discard' && !m.tossed ? picked.filter(c => m.hand.includes(c)) : [];
-  const gk = m.counting ? `${m.handNo}-${m.step}-${m.counting.high}` : ''; if (gk !== guessKey) { guessKey = gk; guess = null; }
+  const gk = m.counting ? `${m.handNo}-${m.step}-${m.counting.high}` : ''; if (gk !== guessKey) { guessKey = gk; guess = null; if (m.counting && m.counting.high !== null) sfx('wrong'); }
   if (m.phase !== prev) hideOver = false;
   if (m.phase === 'over' && prev !== 'over' && prev !== 'lobby') { statsOver(m); if (m.winner === m.me) confetti(90); }
   if (myPlay() && !wasMine && !m.solo) { try { navigator.vibrate && navigator.vibrate(60); } catch {} }
@@ -764,7 +775,7 @@ function onState(m) {
 const iCount = () => view.phase === 'show' && !!view.counting && view.counting.s === view.me;
 const needsMe = () => myPlay() || iCount() || (view.phase === 'discard' && !view.tossed) || (view.phase === 'cut' && view.dealer !== view.me);
 function onEvent(m) {
-  statsEvent(m);
+  statsEvent(m); soundsForEvent(m);
   if (m.k === 'hand' || m.k === 'crib') {
     if (m.pts === 29) { toast(`${nmCap(m.s)} got a 29, the perfect hand!`, 'gld'); confetti(160); }
     else if (m.pts >= 20) { toast(`${m.pts} points! What a ${m.k}.`, 'gld'); if (m.s === view.me) confetti(50); }
@@ -774,6 +785,33 @@ function onEvent(m) {
   setTimeout(() => { if (bubbles[m.s] === b) { delete bubbles[m.s]; renderBars(); } }, 2600 * Math.max(SPEED, .3));
 }
 function act(m) { const k = JSON.stringify(m); if (sent === k) return; sent = k; sendToHost(m); }   // ignore double taps while waiting for the host
+
+/* ---------- Sound effects (assets/sfx.js) ---------- */
+const sfx = (name, n, delay) => { if (window.GSfx) GSfx.play(name, n, delay); };
+function soundsForState(m, prev) {
+  if (m.handNo !== prev.handNo && m.phase === 'discard') sfx('deal');
+  if (m.phase === 'cutdeal' && prev.phase !== 'cutdeal') { sfx('card'); sfx('card', 0, 160); }
+  if (m.starter != null && prev.starter == null && prev.phase === 'cut') sfx('cut');
+  if (prev.phase === 'discard' && m.handNo === prev.handNo && m.crib > prev.crib) sfx('crib');
+  if (m.phase === 'over' && prev.phase !== 'over' && prev.phase !== 'lobby') sfx(m.winner === m.me ? 'win' : 'lose', 0, 500);
+}
+function soundsForEvent(m) {
+  if (m.k === 'play') { sfx('card'); if (m.pts) { sfx('peg', m.pts, 140); if (/^31|, 31/.test(m.text)) sfx('bell', 0, 160); else if (m.pts > 1) sfx('score', m.pts, 160); } }
+  else if (m.k === 'go') sfx('go');
+  else if (m.k === 'last') sfx('peg', 1, 120);
+  else if (m.k === 'heels') { sfx('peg', 2, 450); sfx('score', 2, 470); }
+  else if (m.k === 'hand' || m.k === 'crib') { if (!m.pts) sfx('go'); else { sfx('peg', m.pts); if (m.pts >= 20) sfx('big', 0, 120); else if (m.pts > 1) sfx('score', m.pts, 60); } }
+}
+const SPK = '<path d="M4 9h4l5-4v14l-5-4H4z"/>';
+function renderSnd() {
+  const b = $('sndBtn'); if (!window.GSfx) { b.classList.add('hidden'); return; }
+  const on = GSfx.on && GSfx.volume > 0;
+  b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${SPK}<path class="w" d="${on ? 'M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12' : 'M16.5 9.5l5 5m0-5l-5 5'}"/></svg>`;
+  b.title = on ? 'Turn sound effects off' : 'Turn sound effects on'; b.setAttribute('aria-label', b.title);
+}
+$('sndBtn').onclick = () => { if (GSfx.on && GSfx.volume > 0) GSfx.on = false; else { GSfx.on = true; if (!GSfx.volume) GSfx.volume = 50; setTimeout(() => sfx('score', 3), 60); } };
+if (window.GSfx) GSfx.onChange(renderSnd);
+renderSnd();
 
 /* ---------- Drawing cards ---------- */
 const PIPS = [
@@ -875,6 +913,7 @@ function renderHand() {
   }));
 }
 function pick(c) {
+  sfx('pick');
   if (picked.includes(c)) picked = picked.filter(x => x !== c);
   else { picked.push(c); if (picked.length > 2) picked.shift(); }
   const f = document.activeElement && document.activeElement.dataset.c; render();
@@ -883,7 +922,7 @@ function pick(c) {
 const countTitle = s => el('h3', {}, `${s.s === view.me ? 'Your' : nmCap(s.s) + "'s"} ${s.crib ? 'crib' : 'hand'}`, el('span', { textContent: s.crib ? '' : s.s === view.dealer ? ' (dealer)' : ' (counts first)' }));
 const countCards = s => el('div', { className: 'cs' }, ...s.cards.map(c => cardEl(c)), cardEl(view.starter, 'st'));
 const drawGuess = () => document.querySelectorAll('#show .nums button').forEach((b, n) => { b.classList.toggle('on', n === guess); b.setAttribute('aria-pressed', n === guess); });
-function setGuess(n) { if (!iCount()) return; guess = n; drawGuess(); renderActs(); }
+function setGuess(n) { if (!iCount()) return; guess = n; sfx('pick'); drawGuess(); renderActs(); }
 function renderShow() {
   const v = view, box = $('show'), on = v.phase === 'show' || (v.phase === 'over' && v.shows.length > 0);
   $('mid').classList.toggle('hidden', on); box.classList.toggle('hidden', !on); $('felt').classList.toggle('counting', on);
@@ -984,7 +1023,7 @@ function renderOverlay() {
     copy.onclick = async () => { try { await navigator.clipboard.writeText(inviteLink()); copy.textContent = 'Copied!'; } catch { copy.textContent = 'Couldn\'t copy. Share the code instead.'; } };
     const list = el('div', { className: 'plist' }, ...v.seats.map((s, i) => el('span', {}, el('img', { src: charSrc(s.char), alt: '' }), s.name + (i === v.me ? ' (you)' : ''))));
     box.append(el('h2', { textContent: 'Room code' }), el('div', { className: 'code', textContent: roomCode }), copy, list);
-    if (isHost) { const b = el('button', { className: 'good', textContent: 'Start game', onclick: () => sendToHost({ t: 'start' }) }); b.disabled = v.seats.length < 2; box.append(b, el('p', { className: 'note', textContent: v.seats.length < 2 ? 'Send the link or code to a friend. Gwibbage is for two players.' : 'Ready when you are.' }), el('div', { className: 'lbl', textContent: 'Counting hands' }), ...countPick()); }
+    if (isHost) { const b = el('button', { className: 'good', textContent: 'Start game', onclick: () => sendToHost({ t: 'start' }) }); b.disabled = v.seats.length < 2; box.append(b, el('p', { className: 'note', textContent: v.seats.length < 2 ? 'Send the link or code to a friend. Gwibbage is for two players.' : 'Ready when you are.' }), el('div', { className: 'lbl', textContent: 'Counting hands' }), ...countPick()); if (window.GRooms) box.append(GRooms.picker()); }
     else box.append(el('p', { className: 'note', textContent: v.auto ? 'Counting is automatic.' : 'Counting is manual, so you count your own hands.' }), el('p', { className: 'note', textContent: 'Waiting for the host to start…' }));
     box.append(el('button', { className: 'sec', textContent: '← Leave room', onclick: leave }));
     return;
@@ -1121,6 +1160,14 @@ $('nameInput').value = guestName();
 const codeFromHash = () => { if (!peer && !solo) { const c = location.hash.slice(1).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6); if (c) $('codeInput').value = c; } };
 codeFromHash(); addEventListener('hashchange', codeFromHash);
 $('soloBtn').onclick = () => startSolo(false);
+// Open rooms on the start screen (assets/rooms.js)
+if (window.GRooms) GRooms.init({
+  game: 'gwibbage', slot: $('roomSlot'),
+  active: () => !$('home').classList.contains('hidden'),
+  name: () => $('nameInput').value, askName: () => $('nameInput').focus(),
+  askCode: () => { $('codeInput').value = ''; $('codeInput').focus(); },
+  join: code => { $('codeInput').value = code; joinRoom(); },
+});
 $('createBtn').onclick = createRoom; $('joinBtn').onclick = joinRoom;
 $('codeInput').addEventListener('keydown', e => { if (e.key === 'Enter') joinRoom(); });
 $('nameInput').addEventListener('keydown', e => { if (e.key === 'Enter' && $('codeInput').value) joinRoom(); });

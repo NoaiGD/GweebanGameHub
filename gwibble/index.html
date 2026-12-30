@@ -81,7 +81,8 @@
   #overlay label.setting { display: flex; gap: 8px; align-items: center; justify-content: space-between; width: 300px; }
   #overlay ol { text-align: left; font-size: 18px; }
   .code { font-family: monospace; font-size: 28px; letter-spacing: 4px; background: var(--panel2); padding: 4px 12px; border-radius: 6px; }
-  .sets { width: 300px; max-height: 170px; overflow-y: auto; text-align: left; background: var(--panel); border: 1px solid var(--border);
+  .coderow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; }
+  .sets { flex: 0 1 auto; min-height: 84px; width: 300px; max-height: 170px; overflow-y: auto; text-align: left; background: var(--panel); border: 1px solid var(--border);
           border-radius: 6px; padding: 6px 10px; display: flex; flex-direction: column; gap: 4px; }
   .sets label { display: flex; gap: 8px; align-items: center; font-size: 14px; cursor: pointer; }
   .sets .count { color: var(--muted); margin-left: auto; }
@@ -160,6 +161,7 @@
 <div id="home">
   <a class="homelink" href="../" title="Back to Gweeba Avenue"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>Gweeba Avenue</a>
   <h1><img class="guy" src="../assets/gwibble-guy.png" alt="">Gwibble</h1>
+  <div id="roomSlot"></div>
   <div class="card">
     <input id="nameInput" maxlength="20" placeholder="Your name">
     <div class="profnote" id="profNote"></div>
@@ -232,6 +234,7 @@
 
 <script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
 <script src="../assets/profile.js?v=12"></script>
+<script src="../assets/rooms.js?v=1"></script>
 <script>
 /* =====================================================================
    BUILT-IN WORD SETS — edit freely. Players can also make their own
@@ -340,6 +343,7 @@ function createRoom() {
   peer.on('open', id => {
     myId = id; isHost = true;
     initHost();
+    if (window.GRooms) GRooms.host(() => G && { code: roomCode, name: myName, char: myChar, players: G.players.length, playing: !['lobby', 'gameover'].includes(G.phase) });
     peer.on('connection', conn => {
       conn.on('open', () => { conns[conn.peer] = conn; });
       conn.on('data', d => hostHandle(conn.peer, d));
@@ -365,7 +369,8 @@ function joinRoom() {
   peer.on('open', id => {
     myId = id;
     hostConn = peer.connect(PEER_PREFIX + roomCode, { reliable: true });
-    setTimeout(() => { if (!hostConn.open) { setStatus('Room not found (or host unreachable).'); peer.destroy(); } }, 10000);
+    const tried = hostConn, mine = peer;     // so a slow failure can't cancel a newer attempt
+    setTimeout(() => { if (!tried.open) { mine.destroy(); if (peer === mine) setStatus('Room not found (or host unreachable).'); } }, 10000);
     hostConn.on('open', () => { showGame(); hostConn.send({ t: 'join', name: myName, char: myChar }); });
     hostConn.on('data', clientHandle);
     hostConn.on('close', hostGone);
@@ -949,9 +954,10 @@ function render() {
              el('button', { textContent: 'Back to home', onclick: () => { location.hash = ''; location.reload(); } }));
   } else if (v.phase === 'lobby') {
     const link = inviteLink();
-    o.append(el('h2', { textContent: 'Room code' }), el('div', { className: 'code', textContent: roomCode }),
+    o.append(el('h2', { textContent: 'Room code' }), el('div', { className: 'coderow' }, el('div', { className: 'code', textContent: roomCode }),
              el('button', { className: 'secondary', textContent: 'Copy invite link',
-               onclick: e => { navigator.clipboard?.writeText(link); e.target.textContent = 'Copied!'; } }));
+               onclick: e => { navigator.clipboard?.writeText(link); e.target.textContent = 'Copied!'; } })));
+    if (isHost && window.GRooms) o.append(GRooms.row('setting'));
     if (isHost) o.append(...hostSettings());
     else o.append(el('p', { textContent: 'Waiting for the host to start…' }));
   } else if (v.phase === 'choosing') {
@@ -1162,6 +1168,14 @@ $('nameInput').value = localStorage.getItem('gwibbleName') || localStorage.getIt
 $('codeInput').value = location.hash.slice(1).toUpperCase();
 $('createBtn').onclick = createRoom;
 $('joinBtn').onclick = joinRoom;
+// Open rooms on the start screen (assets/rooms.js)
+if (window.GRooms) GRooms.init({
+  game: 'gwibble', slot: $('roomSlot'),
+  active: () => !$('home').classList.contains('hidden'),
+  name: () => $('nameInput').value, askName: () => $('nameInput').focus(),
+  askCode: () => { $('codeInput').value = ''; $('codeInput').focus(); },
+  join: code => { $('codeInput').value = code; joinRoom(); },
+});
 $('codeInput').addEventListener('keydown', e => { if (e.key === 'Enter') joinRoom(); });
 $('chatForm').addEventListener('submit', e => {
   e.preventDefault();

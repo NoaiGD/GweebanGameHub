@@ -22,6 +22,8 @@ gwabble.html      Gwabble
 gwibbage.html     Gwibbage
 devlog.html       the dev log (what's new)
 privacy.html      privacy & credits
+assets/sfx.js      sound effect switch, volume and player (no sounds in it yet)
+assets/rooms.js    the open rooms list on the start screens of Gwibble, Gwabble and Gwibbage
 assets/           images, plus all the music (assets/music), shared by every game
 ```
 
