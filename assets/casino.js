@@ -2,7 +2,7 @@
    The database holds the balance and decides every result (gweeban-casino-setup.sql). This file only asks and shows. */
 (function () {
   if (window.GCoin) return;
-  const PER_COIN = 864;                       // seconds to mine one coin: 100 a day
+  const perCoin = () => (w && +w.per) || 1728;            // seconds to mine one coin. The database sets it (casino_rate): 1728 is 50 a day
   let w = null, at = 0, state = 'loading', msg = '', held = 0;      // held: coins on the table or on a spinning wheel
   const subs = [], tell = () => subs.forEach(f => { try { f(); } catch (e) {} });
   const elapsed = () => w ? Math.max(0, +w.since + (Date.now() - at) / 1000) : 0;
@@ -31,8 +31,9 @@
   window.GCoin = {
     ICON, load, play, take,
     get state() { return state; }, get message() { return msg; }, get wallet() { return w; },
-    get coins() { return w ? w.coins + Math.floor(elapsed() / PER_COIN) : 0; },        // includes what's been mined since we last asked
-    get next() { const s = elapsed() % PER_COIN; return { left: Math.ceil(PER_COIN - s), part: s / PER_COIN }; },
+    get coins() { return w ? w.coins + Math.floor(elapsed() / perCoin()) : 0; },        // includes what's been mined since we last asked
+    get perCoin() { return perCoin(); }, get perDay() { return Math.round(86400 / perCoin()); },
+    get next() { const s = elapsed() % perCoin(); return { left: Math.ceil(perCoin() - s), part: s / perCoin() }; },
     fmt: n => Math.round(n).toLocaleString('en-US'),
     clock: s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'),
     onChange(f) { subs.push(f); }
