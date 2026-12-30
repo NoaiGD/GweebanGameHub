@@ -265,6 +265,15 @@ body.cursed .heartbeat{opacity:1;animation:beat 1.4s ease-in-out infinite}
 .wmine .wtx{display:flex;justify-content:space-between;font-weight:600;font-size:15px;color:var(--head);font-variant-numeric:tabular-nums}
 .wmine .bar{margin:7px 0;height:8px}.wmine .bar i{background:#f5c542;transition:width 1s linear}
 .wmine small{color:var(--soft);font-size:13.5px;line-height:1.35;display:block}
+.wallet>button.wmine{justify-self:stretch;display:block;width:100%;text-align:left;background:none;border:0;border-radius:10px;padding:10px 12px;font:inherit;color:inherit;cursor:pointer;transition:background .15s}.wallet>button.wmine:hover{background:#45484f}.wmine .bar{display:block}.wmine u{color:#00a8fc;font-weight:600;text-decoration:none;white-space:nowrap}.wmine:hover u{text-decoration:underline}
+.mine{background:var(--raised);border-radius:12px;padding:22px;margin-top:16px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px 28px;align-items:center}#mineBox.wallet{margin-top:16px}
+.mring{position:relative;width:150px;height:150px;display:grid;place-items:center}.mring>svg:first-child{position:absolute;inset:0;transform:rotate(-90deg)}.mring circle{fill:none}.mring>svg:first-child circle{stroke:#1e1f22;stroke-width:8}.mring>svg:first-child .mp{stroke:#f5c542;stroke-dasharray:100;stroke-linecap:round;transition:stroke-dashoffset 1s linear}.mring .gcoin{width:84px;height:84px;vertical-align:0}.mring .gcoin circle:nth-of-type(1){fill:#b8860b}.mring .gcoin circle:nth-of-type(2){fill:#f5c542}
+.mplus{position:absolute;top:4px;right:0;font-size:26px;font-weight:800;color:#f5c542;opacity:0}.got .mplus{animation:mplus 1.6s ease-out}.got .gcoin{animation:mpop .5s ease-out}@keyframes mplus{0%{opacity:0;transform:translateY(16px)}20%{opacity:1}100%{opacity:0;transform:translateY(-22px)}}@keyframes mpop{40%{transform:scale(1.14)}}
+.mtx small{color:var(--soft);font-weight:600}.mtx b{display:block;font-size:44px;line-height:1.1;font-weight:800;color:var(--head);font-variant-numeric:tabular-nums}.mtx p{margin:6px 0 0;color:var(--soft);font-size:15px;line-height:1.4}
+.mine dl{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px 40px;margin:0;padding-top:16px;border-top:1px solid var(--line)}.mine dt{font-size:13.5px;color:var(--soft)}.mine dd{margin:0;font-weight:700;font-size:18px;color:var(--head);font-variant-numeric:tabular-nums}
+.msoon{margin-top:12px;border:2px dashed #4e5058;border-radius:12px;padding:26px 20px;text-align:center}.msoon b{color:var(--head);font-size:18px}.msoon p{margin:4px 0 0;color:var(--soft);font-size:15px}
+@media(max-width:480px){.mine{grid-template-columns:1fr;justify-items:center;text-align:center}.mine dl{justify-self:stretch;justify-content:space-between;text-align:left;gap:10px 16px}}
+@media(prefers-reduced-motion:reduce){.got .mplus,.got .gcoin{animation:none}}
 .earn{background:var(--raised);border-radius:12px;padding:14px 18px 16px;margin-top:12px}.earn[hidden]{display:none}
 .earn h3{margin:0;font-size:16px;color:var(--head)}.ehead{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.ehead b{font-size:22px;font-weight:800;color:var(--head);font-variant-numeric:tabular-nums}
 .ehead{flex-wrap:wrap}.etabs{display:flex;gap:4px;margin-left:-10px}.etabs button{min-height:36px;white-space:nowrap;padding:4px 10px;border-radius:8px;background:none;color:var(--soft);font:inherit;font-weight:600;font-size:15px;border:0;cursor:pointer}.etabs button:hover{color:var(--head)}.etabs button[aria-pressed=true]{background:#4e5058;color:var(--head)}
@@ -1282,7 +1291,7 @@ function openGweeble(){openApp('gweeble')}
 function closeGweeble(){const wd=$('#gwFrame').querySelector('iframe[data-app="wongdle"]');if(wd)try{wd.contentWindow.postMessage('wongdle-hide','*')}catch(e){}if(curApp==='wongdle')musicDuck(false);const wasCasino=CASINO.has(curApp);curApp=null;$('#gwFrame').hidden=true;document.body.classList.remove('ingweeble','inwongdle');document.documentElement.style.overflow='';try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}home(wasCasino?'casino':undefined)}
 window.addEventListener('message',e=>{if(e.data==='gweeba-home')closeGweeble();else if(e.data==='gweeba-signin')openProfile()});
 document.addEventListener('keydown',e=>{const w=$('#gwFrame');if(w.hidden||curApp!=='gweeble'||e.ctrlKey||e.metaKey||e.altKey)return;const f=w.querySelector('iframe[data-app="gweeble"]');try{const d=f.contentWindow.document;if(!(e.key.length===1||e.key==='Enter'||e.key==='Backspace'))return;e.preventDefault();d.dispatchEvent(new f.contentWindow.KeyboardEvent('keydown',{key:e.key,bubbles:true,cancelable:true}))}catch(err){}});
-/* The casino has its own music: one song, on repeat, in the casino and at its tables */const inCasino=()=>curApp?CASINO.has(curApp):homeTab==='casino';let musicSwap=()=>{},musicDuck=()=>{},curseSting=()=>{musicSwap()};const CURSEKEY='gweeba-zhucks-curse';let curseMem=false;
+/* The casino has its own music: one song, on repeat, in the casino and at its tables */const inCasino=()=>curApp?CASINO.has(curApp):homeTab==='casino'||homeTab==='mine';let musicSwap=()=>{},musicDuck=()=>{},curseSting=()=>{musicSwap()};const CURSEKEY='gweeba-zhucks-curse';let curseMem=false;
 const cursed=()=>{try{return localStorage.getItem(CURSEKEY)==='1'}catch(e){return curseMem}};
 const SECS=()=>cursed()?5:GAME.secondsPerPrompt;
 function toggleCurse(){const on=!cursed();curseMem=on;try{localStorage.setItem(CURSEKEY,on?'1':'0')}catch(e){}
@@ -1292,6 +1301,7 @@ function home(tab){homeTab=typeof tab==='string'&&tab!=='profile'?tab:'games';mu
  const O=[GAME.wrong,...GAME.tiers];
  const tabs=`<div class="htabs" role="tablist">${[['games','Games'],['leaderboards','Leaderboards']].map(([k,n])=>`<button type="button" role="tab" aria-selected="${k===homeTab}" data-tab="${k}" class="${k===homeTab?'on':''}">${n}</button>`).join('')}</div>`;
  if(homeTab==='casino'){/* opened from its card on the home page */$('#topName').textContent='Gweeban Casino';$('#panel').innerHTML='<div class="home"><button class="back" id="casBack">← All games</button><h1 class="gold">Gweeban Casino</h1><div id="tabBody"></div></div>';$('#casBack').onclick=()=>home();renderTab();window.scrollTo(0,0);return}
+ if(homeTab==='mine'){/* opened from the wallet in the casino */$('#topName').textContent='Gweeban Casino';$('#panel').innerHTML='<div class="home"><button class="back" id="mineBack">← Gweeban Casino</button><h1 class="gold">Mining</h1><div id="tabBody"></div></div>';$('#mineBack').onclick=()=>home('casino');renderTab();window.scrollTo(0,0);return}
  if(homeTab!=='games'){$('#panel').innerHTML=`<div class="home"><h1 class="gold">Gweeba Avenue</h1>${tabs}<div id="tabBody"></div></div>`;document.querySelectorAll('.htabs button').forEach(x=>x.onclick=()=>showTab(x.dataset.tab));renderTab();return}
  $('#panel').innerHTML=`<div class="home"><h1 class="gold">Gweeba Avenue</h1>${tabs}<div id="tabBody"><p class="pick">Pick your goop.</p>
  <div class="games">
@@ -1439,7 +1449,7 @@ function openProfile(id){const m=$('#pModal');pfView=id||null;if(m.hidden)pfLast
 function closeProfile(){const m=$('#pModal');if(m.hidden)return;m.hidden=true;document.body.classList.remove('pfopen');pfView=null;try{pfLastFocus&&pfLastFocus.focus()}catch(e){}}
 const pfOpen=()=>!$('#pModal').hidden;
 function renderTab(){const b=$('#tabBody');if(!b)return;document.querySelectorAll('.htabs button').forEach(x=>x.classList.toggle('on',x.dataset.tab===homeTab));
- if(homeTab==='leaderboards')renderLB(b);else if(homeTab==='casino')renderCasino(b)}
+ if(homeTab==='leaderboards')renderLB(b);else if(homeTab==='casino')renderCasino(b);else if(homeTab==='mine')renderMining(b)}
 
 /* ---- Gweeban Casino ---- */
 const CASINO_GAMES=[['roulette','Roulette','Pick a number, a color or a dozen. Joe runs the wheel and takes every win personally.',()=>`<span class="rw" aria-hidden="true"></span><span class="rn r">32</span><span class="rn g">0</span><span class="rn b">26</span>`],
@@ -1452,11 +1462,21 @@ function renderCasino(b){
  <h2 class="cash">Richest Gweebans</h2><ol class="lb" id="richList"><li class="ld">Loading…</li></ol><p class="note">Gweebcoin is pretend money. It can't be bought or cashed out.</p></div>`;
  if(window.JoeSays)JoeSays.ready.then(()=>{const h=$('#joeHi');if(h)h.textContent=JoeSays('WELCOME')});b.querySelectorAll('[data-cas]').forEach(x=>x.onclick=()=>openApp(x.dataset.cas));drawWallet();if(window.GCoin)GCoin.load().then(()=>{drawRich();loadEarn()})}
 function drawWallet(){const w=$('#walBox');if(!w||!window.GCoin)return;const s=GCoin.state;
- if(s==='ready'){const n=GCoin.next;if(!w.querySelector('.wbig'))w.innerHTML='<div class="wbig"></div><div class="wmine"><div class="wtx"><span>Mining</span><span class="wleft"></span></div><div class="bar"><i></i></div><small>Your wallet mines 100 Gweebcoin a day by itself, even while you\'re away.</small></div>';
+ if(s==='ready'){const n=GCoin.next;if(!w.querySelector('.wbig'))w.innerHTML='<div class="wbig"></div><button type="button" class="wmine"><span class="wtx"><span>Mining</span><span class="wleft"></span></span><span class="bar"><i></i></span><small>Your wallet mines 100 Gweebcoin a day by itself, even while you\'re away. <u>Open mining</u></small></button>',w.querySelector('.wmine').onclick=()=>home('mine');
   const t=GCoin.fmt(GCoin.coins),B=w.querySelector('.wbig');if(B.dataset.t!==t){B.dataset.t=t;B.innerHTML=`<small>Your wallet</small><b>${GCoin.ICON} ${t}</b><small>Gweebcoin</small>`;const N=$('#earnBox .walnow');if(N)N.textContent=t}
   w.querySelector('.wleft').textContent='Next coin in '+GCoin.clock(n.left);w.querySelector('.bar i').style.width=(n.part*100).toFixed(1)+'%';return}
+ walGate(w,s)}
+function walGate(w,s){
  w.innerHTML=s==='loading'?'<p>Opening your wallet…</p>':`<p>${s==='signin'?'Make a profile or sign in to get a wallet. Everyone starts with 1,000 Gweebcoin.':s==='setup'?"The casino isn't open yet. Joe is still counting the coins.":esc(GCoin.message)}</p>${s==='setup'?'':`<button type="button" id="walBtn">${s==='signin'?'Sign in':'Try again'}</button>`}`;
  const x=$('#walBtn');if(x)x.onclick=()=>s==='signin'?openProfile():GCoin.load()}
+/* The mining screen. Upgrades will go in #mineUp once they're planned */
+function renderMining(b){
+ b.innerHTML=`<div class="cas"><section id="mineBox"></section><h2 class="cash">Upgrades</h2><section class="msoon" id="mineUp"><b>Coming soon</b><p>You'll be able to upgrade your miner here.</p></section></div>`;drawMine();if(window.GCoin)GCoin.load()}
+function drawMine(){const m=$('#mineBox');if(!m||!window.GCoin)return;const s=GCoin.state;
+ if(s!=='ready'){m.className='wallet';walGate(m,s);return}
+ if(!m.querySelector('.mring')){m.className='mine';m.innerHTML=`<div class="mring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54"/><circle class="mp" cx="60" cy="60" r="54" pathLength="100"/></svg>${GCoin.ICON}<span class="mplus" aria-hidden="true">+1</span></div><div class="mtx"><small>Next coin in</small><b class="mleft"></b><p>Your miner runs by itself, even while you're away.</p></div><dl><div><dt>Speed</dt><dd>100 a day</dd></div><div><dt>Mined so far</dt><dd class="mtot"></dd></div><div><dt>In your wallet</dt><dd class="mwal"></dd></div></dl>`}
+ const n=GCoin.next,tot=GCoin.wallet.mined+GCoin.coins-GCoin.wallet.coins,was=m.dataset.tot;m.querySelector('.mleft').textContent=GCoin.clock(n.left);m.querySelector('.mp').style.strokeDashoffset=100-n.part*100;m.querySelector('.mwal').textContent=GCoin.fmt(GCoin.coins);
+ if(was!==String(tot)){m.dataset.tot=tot;m.querySelector('.mtot').textContent=GCoin.fmt(tot);if(was&&tot>+was){const r=m.querySelector('.mring');r.classList.remove('got');void r.offsetWidth;r.classList.add('got')}}}
 /* Lifetime earnings: won back minus bet, one step per play */
 let earnTok=0;
 async function loadEarn(){const b=$('#earnBox');if(!b||!GPok())return;if(!GP.me()){b.hidden=true;return}const tk=++earnTok;let r;try{r=await GP.rpc('casino_earnings')}catch(e){r=null}
@@ -1493,7 +1513,7 @@ async function drawRich(){const l=$('#richList');if(!l||!GPok())return;let r;try
  if(!l.isConnected)return;const me=GP.me();let rk=0,pv=null;
  l.innerHTML=r.length?r.slice(0,10).map((x,i)=>{if(x.v!==pv)rk=i+1;pv=x.v;return `<li data-id="${esc(x.id)}" class="${me&&me.id===x.id?'me':''}" tabindex="0" role="button" aria-label="${esc(x.name)}, rank ${rk}"><span class="rk r${rk}">${rk}</span><img src="${charImg(x.avatar)}" alt=""><span class="nm">${esc(x.name)}</span><span class="val">${GCoin.ICON} ${GCoin.fmt(x.v)}</span></li>`}).join(''):'<li class="ld">Nobody has a wallet yet.</li>';
  l.querySelectorAll('li[data-id]').forEach(li=>{const go=()=>openProfile(li.dataset.id);li.onclick=go;li.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}})}
-if(window.GCoin){GCoin.onChange(drawWallet);setInterval(()=>{if(homeTab==='casino'&&!curApp)drawWallet()},1000)}
+if(window.GCoin){GCoin.onChange(()=>{drawWallet();drawMine()});setInterval(()=>{if(curApp)return;if(homeTab==='casino')drawWallet();else if(homeTab==='mine')drawMine()},1000)}
 
 /* ---- leaderboards ---- */
 // one row per run: each player's 10 fastest (older profiles only have their best time)
