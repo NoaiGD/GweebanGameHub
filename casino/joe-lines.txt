@@ -198,7 +198,7 @@ That's a lot of cards. That's too many cards.
 
 
 [STORE: WELCOME]
-# When you open the Gweeban Store
+# When you open the Shop
 You touch it, you buy it.
 No refunds. Don't ask what a refund is.
 Everything's priced to sell. To you. For too much.

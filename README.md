@@ -20,8 +20,10 @@ Opens from its card on the home page. Games live in `casino/` and use Gweebcoin,
 - **Slots Deluxe**: `casino/deluxe.html`. The reels, odds and payouts are in the database function `casino_deluxe`.
 - **Graphs**: drawn in `index.html` (`drawEarn`). The database decides who can see whose, and keeps each player's Hide my graphs setting.
 - **Coins from other games**: the database function `casino_bonus` works them out from each player's saved stats. Answers that pay 10 are listed in the `casino_rare_answers` table. Nothing in the games themselves.
-- **Gweeban Store**: in `index.html` (`renderStore`). Items, prices and who owns what are in the database (`store_items`, `store_owned`, `store_looks`), and their pictures are in `assets/store/`.
-- **Adding something to the store**: open `casino/store-workshop.html`. It has templates, shows your design on a profile, and writes the script that puts it on sale. Change prices later in the `store_items` table in Supabase.
+- **Tabs**: Games, Shop, Leaderboards and Graphs, all in `index.html` (`CASTABS`).
+- **Shrines**: the row at the top of the Shop (`SHRINES` in `index.html`), with pictures in `assets/shrines/`. Rolling isn't built yet, so the buttons are grayed out.
+- **Shop**: in `index.html` (`renderStore`). Items, prices and who owns what are in the database (`store_items`, `store_owned`, `store_looks`), and their pictures are in `assets/store/`.
+- **Adding something to the shop**: open `casino/store-workshop.html`. It has templates, shows your design on a profile, and writes the script that puts it on sale. Change prices later in the `store_items` table in Supabase.
 - **Shared by every table**: `casino/table.css` and `casino/table.js` (Joe, the wallet, percent chips).
 - **Joe's lines**: `casino/joe-lines.txt`. A plain text file with everything Joe says. Edit it in Notepad and push it.
 
@@ -37,7 +39,8 @@ devlog.html       the dev log (what's new)
 privacy.html      privacy & credits
 casino/           casino games (roulette, blackjack, slots, slots deluxe)
 assets/look.js    frames, nameplates, banners and stickers people wear (home page and multiplayer games)
-assets/store/     pictures for the Gweeban Store
+assets/store/     pictures for things sold in the shop
+assets/shrines/   pictures of the shrines
 assets/joe.js     reads Joe's lines
 assets/casino.js  the Gweebcoin wallet, shared by every casino game
 assets/sfx.js      sound effect switch, volume and player (no sounds in it yet)
