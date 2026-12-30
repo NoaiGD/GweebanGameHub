@@ -1,0 +1,92 @@
+# JOE'S LINES
+#
+# Everything Joe says in the Gweeban Casino. Change it however you like:
+#   - One line here is one thing Joe can say. He picks one at random.
+#   - Add as many as you want under a heading, or delete the ones you don't like.
+#   - Keep the headings in [BRACKETS] the way they are.
+#   - Rows that start with # are notes. Joe never says them.
+#   - Save, then push casino/joe-lines.txt with GitHub Desktop.
+
+
+[WELCOME]
+# On the Gweeban Casino tab
+Welcome to my casino. Try to lose.
+You again. Good. I need a new boat.
+The house always wins. I'm the house.
+Wipe your feet.
+Everything here is fair. Stop asking.
+
+
+[PLACE YOUR BETS]
+# At the roulette table, waiting for you to bet
+Place your bets.
+I haven't got all day. I do, actually.
+The wheel is fair. I checked it myself.
+Pick a number. Any number except the right one.
+I'm not allowed to give advice. Bet on zero.
+
+
+[SPINNING]
+# While the wheel is spinning
+No more bets.
+Round it goes.
+Don't touch the wheel.
+Shh. Listen to it.
+
+
+[YOU WIN]
+# Angry Joe
+That was MY coin.
+Unbelievable. Who let you in?
+Take it. Just take it.
+You touched the wheel. I saw you.
+Beginner's luck. For the ninth time.
+I have a family. Of wheels.
+Fine. FINE.
+
+
+[BIG WIN]
+# Furious Joe: you won 8 times your bet or more, or at least 2,000
+NO. NO NO NO.
+I'm calling the Fathers about this.
+That's my whole week. GONE.
+GET OUT OF MY CASINO. (Please stay.)
+
+
+[YOU LOSE]
+# Smug Joe
+Aw. So close. Not really.
+Thank you for your donation.
+The house sends its love.
+I'll buy something nice with that.
+Have you tried winning?
+Oh no. Anyway.
+Ha.
+
+
+[SMALL WIN]
+# A bet won, but you got back less than you put down
+You won! Less than you bet. Ha.
+Congratulations on losing slowly.
+
+
+[BREAK EVEN]
+# You got back exactly what you bet
+Nobody wins. I hate it.
+So we're back where we started. Great.
+
+
+[OUT OF COINS]
+# Your wallet is empty
+You're out. Your wallet's still mining, so come back later.
+Empty pockets. Go let that wallet mine for a bit.
+
+
+[NOTHING LEFT TO BET]
+# You try to add a chip, but all your coins are already on the table
+That's everything you've got.
+
+
+[CAN'T AFFORD IT]
+# You press Double or Rebet without enough coins
+You can't afford that.

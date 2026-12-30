@@ -257,7 +257,7 @@ body.cursed .heartbeat{opacity:1;animation:beat 1.4s ease-in-out infinite}
 .casjoe{display:grid;grid-template-columns:92px minmax(0,1fr);gap:16px;align-items:center;margin:16px 0 14px}
 .casjoe img{width:92px;height:92px;object-fit:contain;filter:drop-shadow(0 4px 8px rgba(0,0,0,.4))}
 .casjoe small{color:var(--soft);font-weight:600}
-.casjoe p{margin:3px 0 0;color:var(--head);font-weight:700;font-size:19px;line-height:1.3}
+.casjoe p{min-height:25px;margin:3px 0 0;color:var(--head);font-weight:700;font-size:19px;line-height:1.3}
 .wallet{background:var(--raised);border-radius:12px;padding:16px 18px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 30px;align-items:center;min-height:104px}
 .wallet>p{margin:0;grid-column:1/-1}.wallet>button{justify-self:start}
 .wbig small{display:block;color:var(--soft)}.wbig b{display:block;color:#f5c542;font-size:34px;font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -459,6 +459,7 @@ body.pfopen{overflow:hidden}
 <script src="assets/profile.js?v=13"></script>
 <script src="assets/sfx.js?v=2"></script>
 <script src="assets/casino.js?v=1"></script>
+<script src="assets/joe.js?v=1"></script>
 <script>
 /* ================== YOUR CONTENT GOES HERE ==================
    rarity = % of players you expect to give that answer (lower = rarer).
@@ -1428,13 +1429,12 @@ function renderTab(){const b=$('#tabBody');if(!b)return;document.querySelectorAl
 
 /* ---- Gweeban Casino ---- */
 const CASINO_GAMES=[['roulette','Roulette','Pick a number, a colour or a dozen. Joe runs the wheel and takes every win personally.',()=>`<span class="rw" aria-hidden="true"></span><span class="rn r">32</span><span class="rn g">0</span><span class="rn b">26</span>`]];
-const JOE_HI=["Welcome to my casino. Try to lose.","You again. Good. I need a new boat.","The house always wins. I'm the house.","Wipe your feet.","Everything here is fair. Stop asking."];
 function renderCasino(b){
- b.innerHTML=`<div class="cas"><section class="casjoe"><img src="${charImg('c01')}" alt="Joe"><div><small>Joe, owner and dealer</small><p>${JOE_HI[Math.floor(Math.random()*JOE_HI.length)]}</p></div></section>
+ b.innerHTML=`<div class="cas"><section class="casjoe"><img src="${charImg('c01')}" alt="Joe"><div><small>Joe, owner and dealer</small><p id="joeHi"></p></div></section>
  <section class="wallet" id="walBox"></section>
  <h2 class="cash">Tables</h2><div class="games">${CASINO_GAMES.map(([k,n,d,a])=>`<div class="game"><div class="art rou">${a()}</div><h2>${n}</h2><p>${d}</p><button class="go cas-go" data-cas="${k}">Play ${n}</button></div>`).join('')}</div>
  <h2 class="cash">Richest Gweebans</h2><ol class="lb" id="richList"><li class="ld">Loading…</li></ol><p class="note">Gweebcoin is pretend money. It can't be bought or cashed out.</p></div>`;
- b.querySelectorAll('[data-cas]').forEach(x=>x.onclick=()=>openApp(x.dataset.cas));drawWallet();if(window.GCoin)GCoin.load().then(drawRich)}
+ if(window.JoeSays)JoeSays.ready.then(()=>{const h=$('#joeHi');if(h)h.textContent=JoeSays('WELCOME')});b.querySelectorAll('[data-cas]').forEach(x=>x.onclick=()=>openApp(x.dataset.cas));drawWallet();if(window.GCoin)GCoin.load().then(drawRich)}
 function drawWallet(){const w=$('#walBox');if(!w||!window.GCoin)return;const s=GCoin.state;
  if(s==='ready'){const n=GCoin.next;if(!w.querySelector('.wbig'))w.innerHTML='<div class="wbig"></div><div class="wmine"><div class="wtx"><span>Mining</span><span class="wleft"></span></div><div class="bar"><i></i></div><small>Your wallet mines 100 Gweebcoin a day by itself, even while you\'re away.</small></div>';
   const t=GCoin.fmt(GCoin.coins),B=w.querySelector('.wbig');if(B.dataset.t!==t){B.dataset.t=t;B.innerHTML=`<small>Your wallet</small><b>${GCoin.ICON} ${t}</b><small>Gweebcoin</small>`}

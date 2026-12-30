@@ -111,6 +111,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #00a8fc;outline-offset:2p
 </div>
 <script src="../assets/profile.js?v=13"></script>
 <script src="../assets/casino.js?v=1"></script>
+<script src="../assets/joe.js?v=1"></script>
 <script>
 const $ = id => document.getElementById(id);
 const EMBEDDED = window.parent !== window; document.documentElement.classList.toggle('inhub', EMBEDDED);
@@ -120,28 +121,21 @@ const pickOne = (a, not) => { const b = a.length > 1 ? a.filter(x => x !== not) 
 const coin = n => GCoin.ICON + ' ' + GCoin.fmt(n);
 
 /* ================= Joe =================
-   Furious when you win, delighted when you don't. Pictures are from assets/chars. */
+   Furious when you win, delighted when you don't. Pictures are from assets/chars.
+   What he says is in casino/joe-lines.txt. */
 const JOE = {
   idle: ['c01'], spin: ['c22', 'c05', 'c23'],
   mad: ['c10', 'c11', 'c17', 'c21'], rage: ['c21', 'c14', 'c11'], smug: ['c08', 'c15', 'c19', 'c18', 'c13', 'c02', 'c09'], even: ['c20', 'c12']
 };
-const LINES = {
-  idle: ['Place your bets.', "I haven't got all day. I do, actually.", 'The wheel is fair. I checked it myself.', 'Pick a number. Any number except the right one.', "I'm not allowed to give advice. Bet on zero."],
-  spin: ['No more bets.', 'Round it goes.', "Don't touch the wheel.", 'Shh. Listen to it.'],
-  mad: ['That was MY coin.', "Unbelievable. Who let you in?", 'Take it. Just take it.', "You touched the wheel. I saw you.", 'Beginner\'s luck. For the ninth time.', 'I have a family. Of wheels.', 'Fine. FINE.'],
-  rage: ['NO. NO NO NO.', "I'm calling the Fathers about this.", "That's my whole week. GONE.", 'GET OUT OF MY CASINO. (Please stay.)'],
-  smug: ['Aw. So close. Not really.', 'Thank you for your donation.', 'The house sends its love.', "I'll buy something nice with that.", 'Have you tried winning?', 'Oh no. Anyway.', 'Ha.'],
-  small: ['You won! Less than you bet. Ha.', 'Congratulations on losing slowly.'],
-  even: ['Nobody wins. I hate it.', "So we're back where we started. Great."],
-  broke: ["You're out. Your wallet's still mining, so come back later.", 'Empty pockets. Go let that wallet mine for a bit.']
-};
 const FEET = new Set(['c02', 'c05', 'c08', 'c10']);       // full-body pictures: a bow tie would end up under his shoes
-let faceNow = 'c01'; const lastLine = {};
+let faceNow = 'c01';
+const SAYS = { idle: 'PLACE YOUR BETS', spin: 'SPINNING', mad: 'YOU WIN', rage: 'BIG WIN', smug: 'YOU LOSE', small: 'SMALL WIN', even: 'BREAK EVEN', broke: 'OUT OF COINS', nomore: 'NOTHING LEFT TO BET', poor: "CAN'T AFFORD IT" };
+const say = k => { $('say').textContent = JoeSays(SAYS[k]); };
 for (const id of new Set(Object.values(JOE).flat())) new Image().src = `../assets/chars/${id}.webp`;
 function joe(mood, lines = mood) {
   const f = $('face'); faceNow = pickOne(JOE[mood], faceNow); $('joe').src = `../assets/chars/${faceNow}.webp`;
   f.className = 'face'; void f.offsetWidth; f.classList.add(mood); f.classList.toggle('feet', FEET.has(faceNow)); f.dataset.mood = mood;
-  $('say').textContent = lastLine[lines] = pickOne(LINES[lines], lastLine[lines]);
+  say(lines);
 }
 
 /* ================= The wheel ================= */
@@ -201,14 +195,14 @@ function buildTable() {
 }
 const canBet = () => GCoin.state === 'ready' && !spinning;
 let fresh = true;                      // the first bet after a spin clears the old result
-function newRound() { if (fresh) return; fresh = true; $('result').textContent = ''; $('result').className = ''; document.querySelectorAll('.sp.hit').forEach(x => x.classList.remove('hit')); }
+function newRound() { if (fresh) return; fresh = true; joe('idle'); $('result').textContent = ''; $('result').className = ''; document.querySelectorAll('.sp.hit').forEach(x => x.classList.remove('hit')); }
 function bet(k) {
   if (!canBet()) return; newRound();
   const have = purse(), a = chip === 'all' ? have : Math.min(chip, have);
-  if (a < 1) { joe('smug', 'broke'); if (staked()) $('say').textContent = "That's everything you've got."; return; }
+  if (a < 1) { joe('smug', staked() ? 'nomore' : 'broke'); return; }
   stack.push([k, a]); paint();
 }
-function put(list) { newRound(); const need = list.reduce((s, x) => s + x[1], 0); if (need > purse()) { $('say').textContent = "You can't afford that."; return false; } stack = stack.concat(list.map(x => [...x])); paint(); return true; }
+function put(list) { newRound(); const need = list.reduce((s, x) => s + x[1], 0); if (need > purse()) { joe('smug', 'poor'); return false; } stack = stack.concat(list.map(x => [...x])); paint(); return true; }
 function paint() {
   const t = totals(), s = staked(), ok = canBet();
   for (const [k, b] of Object.entries(spaces)) {
@@ -263,6 +257,7 @@ GCoin.onChange(() => { const m = window.GP && GP.me() ? GP.me().id : null; if (m
 setInterval(() => { if (GCoin.state === 'ready') drawPurse(); }, 1000);
 if (window.GP) GP.clock('casino');
 gate(); paint(); GCoin.load();
+JoeSays.ready.then(() => { if (!spinning && fresh) joe('idle'); });
 </script>
 </body>
 </html>

@@ -15,6 +15,7 @@ Gweeba Avenue: the Gweeban game hub, hosted on GitHub Pages.
 ## Gweeban Casino
 The casino tab. Games live in `casino/` and use Gweebcoin, a pretend currency kept in Supabase. The database decides every result and pays out.
 - **Roulette**: `casino/roulette.html`, with Joe as the dealer.
+- **Joe's lines**: `casino/joe-lines.txt`. A plain text file with everything Joe says. Edit it in Notepad and push it.
 
 ## Folders
 ```
@@ -27,6 +28,7 @@ gwibbage.html     Gwibbage
 devlog.html       the dev log (what's new)
 privacy.html      privacy & credits
 casino/           casino games (roulette)
+assets/joe.js     reads Joe's lines
 assets/casino.js  the Gweebcoin wallet, shared by every casino game
 assets/sfx.js      sound effect switch, volume and player (no sounds in it yet)
 assets/rooms.js    the open rooms list on the start screens of Gwibble, Gwabble and Gwibbage
