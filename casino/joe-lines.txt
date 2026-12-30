@@ -46,7 +46,7 @@ Fine. FINE.
 
 
 [BIG WIN]
-# Furious Joe, in every game: you won 8 times your bet or more, or at least 2,000
+# Furious Joe, in every game: a really big win
 NO. NO NO NO.
 I'm calling the Fathers about this.
 That's my whole week. GONE.
@@ -88,7 +88,7 @@ That's everything you've got.
 
 
 [CAN'T AFFORD IT]
-# You press Double or Rebet without enough coins
+# At roulette, you press Double or Rebet without enough coins
 You can't afford that.
 
 
@@ -142,3 +142,56 @@ That's a lot of faces looking at you.
 FREE? Who said FREE?
 I didn't approve this.
 Free spins. On MY electricity.
+
+
+[BLACKJACK: WAITING]
+# At the blackjack table, waiting for you to bet
+Sit down. Lose politely.
+I shuffled these myself. Suspiciously well.
+21. It's not a big number. You'll still go past it.
+No counting cards. No counting anything.
+
+
+[BLACKJACK: YOUR MOVE]
+# Your first two cards are down
+Well?
+Hit. You know you want to.
+I wouldn't. But you do you.
+Don't look at my card. Look at yours.
+Take your time. I bill by the hour.
+
+
+[BLACKJACK: YOU CAME BACK]
+# You left in the middle of a hand and came back
+There you are. I held your cards. I didn't look. Much.
+We were in the middle of something.
+
+
+[BLACKJACK: YOU WIN]
+# Angry Joe, at blackjack
+You looked at my card. Admit it.
+Who taught you math?
+I had 'em right where I wanted 'em.
+New deck. NEW DECK.
+That was supposed to be my ace.
+
+
+[YOU GOT BLACKJACK]
+# Your first two cards were 21
+AN ACE AND A TEN? OFF THE TOP?
+Blackjack. On MY table. In MY casino.
+I'm checking your sleeves.
+
+
+[JOE GOT BLACKJACK]
+# Joe's first two cards were 21
+Blackjack. Mine. Read it and weep.
+Oh look. 21. How did that get there?
+
+
+[YOU BUST]
+# You went over 21
+Too many. Classic.
+You could have stopped. You didn't.
+Greedy. I respect it. I'm keeping the coins.
+That's a lot of cards. That's too many cards.

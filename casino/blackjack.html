@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Blackjack · Gweeban Casino</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="table.css?v=1">
+<style>
+.felt{--cw:clamp(64px,calc((100vh - 330px) / 3.7),104px);background:radial-gradient(ellipse at 50% 0,#2a5d46,var(--felt) 70%);border-radius:12px;padding:16px 20px 18px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.house{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:20px;align-items:center}
+.felt .joe{grid-template-columns:120px minmax(0,1fr)}.felt .joe .face{height:140px}.felt .joe img{width:120px;height:120px}
+.felt .bubble{background:#163427}.felt .bubble::before{border-right-color:#163427}.felt .talk .who,.felt #result{color:#b9d6c7}.felt #result.win{color:#9ff0c1}.felt #result.lose{color:#ffb3b4}
+.rule{display:flex;align-items:center;gap:14px;margin:12px 0;color:#a9cbb9;font-weight:600;font-size:14px;text-align:center}.rule::before,.rule::after{content:'';flex:1;height:2px;background:rgba(245,197,66,.45)}
+#hands{display:flex;justify-content:center;gap:clamp(14px,5vw,64px);min-height:calc(var(--cw) * 1.4 + 44px)}
+.hand{display:grid;justify-items:center;align-content:start;gap:8px}
+.cards{display:flex;min-height:calc(var(--cw) * 1.4)}/* Half a card of overlap, or more when there are too many to fit */
+.cards .cd+.cd{margin-left:calc(-1 * max(var(--cw) * .5, var(--cw) - (var(--most) - var(--cw)) / (var(--n) - 1)))}.felt{--most:480px}.felt.two{--most:380px}
+.tag{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:4px 14px;border-radius:18px;background:#163427;color:#fff;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tag b{font-size:19px}.tag small{font-size:14px;color:#c4dccf;font-weight:600}
+.hand.now .tag{box-shadow:0 0 0 3px var(--gold)}.hand.wait{opacity:.6}
+.hand.win .tag{background:#f5c542;color:#1e1f22}.hand.win .tag small{color:#4a3500}.hand.lose .cards{filter:brightness(.62)}.hand.lose .tag{background:#7d2028}.hand.lose .tag small{color:#ffd5d6}
+.spot{width:var(--cw);height:calc(var(--cw) * 1.4);border:2px dashed rgba(255,255,255,.28);border-radius:calc(var(--cw) * .1)}.spot+.spot{margin-left:8px}
+#dealer{justify-self:center}
+
+/* Cards: the same deck as Gwibbage */
+.cd{position:relative;flex:none;width:var(--cw);height:calc(var(--cw) * 1.4);border-radius:calc(var(--cw) * .1);background:#fbfaf6;color:#1e1f22;box-shadow:0 0 0 1px rgba(0,0,0,.25),0 2px 6px rgba(0,0,0,.4);display:block;user-select:none;-webkit-user-select:none;font-weight:800;line-height:1}
+.cd.red{color:#cf2430}.cd svg{fill:currentColor;display:block}
+.cd .ix{position:absolute;left:7%;top:5%;display:flex;flex-direction:column;align-items:center;gap:calc(var(--cw) * .03);font-size:calc(var(--cw) * .34);letter-spacing:-.05em}.cd .ix svg{width:calc(var(--cw) * .22);height:calc(var(--cw) * .22)}
+.cd .mid{position:absolute;right:9%;bottom:8%;width:52%;height:auto}.cd img{position:absolute;right:3%;bottom:4%;width:68%!important;height:auto!important;pointer-events:none;filter:none!important}
+.cd.back{text-decoration:none;background:repeating-linear-gradient(45deg,#4752c4 0 5px,#5865f2 5px 10px);box-shadow:inset 0 0 0 calc(var(--cw) * .06) #fbfaf6,0 0 0 1px rgba(0,0,0,.25),0 2px 5px rgba(0,0,0,.4)}
+.cd.in{animation:cin .28s ease-out}.cd.flip{animation:flip .32s ease-out}
+@keyframes cin{from{transform:translate(60px,-70px) rotate(9deg);opacity:0}}@keyframes flip{from{transform:rotateY(90deg)}}
+
+.acts.play{width:100%;margin:0;gap:8px}.acts.play button{flex:1;min-height:50px;font-size:17px;white-space:nowrap}
+.acts.play small{display:block;font-size:13px;font-weight:600;opacity:.85}
+#hit{background:var(--green)}#hit:not(:disabled):hover{background:#1a7a42}#stand{background:var(--red)}#stand:not(:disabled):hover{background:#97212b}
+#hit:disabled{background:var(--green)}#stand:disabled{background:var(--red)}
+#deal{background:var(--green);min-width:180px;font-size:16px}#deal:not(:disabled):hover{background:#1a7a42}#deal:disabled:hover{background:var(--green)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-width:760px){
+  .felt{--cw:clamp(58px,18vw,78px);padding:10px 12px 14px}.felt.two{--cw:clamp(50px,14.5vw,66px)}.felt{--most:calc(100vw - 48px)}.felt.two{--most:calc(50vw - 30px)}
+  .house{grid-template-columns:minmax(0,1fr);gap:10px}.felt .joe{grid-template-columns:78px minmax(0,1fr);order:0}.felt .joe .face{height:88px}.felt .joe img{width:78px;height:78px}
+  .rule{margin:8px 0;font-size:13px}#hands{gap:10px}.tag{padding:3px 10px;gap:6px;min-height:32px}.tag b{font-size:17px}
+  .acts.play button{font-size:16px;padding:6px 2px}#deal{width:100%}
+}
+@media(prefers-reduced-motion:reduce){.cd.in,.cd.flip{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="back" href="../#casino" title="Back to the Gweeban Casino"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span>Gweeban Casino</span></a>
+    <h1 class="gold">Blackjack</h1>
+    <div class="purse" id="purse"></div>
+  </header>
+  <section class="felt" id="felt">
+    <div class="house">
+      <div class="joe">
+        <div class="face" id="face"><img id="joe" src="../assets/chars/c01.webp" alt="Joe, the dealer"><svg class="tie" viewBox="0 0 62 26" aria-hidden="true"><path d="M3 3l24 7v6L3 23c-2-6-2-14 0-20zM59 3L35 10v6l24 7c2-6 2-14 0-20z" fill="#b8232f"/><rect x="25" y="7" width="12" height="12" rx="3" fill="#8a1a25"/></svg></div>
+        <div class="talk"><p class="who">Joe, dealer</p><div class="bubble" id="say" aria-live="polite">Sit down.</div><div id="result" aria-live="polite"></div></div>
+      </div>
+      <div class="hand" id="dealer"></div>
+    </div>
+    <div class="rule">Blackjack pays 3 to 2. Joe stands on 17.</div>
+    <div id="hands"></div>
+    <div class="sr" id="live" aria-live="polite"></div>
+  </section>
+  <div id="gate" class="hidden"><span id="gateMsg"></span><button id="gateBtn"></button></div>
+  <section class="ctl">
+    <div id="chips" role="group" aria-label="How much to bet"></div>
+    <div class="acts" id="betActs"><button id="deal">Deal</button></div>
+    <div class="acts play hidden" id="playActs"><button id="hit">Hit</button><button id="stand">Stand</button><button id="double">Double</button><button id="split">Split</button></div>
+  </section>
+  <p id="note">Get closer to 21 than Joe without going over. Face cards are 10, and an ace is 1 or 11. Double puts in the same bet again for exactly one more card. Split turns a pair into two hands, once, with the same bet on each. Split aces get one card each. Six decks, shuffled for every hand. Gweebcoin is pretend money and can't be bought or cashed out.</p>
+</div>
+<script src="../assets/profile.js?v=13"></script>
+<script src="../assets/casino.js?v=3"></script>
+<script src="../assets/joe.js?v=4"></script>
+<script src="table.js?v=3"></script>
+<script>
+/* ================= Cards =================
+   0 to 51, 13 per suit, ace first. The same order and faces as Gwibbage. The database deals: this page never knows Joe's face-down card. */
+const RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'], LONG = ['Ace', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'Jack', 'Queen', 'King'], SUITS = ['spades', 'hearts', 'clubs', 'diamonds'];
+const FACES = { 10: ['c08', 'c15', 'c02', 'c18'], 11: ['c22', 'c06', 'c12', 'c05'], 12: ['c20', 'c21', 'c11', 'c09'] };
+const PIPS = ['M50 4C38 24 8 40 8 64c0 17 24 22 36 9-1 10-5 17-12 23h36c-7-6-11-13-12-23 12 13 36 8 36-9C92 40 62 24 50 4z', 'M50 94C22 70 6 52 6 32 6 6 40 2 50 26 60 2 94 6 94 32c0 20-16 38-44 62z',
+  'M50 4a21 21 0 0 0-17 34C18 32 5 42 5 57c0 22 29 26 39 11-1 12-5 20-12 28h36c-7-8-11-16-12-28 10 15 39 11 39-11 0-15-13-25-28-19A21 21 0 0 0 50 4z', 'M50 3C60 22 74 38 90 50 74 62 60 78 50 97 40 78 26 62 10 50 26 38 40 22 50 3z'];
+const pip = (s, cls) => `<svg${cls ? ` class="${cls}"` : ''} viewBox="0 0 100 100" aria-hidden="true"><path d="${PIPS[s]}"/></svg>`;
+const longName = c => LONG[c % 13] + ' of ' + SUITS[Math.floor(c / 13)];
+function cardEl(c, cls = '') {
+  const e = el('span', { className: 'cd ' + cls }); e.setAttribute('role', 'img');
+  if (c == null) { e.classList.add('back'); e.setAttribute('aria-label', 'Face-down card'); return e; }
+  const r = c % 13, s = Math.floor(c / 13); if (s % 2) e.classList.add('red'); e.setAttribute('aria-label', longName(c));
+  e.innerHTML = `<span class="ix"><span>${RANKS[r]}</span>${pip(s)}</span>` + (r > 9 ? `<img src="../assets/chars/${FACES[r][s]}.webp" alt="">` : pip(s, 'mid')); return e;
+}
+for (const id of Object.values(FACES).flat()) new Image().src = `../assets/chars/${id}.webp`;
+function total(cs) { let t = 0, a = false; for (const c of cs) { t += Math.min(c % 13 + 1, 10); a = a || c % 13 === 0; } const soft = a && t <= 11; return { t: soft ? t + 10 : t, soft }; }
+const showT = cs => { const { t, soft } = total(cs); return soft && t < 21 ? `${t - 10} or ${t}` : '' + t; };
+
+/* ================= The table =================
+   st is the last thing the database said. V is what's on the felt right now, which catches up one card at a time. */
+let st = null, busy = false, who = null, V = { dealer: [], hands: [], over: false };
+const staked = () => st && (st.state === 'play' || busy) ? st.staked : 0, purse = () => frozen != null ? frozen : GCoin.coins;
+const nap = ms => new Promise(r => setTimeout(r, calm ? Math.min(ms, 120) * SPEED : ms * SPEED));
+const playing = () => !!(st && st.state === 'play');
+function draw(fresh) {                                              // fresh: 'd2' or 'h0-3', the card that just landed
+  const cards = (cs, k) => { const d = el('div', { className: 'cards' }); d.style.setProperty('--n', Math.max(2, cs.length)); cs.forEach((c, i) => d.append(cardEl(c, fresh === k + i ? 'in' : fresh === 'flip' && k === 'd' && i === 1 ? 'flip' : ''))); return d; };
+  const D = $('dealer'), known = V.dealer.filter(c => c != null);
+  D.replaceChildren(V.dealer.length ? cards(V.dealer, 'd') : el('div', { className: 'cards' }, el('div', { className: 'spot' }), el('div', { className: 'spot' })));
+  const dt = el('div', { className: 'tag' }); if (known.length) { dt.append(el('small', { textContent: 'Joe' }), el('b', { textContent: V.over && known.length === 2 && total(known).t === 21 ? 'Blackjack' : V.over ? '' + total(known).t : showT(known) })); if (V.over && total(known).t > 21) dt.append(el('small', { textContent: 'Bust' })); } else dt.append(el('small', { textContent: 'Joe' })); D.append(dt);
+  $('felt').classList.toggle('two', V.hands.length > 1);
+  $('hands').replaceChildren(...(V.hands.length ? V.hands.map((h, i) => {
+    const r = V.over ? h.p : null, res = r == null ? '' : r > h.b ? 'win' : r < h.b ? 'lose' : 'tie', now = !V.over && playing() && st.cur === i && V.hands.length > 1, bust = total(h.c).t > 21, bj = V.hands.length === 1 && h.c.length === 2 && total(h.c).t === 21;
+    const tag = el('div', { className: 'tag' }, el('b', { textContent: bj ? 'Blackjack' : V.over || bust ? '' + total(h.c).t : showT(h.c) })), s = el('small'); s.innerHTML = r == null ? (bust ? 'Bust' : coin(h.b)) : res === 'win' ? 'Won ' + coin(r - h.b) : res === 'tie' ? 'Tie' : (bust ? 'Bust, lost ' : 'Lost ') + coin(h.b); tag.append(s);
+    return el('div', { className: `hand ${res} ${now ? 'now' : !V.over && V.hands.length > 1 && !now && playing() ? 'wait' : ''}` }, cards(h.c, 'h' + i + '-'), tag);
+  }) : [el('div', { className: 'hand' }, el('div', { className: 'cards' }, el('div', { className: 'spot' }), el('div', { className: 'spot' })))]));
+}
+/* Bring the felt up to date with the database, one card at a time */
+async function catchUp(r, quick) {
+  const T = r.hands, D = r.dealer, over = r.state === 'done', beat = 330;
+  if (quick) { V = { dealer: over ? D.slice() : [D[0], null], hands: T.map(h => ({ ...h, c: h.c.slice() })), over }; draw(); return; }
+  if (!V.hands.length) {                                            // a new hand: you, Joe, you, Joe face down
+    V.hands = [{ ...T[0], c: [], p: null, b: r.bet }]; const put = async (f, k) => { f(); draw(k); await nap(beat); };
+    await put(() => V.hands[0].c.push(T[0].c[0]), 'h0-0'); await put(() => V.dealer.push(D[0]), 'd0'); await put(() => V.hands[0].c.push(T[0].c[1]), 'h0-1'); await put(() => V.dealer.push(null), 'd1');
+  } else if (T.length > V.hands.length) {                           // a split: pull the pair apart, then a card on each
+    const [a, b] = V.hands[0].c; V.hands = [{ ...T[0], c: [a], p: null }, { ...T[1], c: [b], p: null }]; draw(); await nap(beat);
+  }
+  for (let i = 0; i < T.length; i++) { V.hands[i].b = T[i].b; while (V.hands[i].c.length < T[i].c.length) { V.hands[i].c.push(T[i].c[V.hands[i].c.length]); draw(`h${i}-${V.hands[i].c.length - 1}`); await nap(beat); } }
+  if (over) {
+    await nap(250); V.dealer[1] = D[1]; draw('flip'); await nap(520);
+    while (V.dealer.length < D.length) { V.dealer.push(D[V.dealer.length]); draw('d' + (V.dealer.length - 1)); await nap(620); }
+    V.over = true; V.hands = T.map(h => ({ ...h, c: h.c.slice() }));
+  }
+  draw();
+}
+
+/* ================= Playing ================= */
+const betNow = () => GCoin.coins < 1 ? 0 : toCoins(chip === 'all' ? 100 : chip);
+function paint() {
+  const ok = GCoin.state === 'ready' && !busy, inHand = playing() || (busy && V.hands.length > 0), b = betNow();
+  $('chips').classList.toggle('hidden', inHand); $('betActs').classList.toggle('hidden', inHand); $('playActs').classList.toggle('hidden', !inHand);
+  $('deal').disabled = !ok || !b; $('deal').textContent = busy ? 'Dealing…' : !b && ok ? 'No coins to bet' : `Deal ${chip === 'all' ? 'it all' : chip + '%'}` + (ok ? ` (${GCoin.fmt(b)})` : '');
+  document.querySelectorAll('#chips button').forEach(x => { const on = x.dataset.v === '' + chip; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); x.disabled = busy; });
+  const mine = ok && playing(); $('hit').disabled = $('stand').disabled = !mine; $('double').disabled = !(mine && st.double); $('split').disabled = !(mine && st.split);
+  const extra = st && inHand ? `<small>${GCoin.fmt(st.bet)} more</small>` : ''; $('double').innerHTML = 'Double' + extra; $('split').innerHTML = 'Split' + extra;
+  drawPurse();
+}
+const tell = () => { $('live').textContent = playing() ? `${st.hands.length > 1 ? `Hand ${st.cur + 1}: ` : ''}You have ${showT(st.hands[st.cur].c)}. Joe shows ${LONG[st.dealer[0] % 13]}.` : ''; };
+async function move(m) {
+  if (busy || GCoin.state !== 'ready' || (m === 'deal') === playing()) return;
+  const bet = m === 'deal' ? betNow() : null; if (m === 'deal' && !bet) return; if ((m === 'double' && !st.double) || (m === 'split' && !st.split)) return;
+  const by = document.activeElement; busy = true; let r;
+  try {
+    if (!st) { st = await GCoin.play('casino_blackjack', { p_move: 'look' }); if (playing()) { GCoin.take(st); await catchUp(st, true); busy = false; joe('spin', 'bjback'); tell(); paint(); return; } }      // a hand left from before
+    if (m === 'deal') { V = { dealer: [], hands: [], over: false }; $('result').textContent = ''; $('result').className = ''; draw(); }
+    paint(); r = await GCoin.play('casino_blackjack', { p_move: m, p_bet: bet, p_step: st.step });
+  } catch (e) { busy = false; $('say').textContent = e.message; paint(); return; }
+  const first = m === 'deal'; st = r; frozen = r.state === 'done' ? r.coins - r.back : r.coins; GCoin.take(r); paint(); await catchUp(r);
+  if (r.state === 'done') finish(r); else if (first) joe('spin', 'bjturn');
+  busy = false; frozen = null; tell(); paint();
+  if (by && by.tagName === 'BUTTON' && !by.offsetParent) { const f = playing() ? $('hit') : $('deal'); if (!f.disabled) f.focus({ preventScroll: true }); }       // keep the keyboard on the buttons as they swap
+}
+function finish(r) {
+  const net = r.back - r.staked, R = $('result'), h = r.hands, busts = h.every(x => x.s === 'bust'), dbj = r.dealer.length === 2 && r.dt === 21, mine = h[0].s === 'bj';
+  R.innerHTML = net > 0 ? `You won ${coin(net)}` : net < 0 ? `You lost ${coin(-net)}` : 'You got your bet back'; R.className = net > 0 ? 'win' : net < 0 ? 'lose' : '';
+  if (net > 0) { const big = net >= 2000; joe(mine || big ? 'rage' : 'mad', mine ? 'bjnatural' : big ? 'rage' : 'bjwin'); rain(big ? 70 : mine ? 40 : 14); }
+  else if (net < 0) joe('smug', r.coins < 1 ? 'broke' : dbj ? 'bjdealer' : busts ? 'bjbust' : 'smug'); else joe('even');
+}
+async function look() {                                             // is there a hand still on the table from last time?
+  busy = true; try { const r = await GCoin.play('casino_blackjack', { p_move: 'look' }); st = r; if (r.state === 'play') { GCoin.take(r); await catchUp(r, true); joe('spin', 'bjback'); tell(); } } catch (e) { st = null; if (GCoin.state === 'ready') $('say').textContent = e.message; }
+  busy = false; paint();
+}
+
+/* ================= Start ================= */
+buildChips(paint); draw();
+$('deal').onclick = () => move('deal'); for (const m of ['hit', 'stand', 'double', 'split']) $(m).onclick = () => move(m);
+addEventListener('keydown', e => {
+  if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return; const m = { h: 'hit', s: 'stand', d: 'double', p: 'split' }[e.key.toLowerCase()];
+  if (m && playing()) { e.preventDefault(); move(m); } else if ((e.key === 'Enter' || e.key === ' ') && !/^(BUTTON|A)$/.test(e.target.tagName) && !playing()) { e.preventDefault(); move('deal'); }
+});
+GCoin.onChange(() => {
+  gate(); const id = GCoin.state === 'ready' && window.GP && GP.me() ? GP.me().id : null;
+  if (id !== who && (id || GCoin.state === 'signin')) { who = id; st = null; V = { dealer: [], hands: [], over: false }; draw(); if (id && !busy) look(); }
+  if (!busy) paint();
+});
+gate(); paint(); GCoin.load();
+JoeSays.ready.then(() => { if (!busy && !playing() && !V.hands.length) joe('idle', 'bjidle'); });
+</script>
+</body>
+</html>
