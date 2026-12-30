@@ -3,7 +3,8 @@
 (function () {
   if (window.JoeSays) return;
   const PLAIN = { 'WELCOME': 'Welcome to my casino.', 'PLACE YOUR BETS': 'Place your bets.', 'SPINNING': 'No more bets.', 'YOU WIN': 'You win.', 'BIG WIN': 'You win big.', 'YOU LOSE': 'You lose.',
-    'SMALL WIN': 'You got some of it back.', 'BREAK EVEN': 'You broke even.', 'OUT OF COINS': "You're out of Gweebcoin.", 'NOTHING LEFT TO BET': "That's everything you've got.", "CAN'T AFFORD IT": "You can't afford that." };
+    'SMALL WIN': 'You got some of it back.', 'BREAK EVEN': 'You broke even.', 'OUT OF COINS': "You're out of Gweebcoin.", 'NOTHING LEFT TO BET': "That's everything you've got.", "CAN'T AFFORD IT": "You can't afford that.",
+    'SLOTS: WAITING': 'Pull the lever.', 'SLOTS: SPINNING': 'Here we go.', 'SLOTS: YOU WIN': 'You win.', 'THREE JOES': 'Three of me.', 'JACKPOT': 'Jackpot.' };
   const tidy = s => s.toUpperCase().replace(/[\u2018\u2019`]/g, "'").replace(/\s+/g, ' ').trim();      // Word and phones like to swap in curly quotes
   const here = document.currentScript ? document.currentScript.src.replace(/assets\/joe\.js.*$/, '') : '';
   let lines = {}; const last = {};

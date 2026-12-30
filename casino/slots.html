@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Slots · Gweeban Casino</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="table.css?v=1">
+<style>
+@media(min-width:761px){.stage{gap:22px}}
+/* The machine */
+.machine{--w:104px;--h:clamp(62px,calc((100vh - 470px) / 3),92px);position:relative;display:flex;align-items:center;padding-right:52px}
+.cab{background:linear-gradient(#a3202c,#6f141d);border-radius:16px;padding:12px;box-shadow:inset 0 0 0 3px #d9a531,inset 0 2px 10px rgba(255,255,255,.25),0 8px 20px rgba(0,0,0,.45)}
+.glass{position:relative;display:flex;gap:6px;background:#1a0f08;border-radius:9px;padding:6px;box-shadow:inset 0 0 0 2px #3a0a10}
+.reel{position:relative;width:var(--w);height:calc(var(--h) * 3);overflow:hidden;border-radius:6px;background:#fbfaf6}
+.reel::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(rgba(30,20,10,.62),transparent 30%,transparent 70%,rgba(30,20,10,.62))}
+.strip{will-change:transform}
+.cell{height:var(--h);display:grid;place-items:center}
+.cell img,.cell svg{width:calc(var(--h) * .82);height:calc(var(--h) * .82);object-fit:contain;display:block}
+.line{position:absolute;left:0;right:0;top:50%;height:calc(var(--h) - 4px);transform:translateY(-50%);border:3px solid rgba(245,197,66,.55);border-radius:8px;pointer-events:none;z-index:2}
+.cell.hot{animation:hot .5s ease-in-out infinite alternate}
+@keyframes hot{to{transform:scale(1.13);filter:drop-shadow(0 0 7px #f5a500)}}
+.lever{position:absolute;right:0;top:50%;width:46px;height:170px;margin-top:-104px;min-height:0;padding:0;background:none;border-radius:10px}
+.lever:hover,.lever:disabled:hover{background:none}.lever:disabled{opacity:1}
+.lever svg{width:100%;height:100%;overflow:visible}
+.lever .arm{transform-origin:14px 118px;transition:transform .28s cubic-bezier(.3,.9,.4,1.2)}
+.lever:not(:disabled):hover .arm{transform:rotate(6deg)}
+.lever.down .arm{transform:scaleY(-.55);transition:transform .16s ease-in}
+
+/* What it pays */
+#pays{margin-top:10px;background:var(--panel);border-radius:12px;padding:10px 14px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px 22px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.pay{display:flex;align-items:center;gap:8px;padding:4px 6px;border-radius:8px;font-variant-numeric:tabular-nums;font-size:14px;color:var(--soft)}
+.pay .ic{display:flex}.pay .ic img,.pay .ic svg{width:26px;height:26px;object-fit:contain;margin-right:-5px}
+.pay b{margin-left:auto;color:var(--head);font-weight:800;font-size:16px}.pay span:last-child{min-width:62px;text-align:right}
+.pay.hit{background:var(--gold);color:#4a3500}.pay.hit b{color:#1e1f22}
+.acts{margin-left:auto}
+#spin{min-width:200px}
+@media(max-width:760px){
+  .machine{--w:min(84px,24vw);--h:min(76px,20vw);margin:0 auto;padding-right:44px}.lever{width:40px}
+  #pays{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:2px 8px;padding:8px}
+  .pay{padding:3px 4px;gap:4px;font-size:12.5px}.pay .ic img,.pay .ic svg{width:21px;height:21px}.pay b{font-size:14px}.pay span:last-child{min-width:48px}
+  #spin{width:100%}
+}
+@media(prefers-reduced-motion:reduce){.cell.hot{animation:none;outline:3px solid #f5a500;border-radius:8px}.lever .arm{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="back" href="../#casino" title="Back to the Gweeban Casino"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span>Gweeban Casino</span></a>
+    <h1 class="gold">Slots</h1>
+    <div class="purse" id="purse"></div>
+  </header>
+  <section class="stage">
+    <div class="machine">
+      <div class="cab"><div class="glass" id="reels" role="img" aria-label="Slot machine"><div class="reel"><div class="strip"></div></div><div class="reel"><div class="strip"></div></div><div class="reel"><div class="strip"></div></div><div class="line"></div></div></div>
+      <button class="lever" id="lever" type="button" aria-label="Pull the lever"><svg viewBox="0 0 46 170" aria-hidden="true"><rect x="0" y="100" width="24" height="42" rx="6" fill="#8a5f08"/><rect x="3" y="103" width="18" height="36" rx="4" fill="#d9a531"/><g class="arm"><path d="M14 118L30 26" stroke="#c9ced6" stroke-width="8" stroke-linecap="round"/><circle cx="31" cy="20" r="14" fill="#d9434f"/><circle cx="26" cy="15" r="4.5" fill="#fff" opacity=".55"/></g></svg></button>
+    </div>
+    <div class="joe">
+      <div class="face" id="face"><img id="joe" src="../assets/chars/c01.webp" alt="Joe, the dealer"><svg class="tie" viewBox="0 0 62 26" aria-hidden="true"><path d="M3 3l24 7v6L3 23c-2-6-2-14 0-20zM59 3L35 10v6l24 7c2-6 2-14 0-20z" fill="#b8232f"/><rect x="25" y="7" width="12" height="12" rx="3" fill="#8a1a25"/></svg></div>
+      <div class="talk"><p class="who">Joe, dealer</p><div class="bubble" id="say" aria-live="polite">Pull the lever.</div><div id="result" aria-live="polite"></div></div>
+    </div>
+  </section>
+  <div id="gate" class="hidden"><span id="gateMsg"></span><button id="gateBtn"></button></div>
+  <section class="ctl"><div id="chips" role="group" aria-label="How much to bet"></div><div class="acts"><button id="spin">Spin</button></div></section>
+  <section id="pays" aria-label="What each combination pays"></section>
+  <p id="note">Only the middle row counts. The numbers are how much of your bet you get back, so 1x is your money back. Gweebcoin is pretend money and can't be bought or cashed out.</p>
+</div>
+<script src="../assets/profile.js?v=13"></script>
+<script src="../assets/casino.js?v=2"></script>
+<script src="../assets/joe.js?v=2"></script>
+<script src="table.js?v=1"></script>
+<script>
+/* ================= The symbols =================
+   Rarest first, in the same order as gweeban-slots-setup.sql. `three` and `two` are only for show here: the database does the paying. */
+const SYM = [
+  { name: 'Gweebcoin', three: 500, two: 10, n: 1 }, { name: 'red Joe', c: 'c21', three: 100, two: 4, n: 2 }, { name: 'cool Joe', c: 'c15', three: 60, two: 2, n: 3 },
+  { name: 'kissy Joe', c: 'c09', three: 30, two: 1, n: 4 }, { name: 'yelling Joe', c: 'c18', three: 20, two: 1, n: 5 }, { name: 'calm Joe', c: 'c12', three: 15, two: 0, n: 6 }, { name: 'Joe', c: 'c01', three: 12, two: 0, n: 7 }];
+const pic = i => SYM[i].c ? `<img src="../assets/chars/${SYM[i].c}.webp" alt="">` : GCoin.ICON;
+const BAG = SYM.flatMap((s, i) => Array(s.n).fill(i)), any = () => BAG[Math.floor(Math.random() * BAG.length)];
+const cell = i => { const d = el('div', { className: 'cell' }); d.innerHTML = pic(i); return d; };
+const strips = [...document.querySelectorAll('.strip')], showing = [[any(), 0, any()], [any(), 6, any()], [any(), 2, any()]];
+const settle = k => { strips[k].style.transition = 'none'; strips[k].style.transform = 'none'; strips[k].replaceChildren(...showing[k].map(cell)); };
+
+/* Roll the reels to a result that's already decided. The last one drags on if the first two match. */
+function roll(reels) {
+  document.querySelectorAll('.cell.hot').forEach(c => c.classList.remove('hot'));
+  const tease = reels[0] === reels[1] && SYM[reels[0]].three >= 20;
+  return Promise.all(reels.map((r, k) => new Promise(done => {
+    const len = 16 + k * 9 + (k === 2 && tease ? 16 : 0), ms = (calm ? 250 : 1000 + k * 550 + (k === 2 && tease ? 1500 : 0)) * SPEED, next = [any(), r, any()], s = strips[k];
+    s.style.transition = 'none'; s.replaceChildren(...next.map(cell), ...Array.from({ length: len }, () => cell(any())), ...showing[k].map(cell));
+    s.style.transform = `translateY(calc(var(--h) * ${-(len + 3)}))`; void s.offsetHeight;
+    s.style.transition = `transform ${ms}ms cubic-bezier(.22,.62,.28,1)`; s.style.transform = 'translateY(0)';
+    setTimeout(() => { showing[k] = next; settle(k); done(); }, ms + 40);          // a timer, so it finishes even in a background tab
+  })));
+}
+
+/* ================= Playing ================= */
+let spinning = false, onTable = 0;
+const staked = () => onTable, purse = () => frozen != null ? frozen : GCoin.coins;
+const canPlay = () => GCoin.state === 'ready' && !spinning;
+const betNow = () => GCoin.coins < 1 ? 0 : chip === 'all' ? GCoin.coins : toCoins(chip);
+function paint() {
+  const ok = canPlay(), b = betNow();
+  $('spin').disabled = $('lever').disabled = !ok || !b;
+  $('spin').textContent = spinning ? 'Spinning…' : !b && ok ? 'Out of coins' : `Spin ${chip === 'all' ? 'it all' : chip + '%'}` + (ok ? ` (${GCoin.fmt(b)})` : '');
+  document.querySelectorAll('#chips button').forEach(x => { const on = x.dataset.v === '' + chip; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); x.disabled = spinning; });
+  drawPurse();
+}
+async function spin() {
+  const bet = betNow(); if (!canPlay() || !bet) return;
+  spinning = true; onTable = bet; frozen = GCoin.coins - bet; joe('spin', 'slotspin'); $('result').textContent = ''; $('result').className = ''; document.querySelectorAll('.pay.hit').forEach(x => x.classList.remove('hit'));
+  if ($('reels').getBoundingClientRect().top < 0) scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' });
+  $('lever').classList.add('down'); setTimeout(() => $('lever').classList.remove('down'), 330); paint();
+  const stop = () => { spinning = false; onTable = 0; frozen = null; };
+  let r; try { r = await GCoin.play('casino_slots', { p_bet: bet }); } catch (e) { stop(); joe('idle', 'slotidle'); $('say').textContent = e.message; paint(); return; }
+  await roll(r.reels);
+  stop(); GCoin.take(r); show(r); paint();
+}
+function show(r) {
+  const [a, b, c] = r.reels, net = r.back - r.bet, R = $('result'), same = a === b || a === c ? a : b === c ? b : -1, three = a === b && b === c;
+  if (r.back) { r.reels.forEach((x, k) => { if (x === same) strips[k].children[1].classList.add('hot'); }); document.querySelector(`.pay[data-k="${same}-${three ? 3 : 2}"]`)?.classList.add('hit'); }
+  R.innerHTML = net > 0 ? `You won ${coin(net)}` : net < 0 ? `You lost ${coin(-net)}` : 'You got your bet back'; R.className = net > 0 ? 'win' : net < 0 ? 'lose' : '';
+  $('reels').setAttribute('aria-label', 'Slot machine: ' + r.reels.map(i => SYM[i].name).join(', '));
+  if (three && a === 0) { joe('rage', 'jackpot'); rain(160); }
+  else if (three && a === 6) { joe('mad', 'threejoes'); rain(50); }
+  else if (net > 0) { const big = net >= r.bet * 8 || net >= 2000; joe(big ? 'rage' : 'mad', big ? 'rage' : 'slotwin'); rain(big ? 60 : 16); }
+  else if (net < 0) joe('smug', r.coins < 1 ? 'broke' : 'smug'); else joe('even');
+}
+
+/* ================= Start ================= */
+const payRow = (i, n, x) => { const d = el('div', { className: 'pay' }); d.dataset.k = i + '-' + n; d.innerHTML = `<span class="ic">${pic(i).repeat(n)}</span><b>${x}x</b>`; d.setAttribute('aria-label', `${n === 3 ? 'Three' : 'Two'} ${SYM[i].name}: ${x} times your bet`); return d; };
+SYM.forEach((s, i) => $('pays').append(payRow(i, 3, s.three))); SYM.forEach((s, i) => { if (s.two) $('pays').append(payRow(i, 2, s.two)); });
+[0, 1, 2].forEach(settle); buildChips(paint);
+$('spin').onclick = $('lever').onclick = spin;
+addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && !/^(BUTTON|A)$/.test(e.target.tagName)) { e.preventDefault(); spin(); } });
+GCoin.onChange(() => { gate(); paint(); });
+gate(); paint(); GCoin.load();
+JoeSays.ready.then(() => { if (!spinning) joe('idle', 'slotidle'); });
+</script>
+</body>
+</html>

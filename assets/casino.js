@@ -22,7 +22,7 @@
   }
   /* Play a game. Returns the result, or throws an error with a message to show. */
   async function play(fn, body) {
-    let r; try { r = await GP.rpc(fn, body); } catch (e) { fail(e); throw new Error(msg); }
+    let r; try { r = await GP.rpc(fn, body); } catch (e) { if (w && e && e.status === 404) throw new Error("This game isn't open yet."); fail(e); throw new Error(msg); }
     if (!r || !r.ok) { load(); throw new Error((r && r.error) || 'Something went wrong. Try again.'); }
     return r;
   }

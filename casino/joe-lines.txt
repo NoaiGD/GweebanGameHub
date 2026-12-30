@@ -35,7 +35,7 @@ Shh. Listen to it.
 
 
 [YOU WIN]
-# Angry Joe
+# Angry Joe, at roulette
 That was MY coin.
 Unbelievable. Who let you in?
 Take it. Just take it.
@@ -46,7 +46,7 @@ Fine. FINE.
 
 
 [BIG WIN]
-# Furious Joe: you won 8 times your bet or more, or at least 2,000
+# Furious Joe, in every game: you won 8 times your bet or more, or at least 2,000
 NO. NO NO NO.
 I'm calling the Fathers about this.
 That's my whole week. GONE.
@@ -54,7 +54,7 @@ GET OUT OF MY CASINO. (Please stay.)
 
 
 [YOU LOSE]
-# Smug Joe
+# Smug Joe, in every game
 Aw. So close. Not really.
 Thank you for your donation.
 The house sends its love.
@@ -90,3 +90,40 @@ That's everything you've got.
 [CAN'T AFFORD IT]
 # You press Double or Rebet without enough coins
 You can't afford that.
+
+
+[SLOTS: WAITING]
+# At the slot machine, waiting for you to pull
+Pull the lever. It's not scared of you.
+One more. That's what they all say.
+It's due. It's been due since March.
+The machine likes you. I don't.
+
+
+[SLOTS: SPINNING]
+# While the reels are spinning
+Here we go.
+Nobody move.
+Watch my face. No, the other ones.
+
+
+[SLOTS: YOU WIN]
+# Angry Joe, at the slot machine
+The machine and I are going to have a talk.
+You kicked it. I heard you.
+I was about to fix that.
+That's coming out of my lunch.
+Stop that.
+
+
+[THREE JOES]
+# Three of Joe's own face on the slot machine
+Three of me. You're welcome.
+Handsome machine. I want my cut.
+
+
+[JACKPOT]
+# Three Gweebcoins on the slot machine: 500 times your bet
+THE COINS. ALL THE COINS.
+That machine was LOADED. With MY coins.
+I'm selling the wheel. I'm selling EVERYTHING.
