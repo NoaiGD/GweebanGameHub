@@ -277,7 +277,12 @@ body.cursed .heartbeat{opacity:1;animation:beat 1.4s ease-in-out infinite}
 .earn{background:var(--raised);border-radius:12px;padding:14px 18px 16px;margin-top:12px}.earn[hidden]{display:none}
 .earn h3{margin:0;font-size:16px;color:var(--head)}.ehead{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.ehead b{font-size:22px;font-weight:800;color:var(--head);font-variant-numeric:tabular-nums}
 .ehead{flex-wrap:wrap}.etabs{display:flex;gap:4px;margin-left:-10px}.etabs button{min-height:36px;white-space:nowrap;padding:4px 10px;border-radius:8px;background:none;color:var(--soft);font:inherit;font-weight:600;font-size:15px;border:0;cursor:pointer}.etabs button:hover{color:var(--head)}.etabs button[aria-pressed=true]{background:#4e5058;color:var(--head)}
-.erange{display:flex;gap:2px;margin:6px 0 0 -6px}.erange button{min-height:32px;padding:3px 10px;border:0;border-radius:7px;background:none;color:var(--soft);font:inherit;font-size:14px;font-weight:600;cursor:pointer}.erange button:hover{color:var(--head)}.erange button[aria-pressed=true]{background:#4e5058;color:var(--head)}
+.ectl{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;margin-top:6px}.ectl:empty{display:none}.evs{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--soft);font-weight:600}.evs select{min-height:34px;max-width:190px;padding:4px 8px;border-radius:7px;border:1px solid #4e5058;background:var(--app,#1e1f22);color:var(--ink);font:inherit;font-size:14px}
+.ecmp{border-collapse:collapse;margin:8px 0 0;font-size:14px;font-variant-numeric:tabular-nums}.ecmp th,.ecmp td{padding:3px 22px 3px 0;text-align:right;font-weight:700;color:var(--head)}.ecmp thead th{font-weight:500;font-size:13px;color:var(--soft)}.ecmp tbody th{text-align:left;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ecmp i,.ek i{display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:8px;vertical-align:middle}
+.etip .ek{display:flex;align-items:center}.etip .ek b{display:inline;font-size:14px;margin-left:auto;padding-left:14px}
+#pfGraph{margin:14px 0 0}.cas .note.rich{margin:4px 0 0}.setrow.last{border:0;padding-bottom:0;margin-top:10px;border-top:1px solid var(--line)}
+@media(max-width:480px){.ecmp{width:100%;font-size:13px}.ecmp th,.ecmp td{padding-right:8px}.ecmp tbody th{max-width:92px}}
+.erange{display:flex;gap:2px;margin:0 0 0 -6px}.erange button{min-height:32px;padding:3px 10px;border:0;border-radius:7px;background:none;color:var(--soft);font:inherit;font-size:14px;font-weight:600;cursor:pointer}.erange button:hover{color:var(--head)}.erange button[aria-pressed=true]{background:#4e5058;color:var(--head)}
 .earn>p{margin:8px 0 0;font-size:13.5px;color:var(--soft)}
 .eplot{position:relative;margin:8px 0 4px;height:190px}.eplot svg{display:block;touch-action:pan-y;border-radius:6px}.eplot text{fill:var(--soft);font:500 12px Figtree,system-ui,sans-serif;font-variant-numeric:tabular-nums}
 .eplot path{fill:none}.eplot .grid{stroke:#4a4d55;stroke-width:1}.eplot .zero{stroke:#8a8f99;stroke-width:1}.eplot .ln{stroke:#f5c542;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}.eplot .end,.eplot .cur circle{fill:#f5c542;stroke:var(--raised);stroke-width:2}.eplot .cur path{stroke:#8a8f99;stroke-width:1}
@@ -409,6 +414,7 @@ body.mopen .top .mtoggle{color:var(--head)}
 .pbox.setbox{width:min(440px,100%)}
 .setbox h2{margin:0 0 6px;font-size:22px}
 .setrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:16px 0;border-bottom:1px solid var(--line)}
+.setrow[hidden]{display:none}
 .setrow b{display:block;color:var(--head);font-weight:700}
 .setrow small{color:var(--soft);font-size:14px}
 .setrow .mvol{grid-column:1/-1;width:100%;min-height:0;height:6px;padding:0;border:0;margin:4px 0}
@@ -464,7 +470,8 @@ body.pfopen{overflow:hidden}
 <h2 id="sTitle">Settings</h2>
 <div class="setrow"><span><b id="sMusL">Music</b><small>The Wong radio</small></span><button class="sw" id="sMus" type="button" role="switch" aria-labelledby="sMusL"></button><input class="mvol" id="sMusV" type="range" min="0" max="100" step="1" aria-label="Music volume"></div>
 <div class="setrow"><span><b id="sSfxL">Sound effects</b><small>No sounds yet</small></span><button class="sw" id="sSfx" type="button" role="switch" aria-labelledby="sSfxL"></button><input class="mvol" id="sSfxV" type="range" min="0" max="100" step="1" aria-label="Sound effects volume"></div>
-<p class="note">Saved in this browser.</p></div></div>
+<p class="note">Music and sound are saved in this browser.</p>
+<div class="setrow last" id="sGraRow" hidden><span><b id="sGraL">Hide my graphs</b><small>Other players can't open your casino graphs. Your balance and totals still show. Saved to your profile.</small></span><button class="sw" id="sGra" type="button" role="switch" aria-checked="false" aria-labelledby="sGraL"></button></div></div></div>
 <div class="music" id="music" hidden><button class="mbtn" id="mPlay" aria-label="Mute music" title="Mute / unmute"><svg id="mIcoOn" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg id="mIcoOff" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" hidden><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 9.5l5 5m0-5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><img class="mcov" id="mCov" alt="" hidden draggable="false"><div class="mtxt"><small id="mLabel">Wong</small><span id="mTitle">Click anywhere to play</span></div><input class="mvol" style="min-height:0;height:4px;padding:0;border:0;flex:none" id="mVol" type="range" min="0" max="100" step="1" value="35" aria-label="Music volume" title="Volume"><button class="mbtn" id="mNext" aria-label="Next song" title="Next song"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M5 5l9 7-9 7zM16 5h3v14h-3z"/></svg></button></div>
 <div class="gwframe" id="gwFrame" hidden></div>
 <div class="heartbeat" aria-hidden="true"></div>
@@ -1462,7 +1469,7 @@ function renderCasino(b){
  <section class="wallet" id="walBox"></section>
  <section class="earn" id="earnBox" hidden></section>
  <h2 class="cash">Tables</h2><div class="games">${CASINO_GAMES.map(([k,n,d,a])=>`<div class="game"><div class="art rou">${a()}</div><h2>${n}</h2><p>${d}</p><button class="go cas-go" data-cas="${k}">Play ${n}</button></div>`).join('')}</div>
- <h2 class="cash">Richest Gweebans</h2><ol class="lb" id="richList"><li class="ld">Loading…</li></ol><p class="note">Gweebcoin is pretend money. It can't be bought or cashed out.</p></div>`;
+ <h2 class="cash">Richest Gweebans</h2><p class="note rich">Click a name to see their profile and graphs.</p><ol class="lb" id="richList"><li class="ld">Loading…</li></ol><p class="note">Gweebcoin is pretend money. It can't be bought or cashed out.</p></div>`;
  if(window.JoeSays)JoeSays.ready.then(()=>{const h=$('#joeHi');if(h)h.textContent=JoeSays('WELCOME')});b.querySelectorAll('[data-cas]').forEach(x=>x.onclick=()=>openApp(x.dataset.cas));drawWallet();if(window.GCoin)GCoin.load().then(()=>{drawRich();loadEarn()})}
 function drawWallet(){const w=$('#walBox');if(!w||!window.GCoin)return;const s=GCoin.state;
  if(s==='ready'){const n=GCoin.next;if(!w.querySelector('.wbig'))w.innerHTML='<div class="wbig"></div><button type="button" class="wmine"><span class="wtx"><span>Mining</span><span class="wleft"></span></span><span class="bar"><i></i></span><small>Your wallet mines '+GCoin.perDay+' Gweebcoin a day by itself, even while you\'re away. <u>Open mining</u></small></button>',w.querySelector('.wmine').onclick=()=>home('mine');
@@ -1480,45 +1487,73 @@ function drawMine(){const m=$('#mineBox');if(!m||!window.GCoin)return;const s=GC
  if(!m.querySelector('.mring')){m.className='mine';m.innerHTML=`<div class="mring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54"/><circle class="mp" cx="60" cy="60" r="54" pathLength="100"/></svg>${GCoin.ICON}<span class="mplus" aria-hidden="true">+1</span></div><div class="mnext"><small>Next coin in</small><b class="mleft"></b><p>Your miner runs by itself, even while you're away.</p></div><dl><div><dt>Speed</dt><dd>${GCoin.perDay} a day</dd></div><div><dt>Mined so far</dt><dd class="mtot"></dd></div><div><dt>In your wallet</dt><dd class="mwal"></dd></div></dl>`}
  const n=GCoin.next,tot=GCoin.wallet.mined+GCoin.coins-GCoin.wallet.coins,was=m.dataset.tot;m.querySelector('.mleft').textContent=GCoin.clock(n.left);m.querySelector('.mp').style.strokeDashoffset=100-n.part*100;m.querySelector('.mwal').textContent=GCoin.fmt(GCoin.coins);
  if(was!==String(tot)){m.dataset.tot=tot;m.querySelector('.mtot').textContent=GCoin.fmt(tot);if(was&&tot>+was){const r=m.querySelector('.mring');r.classList.remove('got');void r.offsetWidth;r.classList.add('got')}}}
-/* Lifetime earnings: won back minus bet, one step per play */
-let earnTok=0;
-async function loadEarn(){const b=$('#earnBox');if(!b||!GPok())return;if(!GP.me()){b.hidden=true;return}const tk=++earnTok;let r;try{r=await GP.rpc('casino_earnings')}catch(e){r=null}
- if(tk!==earnTok||!b.isConnected)return;if(!r||!r.ok){b.hidden=true;return}/* the database script for this hasn't been run yet, or no connection */b.hidden=false;drawEarn(b,r)}
+/* ---- The graphs: lifetime earnings (one step per bet) and wallet (over time). For me or another player, with a second player laid on top if wanted ---- */
 const signed=n=>(n>0?'+':n<0?'\u2212':'')+Math.abs(n).toLocaleString('en-US'),brief=n=>{const a=Math.abs(n),s=n<0?'\u2212':'';return s+(a>=1e6?+(a/1e6).toFixed(1)+'M':a>=1e4?Math.round(a/1e3)+'K':a>=1e3?+(a/1e3).toFixed(1)+'K':a)};
-let earnView='earn',walRange='all',walTok=0;const RANGES=[['day','Day',24],['week','Week',168],['all','All',0]];
-/* The day and week views have their own detail from the database */
-async function loadRange(b,r){const k=walRange,tk=++walTok,h=RANGES.find(x=>x[0]===k)[2];if(!h){drawEarn(b,r);return}let g;try{g=await GP.rpc('casino_wallet_graph',{p_hours:h})}catch(e){g={bad:e&&e.status===404?"This view isn't ready yet.":"Couldn't load this view. Try again."}}
- if(tk!==walTok||!b.isConnected||b._r!==r)return;r.zoom=r.zoom||{};r.zoom[k]=g&&g.ok?g:{bad:(g&&(g.bad||g.error))||"Couldn't load this view. Try again."};drawEarn(b,r)}
-function drawEarn(b,r){
- b._r=r;const w=r.wallet&&r.wallet.points?r.wallet:null,view=w?earnView:'earn',num=n=>Number(n).toLocaleString('en-US'),day=t=>new Date(t*1000).toLocaleDateString(undefined,{month:'short',day:'numeric'}),clk=t=>new Date(t*1000).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});
- const page=(now,stats,note)=>{b.innerHTML=`<div class="ehead">${w?`<div class="etabs">${[['earn','Lifetime earnings'],['wal','Wallet']].map(([k,n])=>`<button type="button" data-v="${k}" aria-pressed="${k===view}">${n}</button>`).join('')}</div>`:'<h3>Lifetime earnings</h3>'}${now===null?'':`<b class="${view}now">${now}</b>`}</div>${stats?`<div class="eplot"></div><dl>${stats.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`:''}<p>${note}</p>`;
-  b.querySelectorAll('[data-v]').forEach(x=>x.onclick=()=>{if(earnView===x.dataset.v)return;earnView=x.dataset.v;drawEarn(b,r);b.querySelector(`[data-v="${earnView}"]`).focus()})};
- if(view==='wal'){const z=walRange==='all'?w:(r.zoom||{})[walRange],btns=()=>{const d=document.createElement('div');d.className='erange';d.setAttribute('role','group');d.setAttribute('aria-label','How far back');for(const [k,n] of RANGES){const x=document.createElement('button');x.type='button';x.textContent=n;x.dataset.r=k;x.setAttribute('aria-pressed',k===walRange);x.onclick=()=>{if(walRange===k)return;walRange=k;if(r.zoom)delete r.zoom[k];drawEarn(b,r);b.querySelector(`[data-r="${k}"]`).focus()};d.append(x)}b.querySelector('.ehead').after(d)};
-  if(!z||z.bad){page(num(w.points[w.points.length-1][1]),null,z?z.bad:'Loading…');btns();if(!z)loadRange(b,r);return}
-  const pts=z.points.map(p=>({x:p[0],y:p[1]})),a=pts[0].x,e=pts[pts.length-1].x,now=pts[pts.length-1].y,lab=e-a<129600?clk:day,diff=now-pts[0].y;
-  page(num(now),[['Highest',num(z.high)],['Lowest',num(z.low)],walRange==='all'?['Mined so far',num(w.mined)]:['Up or down',signed(diff)]],'Gweebcoin in your wallet over time. The steady climb is mining, the jumps are bets and coins from the other games.'+(r.before&&walRange==='all'?" It starts when Joe began keeping records.":''));btns();
-  lineChart(b.querySelector('.eplot'),{pts,between:true,fit:walRange!=='all',ticks:[[a,lab(a)],[(a+e)/2,lab((a+e)/2)],[e,'Now']],label:`Gweebcoin in your wallet from ${day(a)}, ${clk(a)} to now. Now ${num(now)}, highest ${num(z.high)}, lowest ${num(z.low)}.`,tip:p=>`<b>${num(Math.floor(p.y))}</b><span>${day(p.x)}, ${clk(p.x)}</span>`});return}
- if(!r.points.length){page(null,null,'Nothing yet. Your ups and downs show up here.');return}
- const pts=r.points.map(p=>({x:p[0],y:p[1],coins:p[2],at:p[3],extra:p[4]}));if(!r.before)pts.unshift({x:0,y:0,start:true});const last=pts[pts.length-1],hi=signed(Math.max(0,r.high)),lo=signed(Math.min(0,r.low));
- page(signed(last.y),[['Highest',hi],['Lowest',lo],['Plays',num(r.plays)]],"What you've won minus what you've bet, plus coins earned in the other games. Mining and starting coins aren't counted. Each step is one bet or bonus.");
- lineChart(b.querySelector('.eplot'),{pts,ticks:[[pts[0].x,r.before?'Before':+r.plays?'First bet':'Start'],[Math.max(last.x,pts[0].x+1),+r.plays?'Latest bet':'Latest']],label:`Lifetime earnings over ${r.plays} plays. Now ${signed(last.y)}, highest ${hi}, lowest ${lo}.`,
-  tip:p=>p.start?'<b>0</b><span>Before your first play</span>':`<b>${signed(p.y)}</b><span>${r.before&&p.x===1?'Everything before the graph started':'Wallet '+num(p.coins)}</span>${p.extra?'<span>Earned in another game</span>':''}<span>${day(p.at)}</span>`})}
-/* One line on a grid. It includes zero unless fit is set, which zooms in on the line instead. between: read values anywhere along the line, not only at its points */
-function lineChart(box,{pts,ticks:xt,label,tip:say,between,fit}){
- const W=Math.max(260,box.clientWidth),H=190,T=12,B=24,ys=pts.map(p=>p.y),lo0=Math.min(...(fit?[]:[0]),...ys),hi0=Math.max(...(fit?[]:[0]),...ys),raw=(hi0-lo0||1)/3,mag=10**Math.floor(Math.log10(raw)),step=Math.max(1,[1,2,5,10].map(k=>k*mag).find(k=>k>=raw)),lo=Math.floor(lo0/step)*step,hi=Math.max(Math.ceil(hi0/step)*step,lo+step),short=fit&&step<1000?v=>Math.round(v).toLocaleString('en-US'):brief,last=pts[pts.length-1];
- const ticks=[];for(let v=lo;v<=hi+step/2;v+=step)ticks.push(Math.round(v));const L=14+Math.max(...ticks.map(t=>short(t).length))*7.5,R=12,x0=pts[0].x,x1=Math.max(last.x,x0+1),X=i=>L+(i-x0)/(x1-x0)*(W-L-R),Y=v=>T+(hi-v)/(hi-lo||1)*(H-T-B);
- box.innerHTML=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" tabindex="0" aria-label="${esc(label)} Use the arrow keys to read each point.">${ticks.map(v=>`<path class="${v===0?'zero':'grid'}" d="M${L} ${Y(v).toFixed(1)}H${W-R}"/><text x="${L-8}" y="${(Y(v)+4).toFixed(1)}" text-anchor="end">${short(v)}</text>`).join('')}${xt.map(([x,t],k)=>`<text x="${X(x).toFixed(1)}" y="${H-5}" text-anchor="${k===0?'start':k===xt.length-1?'end':'middle'}">${esc(t)}</text>`).join('')}<path class="ln" d="${pts.map((p,k)=>(k?'L':'M')+X(p.x).toFixed(1)+' '+Y(p.y).toFixed(1)).join('')}"/><circle class="end" cx="${X(last.x)}" cy="${Y(last.y)}" r="4.5"/><g class="cur" visibility="hidden"><path d="M0 ${T}V${H-B}"/><circle r="5"/></g></svg><div class="etip" hidden></div>`;
- const svg=box.querySelector('svg'),cur=box.querySelector('.cur'),tip=box.querySelector('.etip');let at=-1;
- const show=p=>{const x=X(p.x),y=Y(p.y);cur.setAttribute('visibility','visible');cur.setAttribute('transform',`translate(${x} 0)`);cur.lastChild.setAttribute('cy',y);tip.hidden=false;tip.innerHTML=say(p);tip.style.left=Math.max(0,Math.min(W-tip.offsetWidth,x-tip.offsetWidth/2))+'px';tip.style.top=(y>H/2?Math.max(0,y-tip.offsetHeight-12):y+14)+'px'};
+const RANGES=[['day','Day',24],['week','Week',168],['all','All',0]],LINES=['#f5c542','#5b9dff'];
+const gNum=n=>Number(n).toLocaleString('en-US'),gDay=t=>new Date(t*1000).toLocaleDateString(undefined,{month:'short',day:'numeric'}),gClk=t=>new Date(t*1000).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});
+let earnTok=0,gPeople=null;const myGraph={view:'earn',range:'all',vs:null};       // my own graph in the casino remembers what I was looking at
+/* who: a profile id, or nothing for me. hours: a zoomed-in wallet, or nothing for everything. The day and week views have their own detail from the database. */
+async function gFetch(who,hours){let r;try{r=hours?await GP.rpc(who?'casino_wallet_graph_for':'casino_wallet_graph',{...(who?{p_who:who}:{}),p_hours:hours}):who?await GP.rpc('casino_earnings_for',{p_who:who}):await GP.rpc('casino_earnings')}
+ catch(e){return{bad:e&&e.status===404?"This view isn't ready yet.":"Couldn't load this view. Try again.",missing:!!(e&&e.status===404)}}return r&&r.ok?r:{bad:(r&&r.error)||"Couldn't load this view. Try again.",hidden:!!(r&&r.hidden)}}
+async function loadEarn(){const b=$('#earnBox');if(!b||!GPok())return;if(!GP.me()){b.hidden=true;return}const tk=++earnTok,r=await gFetch();
+ if(tk!==earnTok||!b.isConnected)return;if(r.bad){b.hidden=true;return}/* the database script for this hasn't been run yet, or no connection */
+ const v=myGraph.vs;if(v&&v.id===GP.me().id)myGraph.vs=null;else if(v){v.data=null;v.zoom={}}b._g=Object.assign(myGraph,{who:null,name:'You',data:r,zoom:{}});b.hidden=false;drawEarn(b)}
+/* The same graphs on a profile */
+async function loadProfileGraph(p){const b=$('#pfGraph');if(!b||!p||!p.wallet||!GPok()||!GP.me())return;const me=GP.me().id===p.id,r=await gFetch(me?null:p.id);if(!b.isConnected||r.missing)return;
+ b.hidden=false;if(r.bad){b.innerHTML=`<h3>Casino graphs</h3><p>${esc(r.bad)}${/[.!]$/.test(r.bad)?'':'.'}</p>`;return}b._g={who:me?null:p.id,name:me?'You':p.name,data:r,zoom:{},view:'earn',range:'all',vs:null};drawEarn(b)}
+/* Get whatever the current view still needs, then draw again */
+async function gNeed(b,s,part){const hours=s.view==='wal'?RANGES.find(x=>x[0]===s.range)[2]:0,key=hours?s.range:'all',me=GP.me(),flag='busy'+key;if(part[flag])return;part[flag]=true;const r=await gFetch(part.who!==undefined?part.who:me&&part.id===me.id?null:part.id,hours);part[flag]=false;
+ if(hours)part.zoom[key]=r;else part.data=r;if(b.isConnected&&b._g===s&&(part===s||s.vs===part))drawEarn(b)}
+function drawEarn(b){
+ const s=b._g,r=s.data,you=!s.who,w=r.wallet&&r.wallet.points?r.wallet:null,view=w?s.view:'earn',all=s.range==='all',nm=esc(s.name),vs=s.vs;
+ const pick=(part,k)=>view==='wal'&&!all?part.zoom[s.range]:k==='main'?r:part.data;
+ const body=(now,mid,note)=>{b.innerHTML=`<div class="ehead">${w?`<div class="etabs">${[['earn','Lifetime earnings'],['wal','Wallet']].map(([k,n])=>`<button type="button" data-v="${k}" aria-pressed="${k===view}">${n}</button>`).join('')}</div>`:'<h3>Lifetime earnings</h3>'}${now===null?'':`<b class="${view}now">${now}</b>`}</div><div class="ectl"></div>${mid}<p>${note}</p>`;
+  b.querySelectorAll('[data-v]').forEach(x=>x.onclick=()=>{if(s.view===x.dataset.v)return;s.view=x.dataset.v;drawEarn(b);b.querySelector(`[data-v="${s.view}"]`).focus()});controls()};
+ const controls=()=>{const c=b.querySelector('.ectl');
+  if(view==='wal'){const d=document.createElement('div');d.className='erange';d.setAttribute('role','group');d.setAttribute('aria-label','How far back');for(const [k,n] of RANGES){const x=document.createElement('button');x.type='button';x.textContent=n;x.dataset.r=k;x.setAttribute('aria-pressed',k===s.range);x.onclick=()=>{if(s.range===k)return;s.range=k;delete s.zoom[k];if(vs)delete vs.zoom[k];drawEarn(b);b.querySelector(`[data-r="${k}"]`).focus()};d.append(x)}c.append(d)}
+  const me=GP.me(),mine=s.who||(me&&me.id),list=(gPeople||[]).filter(p=>p.id!==mine);if(!gPeople){loadPeople(b,s);return}if(!list.length)return;
+  const l=document.createElement('label');l.className='evs';l.append('Compare with ');const x=document.createElement('select');x.append(new Option('Nobody',''));list.sort((p,q)=>(me&&q.id===me.id)-(me&&p.id===me.id)).forEach(p=>x.append(new Option(me&&p.id===me.id?'Me':p.name,p.id)));x.value=vs?vs.id:'';
+  x.onchange=()=>{const p=list.find(q=>q.id===x.value);s.vs=p?{id:p.id,name:me&&p.id===me.id?'You':p.name,data:null,zoom:{}}:null;drawEarn(b);const f=b.querySelector('.evs select');if(f)f.focus()};l.append(x);c.append(l)};
+ const plot='<div class="eplot"></div>',stats=l=>`<dl>${l.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
+ const earnPts=d=>{const p=d.points.map(q=>({x:q[0],y:q[1],coins:q[2],at:q[3],extra:q[4]}));if(!d.before||!p.length)p.unshift({x:0,y:0,start:true});return p},walPts=d=>(d.wallet?d.wallet:d).points.map(p=>({x:p[0],y:p[1]}));
+ const A=pick(s,'main'),B=vs?pick(vs):null;let msg='';
+ if(!A){body(gNum(w.points[w.points.length-1][1]),'','Loading…');gNeed(b,s,s);return}
+ if(A.bad){body(view==='wal'?gNum(w.points[w.points.length-1][1]):null,'',esc(A.bad));return}
+ if(vs){if(!B){msg=`Loading ${vs.name==='You'?'yours':esc(vs.name)}… `;gNeed(b,s,vs)}else if(B.bad)msg=esc(B.bad)+(/[.!]$/.test(B.bad)?' ':'. ');else if(view==='wal'&&all&&!B.wallet)msg=`${esc(vs.name)} has no wallet yet. `}
+ const two=vs&&B&&!B.bad&&!(view==='wal'&&all&&!B.wallet);
+ const table=(cols,rows)=>`<table class="ecmp"><thead><tr><th></th>${cols.map(c=>`<th scope="col">${c}</th>`).join('')}</tr></thead><tbody>${rows.map((q,i)=>`<tr><th scope="row"><i style="background:${LINES[i]}"></i>${esc(q[0])}</th>${q.slice(1).map(v=>`<td>${v}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+ const tip2=head=>(v,ys)=>`<span>${head(v)}</span>${ys.map((y,i)=>`<span class="ek"><i style="background:${LINES[i]}"></i>${esc(i?vs.name:s.name)} <b>${y===null?'\u2013':view==='wal'?gNum(Math.floor(y)):signed(y)}</b></span>`).join('')}`;
+ if(view==='wal'){
+  const P=walPts(A),Q=two?walPts(B):null,z=all?w:A,a=Math.min(P[0].x,...(Q?[Q[0].x]:[])),e=Math.max(P[P.length-1].x,...(Q?[Q[Q.length-1].x]:[])),now=P[P.length-1].y,lab=e-a<129600?gClk:gDay,row=(n,d,p)=>{const q=d.wallet||d;return[n,gNum(p[p.length-1].y),gNum(q.high),gNum(q.low),all?gNum(q.mined):signed(p[p.length-1].y-p[0].y)]},last=all?'Mined so far':'Up or down';
+  body(gNum(now),plot+(two?table(['Now','Highest','Lowest',last],[row(s.name,A,P),row(vs.name,B,Q)]):stats([['Highest',gNum(z.high)],['Lowest',gNum(z.low)],[last,all?gNum(w.mined):signed(now-P[0].y)]])),
+   msg+(two?'Gweebcoin in each wallet over time.':`Gweebcoin in ${you?'your':nm+"'s"} wallet over time. The steady climb is mining, the jumps are bets and coins from the other games.`)+(r.before&&all&&!two?' It starts when Joe began keeping records.':''));
+  lineChart(b.querySelector('.eplot'),{lines:two?[P,Q]:[P],between:true,fit:!all,ticks:[[a,lab(a)],[(a+e)/2,lab((a+e)/2)],[e,'Now']],label:`Gweebcoin over time from ${gDay(a)}, ${gClk(a)} to now. ${s.name}: ${gNum(now)}, highest ${gNum(z.high)}, lowest ${gNum(z.low)}.${two?` ${vs.name}: ${gNum(Q[Q.length-1].y)}.`:''}`,tip:p=>`<b>${gNum(Math.floor(p.y))}</b><span>${gDay(p.x)}, ${gClk(p.x)}</span>`,tip2:tip2(v=>`${gDay(v)}, ${gClk(v)}`)});return}
+ if(!r.points.length&&!two){body(null,'',msg+(you?'Nothing yet. Your ups and downs show up here.':`Nothing yet. ${nm} hasn't played.`));return}
+ const P=earnPts(r),Q=two?earnPts(B):null,last=P[P.length-1],hi=d=>signed(Math.max(0,d.high||0)),lo=d=>signed(Math.min(0,d.low||0)),x0=Math.min(P[0].x,...(Q?[Q[0].x]:[])),x1=Math.max(last.x,x0+1,...(Q?[Q[Q.length-1].x]:[]));
+ body(signed(last.y),plot+(two?table(['Now','Highest','Lowest','Plays'],[[s.name,signed(last.y),hi(r),lo(r),gNum(r.plays)],[vs.name,signed(Q[Q.length-1].y),hi(B),lo(B),gNum(B.plays)]]):stats([['Highest',hi(r)],['Lowest',lo(r)],['Plays',gNum(r.plays)]])),
+  msg+(two?'Won minus bet, plus coins earned in the other games. Each step is one bet or bonus, so a longer line means more bets.':`What ${you?"you've":nm+' has'} won minus what ${you?"you've":"they've"} bet, plus coins earned in the other games. Mining and starting coins aren't counted. Each step is one bet or bonus.`));
+ lineChart(b.querySelector('.eplot'),{lines:two?[P,Q]:[P],ticks:[[x0,r.before&&!two?'Before':+r.plays||two?'First bet':'Start'],[x1,+r.plays||two?'Latest bet':'Latest']],label:`Lifetime earnings. ${s.name}: ${signed(last.y)} after ${r.plays} plays, highest ${hi(r)}, lowest ${lo(r)}.${two?` ${vs.name}: ${signed(Q[Q.length-1].y)} after ${B.plays} plays.`:''}`,
+  tip:p=>p.start?`<b>0</b><span>Before ${you?'your':'the'} first play</span>`:`<b>${signed(p.y)}</b><span>${r.before&&p.x===1?'Everything before the graph started':'Wallet '+gNum(p.coins)}</span>${p.extra?'<span>Earned in another game</span>':''}<span>${gDay(p.at)}</span>`,tip2:tip2(v=>v<=0?'Before the first bet':'Bet '+gNum(v))})}
+async function loadPeople(b,s){if(b._gp)return;b._gp=true;try{gPeople=(await GP.leaderboard('casino')).map(p=>({id:p.id,name:p.name}))}catch(e){gPeople=null;return}finally{b._gp=false}if(gPeople&&b.isConnected&&b._g===s)drawEarn(b)}
+/* One or two lines on a grid. It includes zero unless fit is set, which zooms in on the lines instead. between: read values anywhere along a line, not only at its points */
+function lineChart(box,{lines,ticks:xt,label,tip:say,tip2,between,fit}){
+ const W=Math.max(260,box.clientWidth),H=190,T=12,B=24,pts=lines[0],two=lines.length>1,ys=lines.flat().map(p=>p.y),lo0=Math.min(...(fit?[]:[0]),...ys),hi0=Math.max(...(fit?[]:[0]),...ys),raw=(hi0-lo0||1)/3,mag=10**Math.floor(Math.log10(raw)),step=Math.max(1,[1,2,5,10].map(k=>k*mag).find(k=>k>=raw)),lo=Math.floor(lo0/step)*step,hi=Math.max(Math.ceil(hi0/step)*step,lo+step),short=fit&&step<1000?v=>Math.round(v).toLocaleString('en-US'):brief,end=l=>l[l.length-1];
+ const ticks=[];for(let v=lo;v<=hi+step/2;v+=step)ticks.push(Math.round(v));const L=14+Math.max(...ticks.map(t=>short(t).length))*7.5,R=12,x0=Math.min(...lines.map(l=>l[0].x)),x1=Math.max(...lines.map(l=>end(l).x),x0+1),X=i=>L+(i-x0)/(x1-x0)*(W-L-R),Y=v=>T+(hi-v)/(hi-lo||1)*(H-T-B);
+ box.innerHTML=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" tabindex="0" aria-label="${esc(label)} Use the arrow keys to read each point.">${ticks.map(v=>`<path class="${v===0?'zero':'grid'}" d="M${L} ${Y(v).toFixed(1)}H${W-R}"/><text x="${L-8}" y="${(Y(v)+4).toFixed(1)}" text-anchor="end">${short(v)}</text>`).join('')}${xt.map(([x,t],k)=>`<text x="${X(x).toFixed(1)}" y="${H-5}" text-anchor="${k===0?'start':k===xt.length-1?'end':'middle'}">${esc(t)}</text>`).join('')}${lines.map((l,i)=>`<path class="ln" style="stroke:${LINES[i]}" d="${l.map((p,k)=>(k?'L':'M')+X(p.x).toFixed(1)+' '+Y(p.y).toFixed(1)).join('')}"/><circle class="end" style="fill:${LINES[i]}" cx="${X(end(l).x)}" cy="${Y(end(l).y)}" r="4.5"/>`).reverse().join('')}<g class="cur" visibility="hidden"><path d="M0 ${T}V${H-B}"/>${lines.map((l,i)=>`<circle r="5" style="fill:${LINES[i]}"/>`).join('')}</g></svg><div class="etip" hidden></div>`;
+ const svg=box.querySelector('svg'),cur=box.querySelector('.cur'),dots=[...cur.querySelectorAll('circle')],tip=box.querySelector('.etip');let at=-1;
+ const value=(l,v)=>{if(v<l[0].x||v>end(l).x)return null;let k=l.length-1;while(k>0&&l[k].x>v)k--;const p=l[k],q=l[k+1];return between&&q&&q.x>p.x?p.y+(q.y-p.y)*(v-p.x)/(q.x-p.x):p.y};
+ const place=(x,vals,html)=>{cur.setAttribute('visibility','visible');cur.setAttribute('transform',`translate(${x} 0)`);dots.forEach((d,i)=>{d.style.display=vals[i]===null?'none':'';if(vals[i]!==null)d.setAttribute('cy',Y(vals[i]))});tip.hidden=false;tip.innerHTML=html;tip.style.left=Math.max(0,Math.min(W-tip.offsetWidth,x+(two?14:-tip.offsetWidth/2)))+'px';if(two){if(x+14+tip.offsetWidth>W)tip.style.left=Math.max(0,x-14-tip.offsetWidth)+'px';tip.style.top='8px'}else{const y=Y(vals[0]);tip.style.top=(y>H/2?Math.max(0,y-tip.offsetHeight-12):y+14)+'px'}};
+ const show=p=>place(X(p.x),[p.y],say(p)),both=v=>{at=v;const vals=lines.map(l=>value(l,v));place(X(v),vals,tip2(v,vals))};
  const hide=()=>{cur.setAttribute('visibility','hidden');tip.hidden=true};
- svg.onpointermove=svg.onpointerdown=e=>{const m=e.clientX-svg.getBoundingClientRect().left;
-  if(between){const t=Math.max(x0,Math.min(last.x,x0+(m-L)/(W-L-R)*(x1-x0)));let k=pts.length-1;while(k>0&&pts[k].x>t)k--;at=k;const p=pts[k],q=pts[k+1];show(q&&q.x>p.x?{x:t,y:p.y+(q.y-p.y)*(t-p.x)/(q.x-p.x)}:p);return}
+ svg.onpointermove=svg.onpointerdown=e=>{const m=e.clientX-svg.getBoundingClientRect().left,t=Math.max(x0,Math.min(x1,x0+(m-L)/(W-L-R)*(x1-x0)));
+  if(two){both(between?t:Math.round(t));return}
+  if(between){let k=pts.length-1;while(k>0&&pts[k].x>t)k--;at=k;const p=pts[k],q=pts[k+1];show(q&&q.x>p.x?{x:t,y:p.y+(q.y-p.y)*(t-p.x)/(q.x-p.x)}:p);return}
   let n=0;pts.forEach((p,k)=>{if(Math.abs(X(p.x)-m)<Math.abs(X(pts[n].x)-m))n=k});show(pts[at=n])};
- svg.onpointerleave=svg.onblur=hide;svg.onfocus=()=>{if(svg.matches(':focus-visible'))show(pts[at=pts.length-1])};
- svg.onkeydown=e=>{const k={ArrowLeft:-1,ArrowRight:1}[e.key];if(k){e.preventDefault();show(pts[at=Math.max(0,Math.min(pts.length-1,(at<0?pts.length-1:at)+k))])}}}
-addEventListener('resize',()=>{const b=$('#earnBox');if(b&&b._r&&!b.hidden&&!curApp)drawEarn(b,b._r)});
+ svg.onpointerleave=svg.onblur=hide;svg.onfocus=()=>{if(svg.matches(':focus-visible'))two?both(x1):show(pts[at=pts.length-1])};
+ svg.onkeydown=e=>{const k={ArrowLeft:-1,ArrowRight:1}[e.key];if(!k)return;e.preventDefault();if(two){const u=between?(x1-x0)/60:Math.max(1,Math.round((x1-x0)/60));both(Math.max(x0,Math.min(x1,(at<x0?x1:at)+k*u)));return}show(pts[at=Math.max(0,Math.min(pts.length-1,(at<0?pts.length-1:at)+k))])}}
+addEventListener('resize',()=>{document.querySelectorAll('.earn').forEach(b=>{if(b._g&&!b.hidden&&b.offsetWidth&&!curApp)drawEarn(b)})});
 async function drawRich(){const l=$('#richList');if(!l||!GPok())return;let r;try{r=await GP.leaderboard('casino')}catch(e){if(l.isConnected)l.innerHTML=`<li class="ld">${e&&(e.status===404||/casino_/.test(e.message||''))?'Nobody has a wallet yet.':esc(netMsg(e))}</li>`;return}
- if(!l.isConnected)return;const me=GP.me();let rk=0,pv=null;
+ if(!l.isConnected)return;gPeople=r.map(x=>({id:x.id,name:x.name}));const me=GP.me();let rk=0,pv=null;
  l.innerHTML=r.length?r.slice(0,10).map((x,i)=>{if(x.v!==pv)rk=i+1;pv=x.v;return `<li data-id="${esc(x.id)}" class="${me&&me.id===x.id?'me':''}" tabindex="0" role="button" aria-label="${esc(x.name)}, rank ${rk}"><span class="rk r${rk}">${rk}</span><img src="${charImg(x.avatar)}" alt=""><span class="nm">${esc(x.name)}</span><span class="val">${GCoin.ICON} ${GCoin.fmt(x.v)}</span></li>`}).join(''):'<li class="ld">Nobody has a wallet yet.</li>';
  l.querySelectorAll('li[data-id]').forEach(li=>{const go=()=>openProfile(li.dataset.id);li.onclick=go;li.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}})}
 if(window.GCoin){GCoin.onChange(()=>{drawWallet();drawMine()});setInterval(()=>{if(curApp)return;if(homeTab==='casino')drawWallet();else if(homeTab==='mine')drawMine()},1000)}
@@ -1583,7 +1618,7 @@ function renderAuth(b){
 }
 function pfCard(p,mine){return `<div class="pf-card"><img class="big" src="${charImg(p.avatar)}" alt=""><div class="pfid"><h2>${esc(p.name)}</h2><p class="note">Joined ${fmtDate(p.created_at)}</p></div>${mine?'<div class="actions"><button type="button" class="sec" id="pfRen">Change name</button><button type="button" class="sec" id="pfChar">Change character</button><button type="button" class="sec" id="pfOut">Sign out</button></div>':''}</div>${mine?`<form class="pfbox pform pren" id="pfRenBox" hidden><label>New name<input id="pfNewName" maxlength="20" autocomplete="off" spellcheck="false" value="${esc(p.name)}"></label><label>Your PIN<input id="pfRenPin" type="password" inputmode="numeric" maxlength="8" autocomplete="current-password" placeholder="To confirm it's you"></label><div class="perr" id="pfRenErr" role="alert"></div><div class="actions" style="margin-top:0"><button id="pfRenGo">Save name</button><button type="button" class="sec" id="pfRenNo">Cancel</button></div></form><div class="chargrid pfbox" id="pfChars" hidden></div>`:''}`}
 async function renderMine(b,m){
- b.innerHTML=pfCard(m,true)+'<div id="pfStats"><p class="note">Loading stats…</p></div>';
+ b.innerHTML=pfCard(m,true)+'<section class="earn" id="pfGraph" hidden></section><div id="pfStats"><p class="note">Loading stats…</p></div>';
  $('#pfRen').onclick=()=>{const f=$('#pfRenBox');f.hidden=!f.hidden;$('#pfChars').hidden=true;if(!f.hidden){$('#pfRenErr').textContent='';$('#pfNewName').focus();$('#pfNewName').select()}};
  $('#pfRenNo').onclick=()=>{$('#pfRenBox').hidden=true};
  $('#pfRenPin').addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g,'')});
@@ -1597,12 +1632,12 @@ async function renderMine(b,m){
  $('#pfOut').onclick=async e=>{const x=e.currentTarget;if(!x.classList.contains('sure')){x.classList.add('sure');x.textContent='Click again to sign out';setTimeout(()=>{if(x.isConnected){x.classList.remove('sure');x.textContent='Sign out'}},3000);return}x.disabled=true;await GP.signOut();chip();pfMode='signin';renderProfile(b)};
  try{await GP.flush()}catch(e){}
  let p;try{p=await GP.profile(m.id)}catch(e){const s=$('#pfStats');if(s)s.innerHTML=`<p class="note">${esc(netMsg(e))}</p>`;return}
- const s=$('#pfStats');if(!s||!p)return;pfBadges=p.badges||[];pfShown=shownBadges({badges:pfBadges,sb:((p.stats||{}).hub||{}).shown_badges});s.innerHTML=statsHTML(p);
+ const s=$('#pfStats');if(!s||!p)return;pfBadges=p.badges||[];pfShown=shownBadges({badges:pfBadges,sb:((p.stats||{}).hub||{}).shown_badges});s.innerHTML=statsHTML(p);loadProfileGraph(p);
 }
 async function renderPublic(b,id){
  b.innerHTML='<div id="pfPub"><p class="note">Loading…</p></div>';
  let p;try{p=await GP.profile(id)}catch(e){const x=$('#pfPub');if(x)x.innerHTML=`<p class="note">${esc(netMsg(e))}</p>`;return}
- const x=$('#pfPub');if(!x)return;x.innerHTML=p?pfCard(p,false)+statsHTML(p):'<p class="note">That profile no longer exists.</p>';
+ const x=$('#pfPub');if(!x)return;x.innerHTML=p?pfCard(p,false)+'<section class="earn" id="pfGraph" hidden></section>'+statsHTML(p):'<p class="note">That profile no longer exists.</p>';if(p)loadProfileGraph(p);
 }
 function statsHTML(p){
  const S=p.stats||{},gb=S.gweebillion||{},gw=S.gweeble||{},ga2=S.gweeble_all||{},wd=S.wongdle||{},gx=S.gwibble||{},ga=S.gwabble||{},cb=S.gwibbage||{},hub=S.hub||{};
@@ -1641,7 +1676,9 @@ if(GPok()&&GP.badgeCatalog)GP.badgeCatalog().then(list=>{if(!Array.isArray(list)
  const fill=(sw,v,on,val)=>{sw.setAttribute('aria-checked',on);v.value=val;v.style.setProperty('--p',val+'%');sw.closest('.setrow').classList.toggle('offd',!on)};
  const show=()=>{fill(mus,musV,!$('#music').classList.contains('off'),$('#mVol').value);if(window.GSfx)fill(fx,fxV,GSfx.on,GSfx.volume);else fx.closest('.setrow').hidden=true};
  const open=()=>{back=document.activeElement;show();M.hidden=false;document.body.classList.add('pfopen');$('#sClose').focus()},shut=()=>{if(M.hidden)return;M.hidden=true;if(!pfOpen())document.body.classList.remove('pfopen');try{back&&back.focus()}catch(e){}};
- $('#sBtn').onclick=open;$('#sClose').onclick=shut;M.addEventListener('mousedown',e=>{if(e.target===M)shut()});
+ const gra=$('#sGra'),graph=async(v,quiet)=>{const row=$('#sGraRow');if(!GPok()||!GP.me()){row.hidden=true;return}try{const r=await GP.rpc('casino_hide_graphs',v===undefined?{}:{p_hide:v});if(!r||!r.ok){row.hidden=true;return}row.hidden=false;gra.setAttribute('aria-checked',r.hide)}catch(e){if(v===undefined)row.hidden=true;else gra.setAttribute('aria-checked',!v)}};
+ gra.onclick=async()=>{const v=gra.getAttribute('aria-checked')!=='true';gra.setAttribute('aria-checked',v);gra.disabled=true;await graph(v);gra.disabled=false};
+ $('#sBtn').onclick=()=>{open();graph()};$('#sClose').onclick=shut;M.addEventListener('mousedown',e=>{if(e.target===M)shut()});
  addEventListener('keydown',e=>{if(e.key==='Escape'&&!M.hidden){e.preventDefault();e.stopPropagation();shut()}},true);
  mus.onclick=()=>{$('#mPlay').click();show()};
  musV.oninput=()=>{$('#mVol').value=musV.value;$('#mVol').dispatchEvent(new Event('input'));show()};
