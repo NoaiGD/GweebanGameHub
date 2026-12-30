@@ -19,7 +19,7 @@ Opens from its card on the home page. Games live in `casino/` and use Gweebcoin,
 - **Slots**: `casino/slots.html`. The odds and payouts are in the database function `casino_slots`.
 - **Slots Deluxe**: `casino/deluxe.html`. The reels, odds and payouts are in the database function `casino_deluxe`.
 - **Graphs**: drawn in `index.html` (`drawEarn`). The database decides who can see whose, and keeps each player's Hide my graphs setting.
-- **Coins from other games**: the database function `casino_bonus` works them out from each player's saved stats. Nothing in the games themselves.
+- **Coins from other games**: the database function `casino_bonus` works them out from each player's saved stats. Answers that pay 10 are listed in the `casino_rare_answers` table. Nothing in the games themselves.
 - **Shared by every table**: `casino/table.css` and `casino/table.js` (Joe, the wallet, percent chips).
 - **Joe's lines**: `casino/joe-lines.txt`. A plain text file with everything Joe says. Edit it in Notepad and push it.
 
