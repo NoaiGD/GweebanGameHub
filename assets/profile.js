@@ -283,7 +283,10 @@
     gwabble: 'v:stats->gwabble->points,w:stats->gwabble->wins,n:stats->gwabble->games',
     gwibbage: 'v:stats->gwibbage->wins,n:stats->gwibbage->games,k:stats->gwibbage->skunks'
   };
-  const leaderboard = game => req('/rest/v1/profiles?select=id,name,avatar,' + LB[game] + ',badges_earned(badge)&limit=1000');
+  // Database functions. rpc() is for the signed-in player, publicRpc() for things anyone can see.
+  const rpc = (name, body) => req('/rest/v1/rpc/' + name, { method: 'POST', auth: true, body: body || {} });
+  const publicRpc = (name, body) => req('/rest/v1/rpc/' + name, { method: 'POST', body: body || {} });
+  const leaderboard = game => game === 'casino' ? publicRpc('casino_rich') : req('/rest/v1/profiles?select=id,name,avatar,' + LB[game] + ',badges_earned(badge)&limit=1000');
   // The list of every badge (name, colour, whether it shows next to names). Empty until the badge setup has been run.
   let catalog = null;
   function badgeCatalog() {
@@ -291,11 +294,12 @@
       .catch(() => { setTimeout(() => { catalog = null; }, 60000); return []; }));
   }
   async function profile(id) {
-    const [p, b] = await Promise.all([
+    const [p, b, w] = await Promise.all([
       req('/rest/v1/profiles?select=id,name,avatar,stats,created_at&id=eq.' + encodeURIComponent(id)),
-      req('/rest/v1/badges_earned?select=badge,earned_at&profile_id=eq.' + encodeURIComponent(id) + '&order=earned_at')
+      req('/rest/v1/badges_earned?select=badge,earned_at&profile_id=eq.' + encodeURIComponent(id) + '&order=earned_at'),
+      req('/rest/v1/casino_wallets?select=*&profile_id=eq.' + encodeURIComponent(id)).catch(() => null)     // null until the casino is set up
     ]);
-    return p && p[0] ? Object.assign(p[0], { badges: b || [] }) : null;
+    return p && p[0] ? Object.assign(p[0], { badges: b || [], wallet: (w && w[0]) || null }) : null;
   }
 
   window.GP = {
@@ -303,7 +307,7 @@
     me: () => me,
     onChange(f) { listeners.push(f); },
     onStats(f) { statListeners.push(f); },
-    create, signIn, signOut, setAvatar, rename, syncMe, track, flush, clock, leaderboard, profile,
+    create, signIn, signOut, setAvatar, rename, syncMe, track, flush, clock, leaderboard, profile, rpc, publicRpc,
     players: () => req('/rest/v1/profiles?select=id,name,avatar,sb:stats->hub->shown_badges,badges_earned(badge)&order=name&limit=1000'),
     badgeCatalog,
     config: { url: SB_URL, key: SB_KEY },

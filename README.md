@@ -12,6 +12,10 @@ Gweeba Avenue: the Gweeban game hub, hosted on GitHub Pages.
 - **Gwabble**: multiplayer Gweeban Scrabble (`gwabble.html`). It uses room codes and invite links like Gwibble, and the host has to keep their tab open.
 - **Gwibbage**: two-player cribbage to 121 (`gwibbage.html`), against the computer or a friend. Friend games use room codes and invite links too.
 
+## Gweeban Casino
+The casino tab. Games live in `casino/` and use Gweebcoin, a pretend currency kept in Supabase. The database decides every result and pays out.
+- **Roulette**: `casino/roulette.html`, with Joe as the dealer.
+
 ## Folders
 ```
 index.html        the hub home page and Gweebillion
@@ -22,6 +26,8 @@ gwabble.html      Gwabble
 gwibbage.html     Gwibbage
 devlog.html       the dev log (what's new)
 privacy.html      privacy & credits
+casino/           casino games (roulette)
+assets/casino.js  the Gweebcoin wallet, shared by every casino game
 assets/sfx.js      sound effect switch, volume and player (no sounds in it yet)
 assets/rooms.js    the open rooms list on the start screens of Gwibble, Gwabble and Gwibbage
 assets/           images, plus all the music (assets/music), shared by every game

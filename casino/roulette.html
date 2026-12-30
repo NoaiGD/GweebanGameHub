@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Roulette · Gweeban Casino</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--app:#1e1f22;--bg:#313338;--panel:#2b2d31;--raised:#383a40;--line:#3f4147;--ink:#dbdee1;--head:#f2f3f5;--soft:#a3a9b3;--accent:#5865f2;--gold:#f5c542;--red:#b8232f;--black:#1b1c1f;--green:#1f8f4e;--felt:#1f4634}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 Figtree,system-ui,sans-serif;min-height:100vh;-webkit-tap-highlight-color:transparent}
+.hidden{display:none!important}
+button{font:600 15px Figtree,system-ui,sans-serif;min-height:42px;padding:8px 14px;border:0;border-radius:8px;background:#4e5058;color:#fff;cursor:pointer}
+button:hover{background:#6d6f78}
+button:disabled{opacity:.42;cursor:default}button:disabled:hover{background:#4e5058}
+button:focus-visible,a:focus-visible{outline:2px solid #00a8fc;outline-offset:2px}
+.gold{font-weight:800;background:linear-gradient(110deg,#a8740a 0%,#f5c542 22%,#fff3c4 32%,#ffd75e 42%,#b8860b 60%,#f5c542 78%,#fff3c4 88%,#a8740a 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shimmer 4s linear infinite}
+@keyframes shimmer{from{background-position:100% 0}to{background-position:-150% 0}}
+.wrap{max-width:1060px;margin:0 auto;padding:6px 12px 24px}.inhub .wrap{padding-bottom:84px}
+.top{display:flex;align-items:center;gap:12px;padding:6px 2px 8px}
+.top h1{margin:0;font-size:22px;line-height:1.1}
+.back{display:inline-flex;align-items:center;gap:4px;color:var(--soft);text-decoration:none;font-weight:600;font-size:14px;white-space:nowrap}.back:hover{color:var(--head)}
+.back svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.purse{margin-left:auto;text-align:right;line-height:1.2}
+.purse b{font-size:22px;font-weight:800;color:var(--gold);font-variant-numeric:tabular-nums;white-space:nowrap}
+.purse small{display:block;color:var(--soft);font-size:12.5px;font-variant-numeric:tabular-nums}
+
+.stage{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center;background:var(--panel);border-radius:12px;padding:14px 18px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+#wheel{width:clamp(180px,min(300px,44vw,calc(100vh - 512px)),300px);display:block;cursor:pointer;touch-action:manipulation}
+.joe{display:grid;grid-template-columns:150px minmax(0,1fr);gap:18px;align-items:center}
+.joe .face{position:relative;height:172px;display:grid;place-items:center}
+.joe img{width:150px;height:150px;object-fit:contain;filter:drop-shadow(0 6px 10px rgba(0,0,0,.45))}
+.joe .tie{position:absolute;bottom:-2px;left:50%;width:62px;transform:translateX(-50%);filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}
+.joe .face.feet .tie{display:none}
+.joe .face.mad img{animation:mad .09s linear 9}
+.joe .face.rage img{animation:mad .07s linear 22}
+.joe .face.smug img{animation:smug .5s ease-in-out 3}
+@keyframes mad{0%,100%{transform:translate(0,0)}25%{transform:translate(-5px,2px) rotate(-3deg)}75%{transform:translate(5px,-2px) rotate(3deg)}}
+@keyframes smug{50%{transform:translateY(-8px)}}
+.bubble{position:relative;background:var(--raised);border-radius:12px;padding:12px 14px;color:var(--head);font-weight:600;font-size:17px;line-height:1.35}
+.bubble::before{content:'';position:absolute;left:-8px;top:50%;margin-top:-8px;border:8px solid transparent;border-left:0;border-right-color:var(--raised)}
+.talk .who{font-size:13px;font-weight:700;color:var(--soft);margin:0 0 4px 2px}
+#result{margin:10px 0 0 2px;min-height:26px;font-weight:700;font-size:17px;color:var(--soft)}
+#result.win{color:#7ee2a8}#result.lose{color:#ff9a9c}
+.num{display:inline-grid;place-items:center;min-width:30px;height:26px;padding:0 5px;border-radius:6px;color:#fff;font-weight:800;font-size:14px;font-variant-numeric:tabular-nums}
+.num.red{background:var(--red)}.num.black{background:var(--black)}.num.green{background:var(--green)}
+#past{display:flex;gap:4px;flex-wrap:nowrap;overflow:hidden;margin:8px 0 0 2px;height:26px}
+#past .num:not(:first-child){opacity:.62}
+
+/* The table. Every space has a place in the wide layout (--h) and in the tall one for phones (--v) */
+#table{margin-top:10px;background:var(--felt);border-radius:12px;padding:10px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06),0 8px 24px rgba(0,0,0,.3);display:grid;gap:3px;grid-template-columns:repeat(14,minmax(0,1fr));grid-auto-rows:44px;touch-action:manipulation}
+.sp{position:relative;grid-area:var(--h);min-height:0;padding:0;border-radius:5px;background:rgba(255,255,255,.07);color:#fff;font-weight:700;font-size:16px;display:grid;place-items:center;box-shadow:inset 0 0 0 1px rgba(255,255,255,.16)}
+.sp:hover{background:rgba(255,255,255,.17)}
+.sp.red{background:var(--red)}.sp.red:hover{background:#d2333f}.sp.black{background:var(--black)}.sp.black:hover{background:#34363c}.sp.green{background:var(--green)}.sp.green:hover{background:#27a95e}
+.sp:disabled{opacity:1}
+.sp.hit{box-shadow:inset 0 0 0 3px var(--gold),0 0 12px rgba(245,197,66,.6);z-index:1}
+.sp i{position:absolute;right:2px;top:2px;min-width:25px;height:25px;padding:0 4px;border-radius:13px;background:var(--c,#5865f2);border:2px dashed rgba(255,255,255,.75);color:#fff;font:800 11px/21px Figtree,system-ui,sans-serif;font-style:normal;text-align:center;box-shadow:0 2px 4px rgba(0,0,0,.5);font-variant-numeric:tabular-nums}
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px;background:var(--panel);border-radius:12px;padding:10px 12px}
+#chips{display:flex;gap:6px}
+#chips button{width:46px;height:46px;min-height:0;padding:0;border-radius:50%;background:var(--c);border:3px dashed rgba(255,255,255,.7);font-weight:800;font-size:13px}
+#chips button:hover{filter:brightness(1.15)}
+#chips button.on{outline:3px solid var(--gold);outline-offset:2px}
+.acts{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+#spin{background:var(--green);min-width:150px;font-size:16px}#spin:hover{background:#1a7a42}#spin:disabled:hover{background:var(--green)}
+#note{margin:10px 2px 0;color:var(--soft);font-size:13.5px}
+#gate{margin-top:10px;background:rgba(245,197,66,.12);border-radius:12px;padding:12px 14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;color:#ffe08a;font-weight:600}
+#gate span{flex:1 1 220px}
+.conf{position:fixed;top:-24px;width:18px;height:18px;z-index:90;pointer-events:none;animation:fall linear forwards}.conf svg{width:100%;height:100%}
+@keyframes fall{to{transform:translateY(112vh) rotate(540deg)}}
+
+@media(max-width:760px){
+  .wrap{padding:4px 8px 24px}
+  .top{gap:8px}.top h1{font-size:19px}.back span{display:none}
+  .stage{grid-template-columns:minmax(0,1fr);gap:10px;padding:10px 12px}
+  #wheel{width:min(250px,66vw);margin:0 auto}
+  .joe{grid-template-columns:92px minmax(0,1fr);gap:14px;order:-1}.joe .face{height:104px}.joe img{width:92px;height:92px}.joe .tie{width:42px}
+  .bubble{font-size:15.5px;padding:9px 12px}#result{font-size:15.5px;margin-top:6px}
+  #table{grid-template-columns:1fr 1fr repeat(3,1.35fr);grid-auto-rows:40px;padding:8px}
+  .sp{grid-area:var(--v)}
+  .sp.side{writing-mode:vertical-rl;transform:rotate(180deg)}.sp.side i{writing-mode:horizontal-tb;transform:rotate(180deg);right:auto;left:2px;top:auto;bottom:2px}
+  .ctl{position:sticky;bottom:8px;z-index:5;box-shadow:0 0 0 1px var(--line),0 6px 18px rgba(0,0,0,.45);padding:8px}
+  #chips{width:100%;justify-content:space-between;gap:4px}#chips button{width:42px;height:42px}
+  .acts{width:100%;margin:0;flex-wrap:nowrap}.acts button{flex:1;padding:8px 4px;font-size:14px}#spin{min-width:104px;flex:1.7}
+}
+@media(prefers-reduced-motion:reduce){.gold,.joe img{animation:none!important}.conf{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="back" href="../#casino" title="Back to the Gweeban Casino"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span>Gweeban Casino</span></a>
+    <h1 class="gold">Roulette</h1>
+    <div class="purse" id="purse"></div>
+  </header>
+  <section class="stage">
+    <svg id="wheel" viewBox="-212 -212 424 424" role="img" aria-label="Roulette wheel"></svg>
+    <div class="joe">
+      <div class="face" id="face"><img id="joe" src="../assets/chars/c01.webp" alt="Joe, the dealer"><svg class="tie" viewBox="0 0 62 26" aria-hidden="true"><path d="M3 3l24 7v6L3 23c-2-6-2-14 0-20zM59 3L35 10v6l24 7c2-6 2-14 0-20z" fill="#b8232f"/><rect x="25" y="7" width="12" height="12" rx="3" fill="#8a1a25"/></svg></div>
+      <div class="talk"><p class="who">Joe, dealer</p><div class="bubble" id="say" aria-live="polite">Place your bets.</div><div id="result" aria-live="polite"></div><div id="past" aria-label="Last numbers"></div></div>
+    </div>
+  </section>
+  <div id="gate" class="hidden"><span id="gateMsg"></span><button id="gateBtn"></button></div>
+  <section id="table" aria-label="Betting table"></section>
+  <section class="ctl">
+    <div id="chips" role="group" aria-label="Chip value"></div>
+    <div class="acts"><button id="undo">Undo</button><button id="clear">Clear</button><button id="dbl">Double</button><button id="again">Rebet</button><button id="spin">Spin</button></div>
+  </section>
+  <p id="note">A number pays 35 to 1. Dozens and columns pay 2 to 1. Everything else pays 1 to 1. Zero only pays if you bet on it. Gweebcoin is pretend money and can't be bought or cashed out.</p>
+</div>
+<script src="../assets/profile.js?v=13"></script>
+<script src="../assets/casino.js?v=1"></script>
+<script>
+const $ = id => document.getElementById(id);
+const EMBEDDED = window.parent !== window; document.documentElement.classList.toggle('inhub', EMBEDDED);
+const SPEED = window.CASINO_SPEED || 1, calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const el = (t, p = {}, ...k) => { const e = Object.assign(document.createElement(t), p); k.forEach(x => x != null && e.append(x)); return e; };
+const pickOne = (a, not) => { const b = a.length > 1 ? a.filter(x => x !== not) : a; return b[Math.floor(Math.random() * b.length)]; };
+const coin = n => GCoin.ICON + ' ' + GCoin.fmt(n);
+
+/* ================= Joe =================
+   Furious when you win, delighted when you don't. Pictures are from assets/chars. */
+const JOE = {
+  idle: ['c01'], spin: ['c22', 'c05', 'c23'],
+  mad: ['c10', 'c11', 'c17', 'c21'], rage: ['c21', 'c14', 'c11'], smug: ['c08', 'c15', 'c19', 'c18', 'c13', 'c02', 'c09'], even: ['c20', 'c12']
+};
+const LINES = {
+  idle: ['Place your bets.', "I haven't got all day. I do, actually.", 'The wheel is fair. I checked it myself.', 'Pick a number. Any number except the right one.', "I'm not allowed to give advice. Bet on zero."],
+  spin: ['No more bets.', 'Round it goes.', "Don't touch the wheel.", 'Shh. Listen to it.'],
+  mad: ['That was MY coin.', "Unbelievable. Who let you in?", 'Take it. Just take it.', "You touched the wheel. I saw you.", 'Beginner\'s luck. For the ninth time.', 'I have a family. Of wheels.', 'Fine. FINE.'],
+  rage: ['NO. NO NO NO.', "I'm calling the Fathers about this.", "That's my whole week. GONE.", 'GET OUT OF MY CASINO. (Please stay.)'],
+  smug: ['Aw. So close. Not really.', 'Thank you for your donation.', 'The house sends its love.', "I'll buy something nice with that.", 'Have you tried winning?', 'Oh no. Anyway.', 'Ha.'],
+  small: ['You won! Less than you bet. Ha.', 'Congratulations on losing slowly.'],
+  even: ['Nobody wins. I hate it.', "So we're back where we started. Great."],
+  broke: ["You're out. Your wallet's still mining, so come back later.", 'Empty pockets. Go let that wallet mine for a bit.']
+};
+const FEET = new Set(['c02', 'c05', 'c08', 'c10']);       // full-body pictures: a bow tie would end up under his shoes
+let faceNow = 'c01'; const lastLine = {};
+for (const id of new Set(Object.values(JOE).flat())) new Image().src = `../assets/chars/${id}.webp`;
+function joe(mood, lines = mood) {
+  const f = $('face'); faceNow = pickOne(JOE[mood], faceNow); $('joe').src = `../assets/chars/${faceNow}.webp`;
+  f.className = 'face'; void f.offsetWidth; f.classList.add(mood); f.classList.toggle('feet', FEET.has(faceNow)); f.dataset.mood = mood;
+  $('say').textContent = lastLine[lines] = pickOne(LINES[lines], lastLine[lines]);
+}
+
+/* ================= The wheel ================= */
+const ORDER = [0, 32, 15, 19, 4, 21, 2, 25, 17, 34, 6, 27, 13, 36, 11, 30, 8, 23, 10, 5, 24, 16, 33, 1, 20, 14, 31, 9, 22, 18, 29, 7, 28, 12, 35, 3, 26];
+const REDS = new Set([1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36]);
+const colour = n => n === 0 ? 'green' : REDS.has(n) ? 'red' : 'black', FILL = { red: '#b8232f', black: '#1b1c1f', green: '#1f8f4e' }, STEP = 360 / 37;
+const at = (deg, r) => { const a = (deg - 90) * Math.PI / 180; return [r * Math.cos(a), r * Math.sin(a)].map(x => x.toFixed(2)); };
+let rot = 0, ballA = 0, ballR = 191, rotor, ball;
+function buildWheel() {
+  let h = '<defs><radialGradient id="wd"><stop offset=".78" stop-color="#4b3119"/><stop offset=".9" stop-color="#7a5531"/><stop offset="1" stop-color="#3a2512"/></radialGradient><radialGradient id="hub"><stop offset="0" stop-color="#fff3c4"/><stop offset=".45" stop-color="#f5c542"/><stop offset="1" stop-color="#8a5f08"/></radialGradient></defs><circle r="210" fill="url(#wd)"/><circle r="182" fill="#1a120a"/><g id="rotor">';
+  ORDER.forEach((n, i) => { const a = i * STEP - STEP / 2, b = a + STEP, [x1, y1] = at(a, 180), [x2, y2] = at(b, 180), [x3, y3] = at(b, 112), [x4, y4] = at(a, 112), [tx, ty] = at(i * STEP, 163);
+    h += `<path d="M${x1} ${y1}A180 180 0 0 1 ${x2} ${y2}L${x3} ${y3}A112 112 0 0 0 ${x4} ${y4}Z" fill="${FILL[colour(n)]}" stroke="#d9b45a" stroke-width="1"/><text x="${tx}" y="${ty}" transform="rotate(${i * STEP} ${tx} ${ty})" text-anchor="middle" dominant-baseline="central" fill="#fff" font-family="Figtree,sans-serif" font-weight="800" font-size="16">${n}</text>`; });
+  h += '<circle r="146" fill="none" stroke="#d9b45a" stroke-width="1" opacity=".6"/><circle r="112" fill="#5a3b1e"/>';
+  for (let i = 0; i < 8; i++) h += `<path d="M0 -108L7 -40H-7Z" fill="#6d4a28" transform="rotate(${i * 45})"/>`;
+  h += '<circle r="44" fill="url(#hub)"/><circle r="30" fill="none" stroke="#8a5f08" stroke-width="3"/><path d="M12 -8a14 14 0 1 0 2 12H2" fill="none" stroke="#7a5200" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g><circle id="ball" r="8.5" fill="#fff" stroke="#9aa0a8" stroke-width="1.5"/>';
+  $('wheel').innerHTML = h; rotor = $('rotor'); ball = $('ball'); drawWheel();
+}
+function drawWheel() { rotor.setAttribute('transform', `rotate(${rot.toFixed(2)})`); const [x, y] = at(ballA, ballR); ball.setAttribute('cx', x); ball.setAttribute('cy', y); }
+let hurry = false;
+/* Spin so the ball ends in the pocket of n. The number is already decided; this just shows it. */
+function animate(n) {
+  hurry = false;
+  const W0 = rot % 360, B0 = ballA % 360, W1 = W0 + 420 + Math.random() * 300, target = W1 + ORDER.indexOf(n) * STEP;
+  const B1 = B0 - 360 * 6 - (((B0 - target) % 360) + 360) % 360, dur = (calm ? 700 : 5200) * SPEED, r0 = ballR, out = 191, inn = 129;
+  return new Promise(done => {
+    let t = 0, prev = performance.now(), over = false;
+    const end = () => { if (over) return; over = true; clearInterval(guard); rot = W1 % 360; ballA = target; ballR = inn; drawWheel(); done(); };
+    const step = now => { if (over) return; t += (now - prev) / dur * (hurry ? 5 : 1); prev = now; if (t >= 1) return end();
+      const e = 1 - Math.pow(1 - t, 2.4), k = Math.min(1, t / .06), d = Math.max(0, (t - .68) / .32);
+      rot = W0 + (W1 - W0) * e; ballA = B0 + (B1 - B0) * e;
+      ballR = t < .68 ? r0 + (out - r0) * k : inn + (out - inn) * Math.abs(Math.cos(d * Math.PI * 2.5)) * Math.pow(1 - d, 1.7);
+      drawWheel(); requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+    const began = Date.now(), guard = setInterval(() => { if (Date.now() - began > dur + 1500) end(); }, 300);   // finishes even if the tab is in the background
+  });
+}
+$('wheel').onclick = () => { if (spinning) hurry = true; };
+
+/* ================= Betting ================= */
+const CHIPS = [[1, '#6d7480'], [5, '#b8232f'], [25, '#1f8f4e'], [100, '#24262b'], [500, '#6b2fb3'], ['all', '#b07a0c']];
+let chip = 5, stack = [], last = [], spinning = false, frozen = null;      // stack: every chip put down, in order
+const spaces = {};
+const NAME = { red: 'Red', black: 'Black', odd: 'Odd', even: 'Even', low: '1 to 18', high: '19 to 36' };
+const nameOf = k => { const [t, v] = k.split(':'); return t === 'n' ? 'Number ' + v : t === 'dozen' ? ['', '1st', '2nd', '3rd'][v] + ' 12' : t === 'column' ? 'Column ' + v : NAME[t]; };
+const wins = (k, n) => { const [t, v] = k.split(':'); return t === 'n' ? +v === n : n > 0 && ({ red: REDS.has(n), black: !REDS.has(n), odd: n % 2 === 1, even: n % 2 === 0, low: n <= 18, high: n >= 19, dozen: Math.ceil(n / 12) === +v, column: (n - 1) % 3 + 1 === +v })[t]; };
+const totals = () => { const o = {}; for (const [k, a] of stack) o[k] = (o[k] || 0) + a; return o; };
+const staked = () => stack.reduce((s, x) => s + x[1], 0);
+const purse = () => frozen != null ? frozen : GCoin.coins - staked();
+const shortN = n => n < 1000 ? '' + n : n < 1e6 ? (n / 1000).toFixed(n < 10000 && n % 1000 ? 1 : 0) + 'k' : (n / 1e6).toFixed(1) + 'm';
+function buildTable() {
+  const add = (k, txt, cls, h, v) => { const b = el('button', { type: 'button', className: 'sp ' + cls, onclick: () => bet(k), oncontextmenu: e => { e.preventDefault(); if (!spinning) { stack = stack.filter(x => x[0] !== k); paint(); } } }, txt); b.style.setProperty('--h', h); b.style.setProperty('--v', v); spaces[k] = b; $('table').append(b); };
+  add('n:0', '0', 'green', '1 / 1 / 4 / 2', '1 / 3 / 2 / 6');
+  for (let n = 1; n <= 36; n++) { const c = Math.floor((n - 1) / 3), r = (n - 1) % 3; add('n:' + n, '' + n, colour(n), `${3 - r} / ${2 + c}`, `${2 + c} / ${3 + r}`); }
+  for (const v of [3, 2, 1]) add('column:' + v, '2 to 1', '', `${4 - v} / 14`, `14 / ${2 + v}`);
+  for (const v of [1, 2, 3]) add('dozen:' + v, ['', '1st', '2nd', '3rd'][v] + ' 12', 'side', `4 / ${2 + (v - 1) * 4} / 5 / span 4`, `${2 + (v - 1) * 4} / 2 / span 4 / 3`);
+  ['low', 'even', 'red', 'black', 'odd', 'high'].forEach((k, i) => add(k, { low: '1-18', high: '19-36' }[k] || NAME[k], (k === 'red' || k === 'black' ? k + ' ' : '') + 'side', `5 / ${2 + i * 2} / 6 / span 2`, `${2 + i * 2} / 1 / span 2 / 2`));
+}
+const canBet = () => GCoin.state === 'ready' && !spinning;
+let fresh = true;                      // the first bet after a spin clears the old result
+function newRound() { if (fresh) return; fresh = true; $('result').textContent = ''; $('result').className = ''; document.querySelectorAll('.sp.hit').forEach(x => x.classList.remove('hit')); }
+function bet(k) {
+  if (!canBet()) return; newRound();
+  const have = purse(), a = chip === 'all' ? have : Math.min(chip, have);
+  if (a < 1) { joe('smug', 'broke'); if (staked()) $('say').textContent = "That's everything you've got."; return; }
+  stack.push([k, a]); paint();
+}
+function put(list) { newRound(); const need = list.reduce((s, x) => s + x[1], 0); if (need > purse()) { $('say').textContent = "You can't afford that."; return false; } stack = stack.concat(list.map(x => [...x])); paint(); return true; }
+function paint() {
+  const t = totals(), s = staked(), ok = canBet();
+  for (const [k, b] of Object.entries(spaces)) {
+    const a = t[k] || 0; let i = b.querySelector('i'); if (a && !i) b.append(i = el('i')); if (!a && i) i.remove();
+    if (a) { i.textContent = shortN(a); const c = [...CHIPS].reverse().find(x => x[0] !== 'all' && a >= x[0]); i.style.setProperty('--c', c[1]); }
+    b.setAttribute('aria-label', nameOf(k) + (a ? `, ${a} bet` : '')); b.disabled = !ok;
+  }
+  $('undo').disabled = $('clear').disabled = !ok || !s; $('dbl').disabled = !ok || !s; $('again').disabled = !ok || !last.length || s > 0;
+  $('spin').disabled = !ok || !s; $('spin').textContent = spinning ? 'Spinning…' : s ? `Spin for ${GCoin.fmt(s)}` : 'Spin';
+  document.querySelectorAll('#chips button').forEach(b => { b.classList.toggle('on', b.dataset.v === '' + chip); b.setAttribute('aria-pressed', b.dataset.v === '' + chip); });
+  drawPurse();
+}
+function drawPurse() {
+  const p = $('purse');
+  if (GCoin.state !== 'ready') { p.innerHTML = ''; return; }
+  p.innerHTML = `<b>${coin(purse())}</b><small>Next coin mined in ${GCoin.clock(GCoin.next.left)}</small>`;
+}
+function gate() {
+  const g = $('gate'), s = GCoin.state, b = $('gateBtn'); g.classList.toggle('hidden', s === 'ready' || s === 'loading');
+  $('gateMsg').textContent = s === 'signin' ? 'You need a Gweeban profile to play. Every wallet starts with 1,000 Gweebcoin.' : s === 'setup' ? "The casino isn't open yet. Joe is still counting the coins." : GCoin.message;
+  b.classList.toggle('hidden', s === 'setup'); b.textContent = s === 'signin' ? 'Sign in' : 'Try again';
+  b.onclick = () => { if (s === 'signin') { if (EMBEDDED) window.parent.postMessage('gweeba-signin', '*'); else location.href = '../'; } else GCoin.load(); };
+}
+
+/* ================= Spinning ================= */
+const past = []; function addPast(n) { past.unshift(n); if (past.length > 14) past.pop(); $('past').replaceChildren(...past.map(x => el('span', { className: 'num ' + colour(x), textContent: x }))); }
+async function spin() {
+  if (!canBet() || !staked()) return;
+  const t = totals(), cost = staked(); spinning = true; frozen = GCoin.coins - cost; joe('spin'); if ($('wheel').getBoundingClientRect().top < 0) scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); $('result').textContent = ''; $('result').className = ''; paint();
+  let r; try { r = await GCoin.play('casino_roulette', { p_bets: Object.entries(t).map(([k, a]) => { const [y, v] = k.split(':'); return v === undefined ? { t: y, a } : { t: y, v: +v, a }; }) }); }
+  catch (e) { spinning = false; frozen = null; joe('idle'); $('say').textContent = e.message; paint(); return; }
+  await animate(r.n);
+  last = Object.entries(t); stack = []; spinning = false; frozen = null; fresh = false; GCoin.take(r); addPast(r.n);
+  for (const k in spaces) spaces[k].classList.toggle('hit', wins(k, r.n));
+  const net = r.back - r.bet, R = $('result');
+  R.innerHTML = `<span class="num ${colour(r.n)}">${r.n}</span> ${net > 0 ? `You won ${coin(net)}` : net < 0 ? `You lost ${coin(-net)}` : 'You broke even'}`; R.className = net > 0 ? 'win' : net < 0 ? 'lose' : '';
+  if (net > 0) { const big = net >= r.bet * 8 || net >= 2000; joe(big ? 'rage' : 'mad'); rain(big ? 60 : 16); }
+  else if (net < 0) joe('smug', r.coins < 1 ? 'broke' : r.back ? 'small' : 'smug'); else joe('even');
+  paint();
+}
+function rain(n) { for (let i = 0; i < n; i++) { const c = el('i', { className: 'conf' }); c.innerHTML = GCoin.ICON; Object.assign(c.style, { left: Math.random() * 98 + '%', animationDuration: 1.8 + Math.random() * 1.8 + 's', animationDelay: Math.random() * .7 + 's' }); document.body.append(c); setTimeout(() => c.remove(), 4600); } }
+
+/* ================= Start ================= */
+buildWheel(); buildTable();
+for (const [v, c] of CHIPS) { const b = el('button', { type: 'button', textContent: v === 'all' ? 'All' : v, onclick: () => { chip = v; paint(); } }); b.dataset.v = v; b.style.setProperty('--c', c); b.setAttribute('aria-label', v === 'all' ? 'Everything you have left' : v + ' coin chip'); $('chips').append(b); }
+$('undo').onclick = () => { stack.pop(); paint(); }; $('clear').onclick = () => { stack = []; paint(); };
+$('dbl').onclick = () => put(stack); $('again').onclick = () => put(last); $('spin').onclick = spin;
+addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.tagName !== 'BUTTON' && e.target.tagName !== 'A') spin(); });
+document.querySelector('.back').addEventListener('click', e => { if (EMBEDDED) { e.preventDefault(); window.parent.postMessage('gweeba-home', '*'); } });
+let who = window.GP && GP.me() ? GP.me().id : null;
+GCoin.onChange(() => { const m = window.GP && GP.me() ? GP.me().id : null; if (m !== who) { who = m; stack = []; last = []; } while (stack.length && !spinning && staked() > GCoin.coins) stack.pop(); gate(); paint(); });
+setInterval(() => { if (GCoin.state === 'ready') drawPurse(); }, 1000);
+if (window.GP) GP.clock('casino');
+gate(); paint(); GCoin.load();
+</script>
+</body>
+</html>
