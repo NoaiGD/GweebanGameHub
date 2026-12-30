@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Store Workshop · Gweeba Avenue</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap">
+<style>
+:root{color-scheme:dark;--app:#1e1f22;--bg:#313338;--panel:#2b2d31;--raised:#383a40;--line:#3f4147;--ink:#dbdee1;--head:#f2f3f5;--soft:#a3a9b2}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:28px 16px 70px}h1{color:var(--head);margin:0;font-size:30px}h2{color:var(--head);font-size:20px;margin:30px 0 4px}p{margin:4px 0}.soft{color:var(--soft);font-size:14.5px}
+button,.file{font:600 15px Figtree,system-ui,sans-serif;color:#fff;background:#5865f2;border:0;border-radius:8px;min-height:42px;padding:8px 18px;cursor:pointer;display:inline-flex;align-items:center}button:hover,.file:hover{filter:brightness(1.1)}button.sec{background:#4e5058}button:disabled{opacity:.5;cursor:default;filter:none}
+button:focus-visible,.file:focus-within,input:focus-visible,textarea:focus-visible{outline:2px solid #00a8fc;outline-offset:2px}.file input{position:absolute;opacity:0;width:1px;height:1px}
+.kinds{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.kinds button{background:var(--raised);border-radius:999px;min-height:38px;padding:4px 16px}.kinds button.on{background:#5865f2}
+.spec{background:var(--raised);border-radius:12px;padding:14px 16px;margin-top:12px}.spec b{color:var(--head)}.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.notes{margin:10px 0 0;padding:0;list-style:none;font-size:15px}.notes li{padding-left:26px;position:relative}.notes li::before{position:absolute;left:2px;font-weight:800;content:'✓';color:#2dc770}.notes li.warn::before{content:'!';color:#f0b232;left:7px}
+.view{background:var(--panel);border-radius:12px;padding:16px;margin-top:10px;display:grid;gap:16px}.view h3{margin:0 0 6px;font-size:13.5px;color:var(--soft);font-weight:600}
+.gav{position:relative;display:inline-block;flex:none;line-height:0}.gav>img:first-child{border-radius:50%;background:var(--app);object-fit:contain;display:block}.fr{position:absolute;inset:-10%;background:center/contain no-repeat}
+.card{background:var(--raised);border-radius:12px;overflow:hidden}.ban{aspect-ratio:3;background:linear-gradient(120deg,#5865f2,#3b438f) center/cover;position:relative}.stk{position:absolute;transform:translate(-50%,-50%)}
+.who{display:flex;align-items:center;gap:18px;padding:0 18px 16px}.who .gav{margin-top:-40px}.who .gav>img:first-child{width:96px;height:96px;box-shadow:0 0 0 6px var(--raised)}.who b{font-size:24px;color:var(--head);padding-top:10px}
+.mem{position:relative;display:flex;align-items:center;gap:12px;width:240px;max-width:100%;height:44px;padding:5px 8px;border-radius:6px}.mem>*{position:relative}.mem .np{position:absolute;inset:0;border-radius:6px}.mem .gav>img:first-child{width:32px;height:32px}.mem img.bd{width:16px;height:16px;margin-left:-6px}
+.lb{display:flex;align-items:center;gap:12px;background:var(--raised);border-radius:10px;padding:8px 14px;max-width:360px;font-weight:700;color:var(--head)}.lb .gav>img:first-child{width:44px;height:44px}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px;margin-top:10px}.form label{display:grid;gap:4px;font-size:14px;font-weight:600;color:var(--soft)}.form .w{grid-column:1/-1}
+input,textarea{font:500 16px Figtree,system-ui,sans-serif;color:var(--head);background:var(--app);border:1px solid var(--line);border-radius:8px;padding:9px 12px;width:100%}textarea{font:13px/1.5 ui-monospace,Consolas,monospace;min-height:130px;resize:vertical;margin-top:10px}
+ol.steps{padding-left:22px;margin:8px 0}ol.steps li{margin:8px 0}code{background:var(--app);border-radius:5px;padding:1px 6px;font-size:14px;color:#f5c542}.err{color:#ff8f8f;font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Store Workshop</h1>
+<p>Try out a design for the Gweeban Store and get it ready to sell. Nothing here is uploaded or saved. Players can't add items with it, because that takes your Supabase login.</p>
+
+<h2>1. What are you making?</h2>
+<div class="kinds" id="kinds"></div>
+<div class="spec"><p id="spec"></p><div class="row"><button type="button" class="sec" id="tpl">Download the template</button><span class="soft">Draw on a layer above it, then hide the template before you save.</span></div></div>
+
+<h2>2. Pick your picture</h2>
+<div class="row"><label class="file">Choose a picture<input type="file" id="file" accept="image/png,image/webp,image/gif,image/jpeg"></label><span class="soft" id="fname">PNG works best. You can also drop it anywhere on this page.</span></div>
+<ul class="notes" id="notes"></ul>
+<div class="view" id="view"></div>
+
+<h2>3. Name it and price it</h2>
+<div class="form">
+<label>Name<input id="nm" maxlength="40" placeholder="Coin Ring" autocomplete="off"></label>
+<label>Price in Gweebcoin<input id="pr" inputmode="numeric" maxlength="10" placeholder="400" autocomplete="off"></label>
+<label>How many can be sold<input id="st" inputmode="numeric" maxlength="6" placeholder="Leave empty for no limit" autocomplete="off"></label>
+<label class="w">Description (optional)<input id="ds" maxlength="160" placeholder="Solid gold. Mostly." autocomplete="off"></label>
+</div>
+
+<h2>4. Put it in the store</h2>
+<p class="err" id="err" role="status"></p>
+<ol class="steps">
+<li><button type="button" id="save" disabled>Download the finished picture</button><br><span class="soft" id="where"></span></li>
+<li>Push that picture with GitHub Desktop. Do this first, so it's on the site before anyone can buy it.</li>
+<li><button type="button" id="copy" disabled>Copy the script</button><br><span class="soft">Paste it into Supabase's SQL Editor and click Run. The item is for sale right away.</span></li>
+</ol>
+<textarea id="sql" readonly aria-label="The script for Supabase" spellcheck="false"></textarea>
+<p class="soft">To change a price or name later, or take something off the shelf, open the <code>store_items</code> table in Supabase's Table Editor and edit its row.</p>
+</div>
+<script>
+const $ = s => document.querySelector(s), KIND = {
+  badge: { n: 'Badge', w: 256, h: 256, clear: true, t: 'Shows next to a name at only 16 pixels wide, so keep it simple and bold. It\'s bigger in the store and on profiles.' },
+  frame: { n: 'Frame', w: 480, h: 480, clear: true, t: 'The avatar is the 400 pixel circle in the middle. Draw around it, and overlap the edge a little so there\'s no gap. Leave the middle see-through.' },
+  nameplate: { n: 'Nameplate', w: 1000, h: 200, t: 'The avatar and name sit on the left, where it gets darkened so the name is readable. Put the interesting part on the right.' },
+  banner: { n: 'Banner', w: 1200, h: 400, t: 'The avatar covers part of the bottom left corner. Keep anything important out of there.' },
+  sticker: { n: 'Sticker', w: 400, h: 400, clear: true, t: 'Fill the square as much as you can. Players choose the size and tilt, and drag it wherever they like on their banner.' } };
+const CHARS = '../assets/chars/c08.webp';
+let kind = 'frame', img = null, url = '', file = null;
+const canvas = (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h });
+function give(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 20000); }
+
+function template() {
+  const k = KIND[kind], c = canvas(k.w, k.h), g = c.getContext('2d'), say = (t, x, y, s) => { g.font = `700 ${s || 26}px Figtree, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 6; g.strokeStyle = 'rgba(0,0,0,.55)'; g.strokeText(t, x, y); g.fillStyle = '#fff'; g.fillText(t, x, y); };
+  g.fillStyle = 'rgba(88,101,242,.35)'; g.fillRect(0, 0, k.w, k.h); g.strokeStyle = '#ff4fa3'; g.lineWidth = 4; g.strokeRect(2, 2, k.w - 4, k.h - 4);
+  const hole = (x, y, r) => { g.save(); g.beginPath(); g.arc(x, y, r, 0, 7); g.clip(); g.clearRect(0, 0, k.w, k.h); g.fillStyle = 'rgba(30,31,34,.55)'; g.fillRect(0, 0, k.w, k.h); g.restore(); g.beginPath(); g.arc(x, y, r, 0, 7); g.stroke(); };
+  if (kind === 'frame') { hole(240, 240, 200); say('Avatar goes here', 240, 230); say('leave see-through', 240, 262, 20); }
+  else if (kind === 'nameplate') { hole(109, 100, 73); say('Avatar', 109, 100, 24); g.fillStyle = 'rgba(30,31,34,.5)'; g.fillRect(200, 62, 330, 76); say('Name and badges', 365, 100, 26); say('Best spot for art', 770, 100, 26); }
+  else if (kind === 'banner') { g.fillStyle = 'rgba(30,31,34,.55)'; g.fillRect(0, 250, 330, 150); g.strokeRect(2, 250, 328, 148); say('The avatar covers', 165, 310, 24); say('part of this', 165, 342, 24); say('1200 x 400', 600, 200, 34); }
+  else say(`${k.w} x ${k.h}`, k.w / 2, k.h / 2, 34);
+  c.toBlob(b => give(b, `template-${kind}.png`));
+}
+
+const crop = () => { const k = KIND[kind], a = k.w / k.h, r = img.naturalWidth / img.naturalHeight; return Math.abs(r / a - 1) < .02 ? null : r > a ? 'The sides' : 'The top and bottom'; };
+const moving = () => file && (file.type === 'image/gif' || file.anim);
+/* The finished picture: right size, small file. Badges, frames and stickers fit inside, nameplates and banners fill */
+function finished() {
+  const k = KIND[kind], c = canvas(k.w, k.h), g = c.getContext('2d'), w = img.naturalWidth, h = img.naturalHeight, s = (k.clear ? Math.min : Math.max)(k.w / w, k.h / h); g.imageSmoothingQuality = 'high';
+  g.drawImage(img, (k.w - w * s) / 2, (k.h - h * s) / 2, w * s, h * s); return c;
+}
+const code = () => $('#nm').value.trim().toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 36).replace(/-$/, '');
+const ext = () => moving() ? (file.type === 'image/gif' ? 'gif' : file.type === 'image/webp' ? 'webp' : 'png') : 'webp';
+
+function draw() {
+  const k = KIND[kind], q = s => `'${s.replace(/'/g, "''")}'`, u = url ? `url("${url}")` : '';
+  $('#kinds').innerHTML = Object.entries(KIND).map(([i, x]) => `<button type="button" data-k="${i}" class="${i === kind ? 'on' : ''}" aria-pressed="${i === kind}">${x.n}</button>`).join('');
+  $('#spec').innerHTML = `<b>${k.w} x ${k.h} pixels${k.clear ? ', with a see-through background' : ''}.</b> ${k.t}`;
+  const N = [];
+  if (img) {
+    const w = img.naturalWidth, h = img.naturalHeight, cut = crop();
+    N.push([w >= k.w * .9 && h >= k.h * .9, w >= k.w * .9 && h >= k.h * .9 ? `Big enough (${w} x ${h})` : `It's small (${w} x ${h}), so it may look blurry. Try for ${k.w} x ${k.h}`]);
+    if (cut) N.push([false, k.clear ? 'It isn\'t square, so there will be empty space around it' : `${cut} will be cut off a little to fit`]);
+    if (k.clear) {
+      const g = finished().getContext('2d', { willReadFrequently: true }), at = (x, y) => g.getImageData(x, y, 1, 1).data[3], corners = [[3, 3], [k.w - 4, 3], [3, k.h - 4], [k.w - 4, k.h - 4]].every(p => at(...p) > 200);
+      N.push([!corners, corners ? 'The background isn\'t see-through. Save it as a PNG with a transparent background' : 'The background is see-through']);
+      if (kind === 'frame') { const mid = [[240, 240], [200, 200], [280, 280], [240, 320], [160, 240]].filter(p => at(...p) > 60).length; N.push([!mid, mid ? 'Something is covering the middle, so it will hide the avatar' : 'The middle is open for the avatar']); }
+    }
+    if (moving()) N.push([file.size < 1.5e6, file.size < 1.5e6 ? 'It moves! It will be kept exactly as it is' : `It moves, but it's a big file (${(file.size / 1e6).toFixed(1)} MB). Under 1.5 MB loads better`]);
+  }
+  $('#notes').innerHTML = N.map(([g, t]) => `<li class="${g ? '' : 'warn'}">${t}.</li>`).join('');
+  const av = (s) => `<span class="gav"><img src="${CHARS}" alt="" style="${s || ''}">${kind === 'frame' && u ? '<i class="fr"></i>' : ''}</span>`;
+  $('#view').innerHTML = `<div><h3>On a profile</h3><div class="card"><div class="ban">${kind === 'sticker' && u ? [[22, 34, 16, -12], [58, 45, 20, 0], [86, 62, 11, 15]].map(([x, y, s, r]) => `<img class="stk" src="${url}" alt="" style="left:${x}%;top:${y}%;width:${s}%;rotate:${r}deg">`).join('') : ''}</div><div class="who">${av()}<b>Your name</b></div></div></div>
+    <div><h3>In the member list</h3><div class="mem">${kind === 'nameplate' && u ? '<i class="np"></i>' : ''}${av()}<span>Your name</span>${kind === 'badge' && u ? `<img class="bd" src="${url}" alt="">` : ''}</div></div>
+    ${kind === 'badge' && u ? `<div><h3>In the store</h3><img src="${url}" alt="" style="width:64px;height:64px;object-fit:contain"></div>` : ''}${kind === 'frame' ? `<div><h3>On a leaderboard</h3><div class="lb">${av()}Your name</div></div>` : ''}`;
+  document.querySelectorAll('.fr').forEach(e => e.style.backgroundImage = u); const np = $('.np'); if (np) np.style.background = `linear-gradient(90deg,rgba(30,31,34,.72),rgba(30,31,34,.28) 60%,rgba(30,31,34,.05)),${u} right center/cover no-repeat`; if (kind === 'banner' && u) $('.ban').style.backgroundImage = u;
+  const id = code(), price = $('#pr').value.replace(/[, ]/g, ''), stock = $('#st').value.trim(), miss = !img ? 'Pick a picture first.' : !id ? 'Give it a name.' : !/^\d{1,9}$/.test(price) ? 'Set a price, using only numbers.' : stock && !/^[1-9]\d{0,5}$/.test(stock) ? 'How many can be sold has to be a number, or empty.' : '';
+  $('#err').textContent = miss; $('#save').disabled = $('#copy').disabled = !!miss;
+  const name = `${id || 'name'}.${ext()}`;
+  $('#where').innerHTML = `It saves as <code>${name}</code> in your Downloads. Move it into the <code>assets/store</code> folder of your GweebanGameHub folder, and keep the name.`;
+  $('#sql').value = miss ? '' : `-- Gweeban Store: add "${$('#nm').value.trim().replace(/\s+/g, ' ')}"\ninsert into public.store_items (id, kind, name, description, price, image, stock)\nvalues (${q(id)}, ${q(kind)}, ${q($('#nm').value.trim())}, ${q($('#ds').value.trim())}, ${+price}, ${q(name)}, ${stock ? +stock : 'null'});\n\nselect name, kind, price, 'IS NOW FOR SALE' as result from public.store_items where id = ${q(id)};`;
+}
+async function take(f) {
+  if (!f || !/^image\/(png|webp|gif|jpeg)$/.test(f.type)) { $('#fname').textContent = 'That file isn\'t a PNG, WebP, GIF or JPG picture.'; return; }
+  const b = new Uint8Array(await f.slice(0, 4096).arrayBuffer()), has = t => { for (let i = 0; i < b.length - 3; i++) if (b[i] === t.charCodeAt(0) && b[i + 1] === t.charCodeAt(1) && b[i + 2] === t.charCodeAt(2) && b[i + 3] === t.charCodeAt(3)) return true; return false; };
+  f.anim = (f.type === 'image/png' && has('acTL')) || (f.type === 'image/webp' && has('ANIM'));
+  const u = URL.createObjectURL(f), i = new Image(); i.onload = () => { if (url) URL.revokeObjectURL(url); url = u; img = i; file = f; $('#fname').textContent = f.name; if (!$('#nm').value) $('#nm').value = f.name.replace(/\.\w+$/, '').replace(/[-_]+/g, ' ').replace(/\b\w/g, c => c.toUpperCase()).slice(0, 40); draw(); };
+  i.onerror = () => { URL.revokeObjectURL(u); $('#fname').textContent = 'That picture couldn\'t be opened.'; }; i.src = u;
+}
+$('#kinds').onclick = e => { const x = e.target.closest('[data-k]'); if (x) { kind = x.dataset.k; draw(); $(`[data-k="${kind}"]`).focus(); } };
+$('#file').onchange = e => take(e.target.files[0]); addEventListener('dragover', e => e.preventDefault()); addEventListener('drop', e => { e.preventDefault(); take(e.dataTransfer.files[0]); });
+document.querySelectorAll('.form input').forEach(x => x.oninput = draw); $('#tpl').onclick = template;
+$('#save').onclick = () => moving() ? give(file, code() + '.' + ext()) : finished().toBlob(b => give(b, code() + '.webp'), 'image/webp', .92);
+$('#copy').onclick = async () => { const t = $('#sql'); try { await navigator.clipboard.writeText(t.value); } catch (e) { t.select(); document.execCommand('copy'); } $('#copy').textContent = 'Copied'; setTimeout(() => { $('#copy').textContent = 'Copy the script'; }, 1800); };
+draw();
+</script>
+</body>
+</html>

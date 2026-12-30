@@ -5,6 +5,7 @@
   const PLAIN = { 'WELCOME': 'Welcome to my casino.', 'PLACE YOUR BETS': 'Place your bets.', 'SPINNING': 'No more bets.', 'YOU WIN': 'You win.', 'BIG WIN': 'You win big.', 'YOU LOSE': 'You lose.',
     'SMALL WIN': 'You got some of it back.', 'BREAK EVEN': 'You broke even.', 'OUT OF COINS': "You're out of Gweebcoin.", 'NOTHING LEFT TO BET': "That's everything you've got.", "CAN'T AFFORD IT": "You can't afford that.",
     'SLOTS: WAITING': 'Pull the lever.', 'SLOTS: SPINNING': 'Here we go.', 'SLOTS: YOU WIN': 'You win.', 'THREE JOES': 'Three of me.', 'JACKPOT': 'Jackpot.', 'DELUXE: WAITING': 'Go on then.', 'FREE SPINS': 'Free spins.',
+    'STORE: WELCOME': 'Take a look around.', 'STORE: YOU BUY SOMETHING': 'Pleasure doing business.', 'STORE: EMPTY SHELVES': "Nothing yet. Come back later.",
     'BLACKJACK: WAITING': 'Sit down.', 'BLACKJACK: YOUR MOVE': 'Your move.', 'BLACKJACK: YOU CAME BACK': 'We were in the middle of a hand.', 'BLACKJACK: YOU WIN': 'You win.', 'YOU GOT BLACKJACK': 'Blackjack.', 'JOE GOT BLACKJACK': 'Blackjack. Mine.', 'YOU BUST': 'Too many.' };
   const tidy = s => s.toUpperCase().replace(/[\u2018\u2019`]/g, "'").replace(/\s+/g, ' ').trim();      // Word and phones like to swap in curly quotes
   const here = document.currentScript ? document.currentScript.src.replace(/assets\/joe\.js.*$/, '') : '';

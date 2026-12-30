@@ -195,3 +195,28 @@ Too many. Classic.
 You could have stopped. You didn't.
 Greedy. I respect it. I'm keeping the coins.
 That's a lot of cards. That's too many cards.
+
+
+[STORE: WELCOME]
+# When you open the Gweeban Store
+You touch it, you buy it.
+No refunds. Don't ask what a refund is.
+Everything's priced to sell. To you. For too much.
+Finally, a customer with taste. And coins. Mostly coins.
+Browse all you like. I'm timing you.
+
+
+[STORE: YOU BUY SOMETHING]
+# Happy Joe: he has your coins now
+Pleasure taking your coins.
+Looks great on you. I'd say that to anyone.
+All sales final. Finaler than final.
+That's going straight into the boat fund.
+You could have bet that. I'm proud of you. And a little sad.
+
+
+[STORE: EMPTY SHELVES]
+# When there's nothing for sale yet
+The truck's late. The truck's always late.
+Nothing yet. Stop licking the glass.
+Come back when I've got something to overcharge you for.

@@ -105,12 +105,12 @@ button.cd.sel{transform:translateY(-14px);box-shadow:0 0 0 3px var(--accent),0 8
 /* The table */
 #felt{background:radial-gradient(ellipse at 50% 40%,#27513e,#1c3a2d 75%);border-radius:12px;padding:10px 12px 12px;display:flex;flex-direction:column;gap:8px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.05),0 8px 24px rgba(0,0,0,.3)}
 .bar{display:flex;align-items:center;gap:10px;min-height:46px}
-.bar>img{width:42px;height:42px;object-fit:contain;flex:none}
+.bar>img,.bar>.gav>img{width:42px;height:42px;object-fit:contain;flex:none}
 .bar .nm{font-weight:700;color:var(--head);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.25}
 .bar .nm small{display:block;color:#b7cbbf;font-weight:600;font-size:13px}
 .bar .pts{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums;margin-left:auto;padding-left:8px}
 #meBar .pts{color:var(--me)}#opBar .pts{color:var(--them)}
-.bar.turn>img{filter:drop-shadow(0 0 5px #7ee2a8) drop-shadow(0 0 2px #7ee2a8)}
+.bar.turn>img,.bar.turn>.gav>img{filter:drop-shadow(0 0 5px #7ee2a8) drop-shadow(0 0 2px #7ee2a8)}
 .bar.away{opacity:.55}
 .bub{background:#111214;color:var(--head);font-weight:700;border-radius:10px;padding:5px 11px;font-size:15px;animation:pop .2s ease-out;white-space:nowrap}
 .bub.pts2{background:#f5c542;color:#1e1f22}
@@ -150,7 +150,7 @@ button.cd.sel{transform:translateY(-14px);box-shadow:0 0 0 3px var(--accent),0 8
 .cutrow div{display:flex;flex-direction:column;align-items:center;gap:8px;font-weight:700;color:var(--head)}
 /* Counting the hands */
 #show{display:flex;flex-direction:column;gap:6px;--cw:clamp(38px,calc((100vw - 90px) / 7),46px)}
-.counting #show{order:3}.counting .bar{min-height:28px}.counting .bar>img{width:28px;height:28px}.counting .bar .nm{display:flex;gap:8px;align-items:baseline}.counting .bar .pts{font-size:22px}
+.counting #show{order:3}.counting .bar{min-height:28px}.counting .bar>img,.counting .bar>.gav>img{width:28px;height:28px}.counting .bar .nm{display:flex;gap:8px;align-items:baseline}.counting .bar .pts{font-size:22px}
 .cnt{background:rgba(10,24,17,.45);border-radius:10px;padding:7px 12px 9px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 14px;align-items:center;animation:pop2 .3s ease-out}
 @keyframes pop2{from{transform:translateY(10px);opacity:0}}
 .cnt h3{grid-column:1/-1;margin:0;font-size:15px;color:var(--head)}
@@ -251,7 +251,7 @@ button.cd.sel{transform:translateY(-14px);box-shadow:0 0 0 3px var(--accent),0 8
   .chip{padding:3px 9px;font-size:13px}
   #felt{padding:8px 8px 10px}
   #count{width:48px;height:48px;font-size:21px}
-  .bar>img{width:36px;height:36px}
+  .bar>img,.bar>.gav>img{width:36px;height:36px}
   .cnt{grid-template-columns:minmax(0,1fr) auto;padding:6px 10px 8px}
   .cnt .its{grid-column:1/-1;order:3}.cnt .miss{order:4}
   .nums{grid-template-columns:repeat(10,1fr);order:3}
@@ -325,6 +325,7 @@ button.cd.sel{transform:translateY(-14px);box-shadow:0 0 0 3px var(--accent),0 8
 <script src="assets/profile.js?v=13"></script>
 <script src="assets/rooms.js?v=2"></script>
 <script src="assets/wager.js?v=1"></script>
+<script src="assets/look.js?v=1"></script>
 <script src="assets/sfx.js?v=2"></script>
 <script>
 /* ======================= CRIBBAGE RULES =============================
@@ -445,6 +446,7 @@ const SPEED = window.GWIB_SPEED || 1;            // tests turn this down to play
 const SAVE_KEY = 'gwibbage-solo';
 const $ = id => document.getElementById(id);
 const CHARS = ['c01','c02','c03','c04','c05','c06','c07','c08','c09','c10','c11','c12','c13','c14','c15','c17','c18','c19','c20','c21','c22','c23'];
+const framed = (img, pid) => window.GLook ? GLook.wrap(img, pid) : img;      // the frame they bought in the store
 const charSrc = id => 'assets/chars/' + (CHARS.includes(id) ? id : CHARS[0]) + '.webp';
 // The Gweebans on the face cards: Jacks, Queens and Kings of spades, hearts, clubs and diamonds
 const FACES = { 10: ['c08', 'c15', 'c02', 'c18'], 11: ['c22', 'c06', 'c12', 'c05'], 12: ['c20', 'c21', 'c11', 'c09'] };
@@ -892,7 +894,7 @@ function renderBars() {
     const turn = v.phase === 'peg' && !v.wait ? v.turn === i : v.phase === 'discard' ? !s.tossed : v.phase === 'cut' ? v.dealer !== i : false;
     b.className = 'bar' + (turn ? ' turn' : '') + (s.away ? ' away' : '');
     const deals = v.phase !== 'cutdeal' && v.dealer === i;
-    b.replaceChildren(el('img', { src: charSrc(s.char), alt: '' }),
+    b.replaceChildren(framed(el('img', { src: charSrc(s.char), alt: '' }), s.pid),
       el('div', { className: 'nm' }, i === v.me ? 'You' : s.name, s.away || deals ? el('small', { textContent: s.away ? 'Lost connection' : 'Dealer' }) : null));
     if (bub) b.append(el('div', { className: 'bub' + (bub.pts ? ' pts2' : ''), textContent: bub.text }));
     if (id === 'opBar' && ['discard', 'cut', 'peg'].includes(v.phase) && s.n) { const d = el('div', { className: 'backs', title: `${s.n} cards left` }); for (let k = 0; k < s.n; k++) d.append(cardEl(null)); b.append(d); }
@@ -1045,7 +1047,7 @@ function renderOverlay() {
   if (v.phase === 'lobby') {
     const copy = el('button', { className: 'sec', textContent: 'Copy invite link' });
     copy.onclick = async () => { try { await navigator.clipboard.writeText(inviteLink()); copy.textContent = 'Copied!'; } catch { copy.textContent = 'Couldn\'t copy. Share the code instead.'; } };
-    const list = el('div', { className: 'plist' }, ...v.seats.map((s, i) => el('span', {}, el('img', { src: charSrc(s.char), alt: '' }), s.name + (i === v.me ? ' (you)' : ''))));
+    const list = el('div', { className: 'plist' }, ...v.seats.map((s, i) => el('span', {}, framed(el('img', { src: charSrc(s.char), alt: '' }), s.pid), s.name + (i === v.me ? ' (you)' : ''))));
     box.append(el('h2', { textContent: 'Room code' }), el('div', { className: 'code', textContent: roomCode }), copy, list);
     if (isHost) { const b = el('button', { className: 'good', textContent: 'Start game', onclick: hostStart }); b.disabled = v.seats.length < 2; box.append(b, el('p', { className: 'note', textContent: v.seats.length < 2 ? 'Send the link or code to a friend. Gwibbage is for two players.' : 'Ready when you are.' }), el('div', { className: 'lbl', textContent: 'Counting hands' }), ...countPick()); if (window.GRooms) box.append(GRooms.picker()); box.append(GWager.panel); }
     else box.append(el('p', { className: 'note', textContent: v.auto ? 'Counting is automatic.' : 'Counting is manual, so you count your own hands.' }), el('p', { className: 'note', textContent: 'Waiting for the host to start…' }), GWager.panel);
@@ -1053,7 +1055,7 @@ function renderOverlay() {
     return;
   }
   const W = v.seats[v.winner], L = v.seats[1 - v.winner], won = v.winner === v.me, two = [v.seats[v.me], v.seats[opp()]];
-  box.append(el('h2', { className: 'gold', textContent: won ? 'You win!' : `${nmCap(v.winner)} wins!` }), el('img', { className: 'big', src: charSrc(W.char), alt: '' }));
+  box.append(el('h2', { className: 'gold', textContent: won ? 'You win!' : `${nmCap(v.winner)} wins!` }), framed(el('img', { className: 'big', src: charSrc(W.char), alt: '' }), W.pid));
   if (v.skunk) box.append(el('p', { className: 'skunk', textContent: `${v.skunk === 2 ? 'Double skunk' : 'Skunk'}! ${nmCap(1 - v.winner)} didn't make it to ${v.skunk === 2 ? 61 : 91}.` }));
   const tb = el('table'); tb.append(el('tr', {}, el('th'), ...two.map((s, i) => el('th', { textContent: i ? s.name : 'You' }))));
   for (const [n, k] of [['Pegging', 'peg'], ['Hands', 'hand'], ['Cribs', 'crib']]) tb.append(el('tr', {}, el('td', { textContent: n }), ...two.map(s => el('td', { textContent: s.tally[k] }))));

@@ -352,6 +352,7 @@ dialog .row{display:flex;justify-content:center;margin-top:12px}
 <script src="assets/profile.js?v=13"></script>
 <script src="assets/rooms.js?v=2"></script>
 <script src="assets/wager.js?v=1"></script>
+<script src="assets/look.js?v=1"></script>
 <script>
 /* ============================ RULES =================================
    Everything about the board, tiles and scoring lives here.
@@ -624,6 +625,7 @@ function ensureEnglish() {
 }
 const $ = id => document.getElementById(id);
 const CHARS = ['c01','c02','c03','c04','c05','c06','c07','c08','c09','c10','c11','c12','c13','c14','c15','c17','c18','c19','c20','c21','c22','c23'];
+const framed = (img, pid) => window.GLook ? GLook.wrap(img, pid) : img;      // the frame they bought in the store
 const charSrc = id => 'assets/chars/' + (CHARS.includes(id) ? id : CHARS[0]) + '.webp';
 const EMBEDDED = window.parent !== window;
 let myChar = localStorage.getItem('scrabbleChar') || localStorage.getItem('gwibbleChar');
@@ -1233,7 +1235,7 @@ function render() {
     const nm = el('div', { className: 'nm' });
     nm.append(`${p.name}${p.id === myId ? ' (you)' : ''}${p.id === v.hostId ? ' 👑' : ''}`);
     nm.append(el('small', { textContent: p.away ? 'disconnected' : `${p.tiles} tiles` + (p.wilds ? ` + ${p.wilds}★` : '') }));
-    d.append(el('img', { src: charSrc(p.char), alt: '' }), nm, el('span', { className: 'sc', textContent: p.score }));
+    d.append(framed(el('img', { src: charSrc(p.char), alt: '' }), p.pid), nm, el('span', { className: 'sc', textContent: p.score }));
     pl.append(d);
   }
   $('hostTools').classList.toggle('hidden', !(isHost && v.phase === 'playing'));
@@ -1282,7 +1284,7 @@ function renderOverlay() {
     const ranked = [...(v.players || [])].sort((a, b) => b.score - a.score);
     box.append(el('h2', { className: 'gold', textContent: 'Game over!', style: 'font-size:34px' }));
     if (v.results && v.results.locked) box.append(el('p', { className: 'lockmsg', textContent: '🔒 The board is locked! No Gweeban word fits anywhere.' }));
-    if (ranked[0]) box.append(el('img', { className: 'big', src: charSrc(ranked[0].char), alt: '' }));
+    if (ranked[0]) box.append(framed(el('img', { className: 'big', src: charSrc(ranked[0].char), alt: '' }), ranked[0].pid));
     box.append(GWager.panel);
     const ol = el('ol');
     const res = v.results || {}, leftById = Object.fromEntries((res.left || []).map(x => [x.id, x.left]));
@@ -1297,7 +1299,7 @@ function renderOverlay() {
       if (res.out === p.name && res.pool) bits.push(`+${res.pool} for going out`);
       else if (leftById[p.id]) bits.push(`−${leftById[p.id]} leftover tiles`);
       nm.append(el('small', { textContent: bits.join(' · ') || 'No words played' }));
-      ol.append(el('li', {}, el('img', { src: charSrc(p.char), alt: '' }), nm, el('span', { className: 'sc', textContent: p.score })));
+      ol.append(el('li', {}, framed(el('img', { src: charSrc(p.char), alt: '' }), p.pid), nm, el('span', { className: 'sc', textContent: p.score })));
     });
     box.append(ol);
     const row = el('div', { className: 'row' });
@@ -1309,7 +1311,7 @@ function renderOverlay() {
 }
 function playerChips(players) {
   const d = el('div', { className: 'plist' });
-  for (const p of players) d.append(el('span', {}, el('img', { src: charSrc(p.char), alt: '' }), p.name + (p.id === myId ? ' (you)' : '')));
+  for (const p of players) d.append(el('span', {}, framed(el('img', { src: charSrc(p.char), alt: '' }), p.pid), p.name + (p.id === myId ? ' (you)' : '')));
   return d;
 }
 function settingsSummary(s) {
