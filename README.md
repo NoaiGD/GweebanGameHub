@@ -13,7 +13,7 @@ Gweeba Avenue: the Gweeban game hub, hosted on GitHub Pages.
 - **Gwibbage**: two-player cribbage to 121 (`gwibbage.html`), against the computer or a friend. Friend games use room codes and invite links too.
 
 ## Gweeban Casino
-The casino tab. Games live in `casino/` and use Gweebcoin, a pretend currency kept in Supabase. The database decides every result and pays out.
+Opens from its card on the home page. Games live in `casino/` and use Gweebcoin, a pretend currency kept in Supabase. The database decides every result and pays out.
 - **Roulette**: `casino/roulette.html`, with Joe as the dealer.
 - **Joe's lines**: `casino/joe-lines.txt`. A plain text file with everything Joe says. Edit it in Notepad and push it.
 

@@ -9,7 +9,7 @@
 
 
 [WELCOME]
-# On the Gweeban Casino tab
+# When you walk into the casino
 Welcome to my casino. Try to lose.
 You again. Good. I need a new boat.
 The house always wins. I'm the house.
