@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Slots Deluxe · Gweeban Casino</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="table.css?v=1">
+<style>
+.wrap{max-width:1120px}
+/* The machine */
+.cab{--w:104px;--h:clamp(64px,calc((100vh - 330px) / 3),104px);position:relative;background:linear-gradient(#4b2a86,#26123f);border-radius:16px;padding:10px 12px 12px;box-shadow:inset 0 0 0 3px #d9a531,inset 0 2px 10px rgba(255,255,255,.25),0 8px 20px rgba(0,0,0,.45)}
+.sign{display:flex;align-items:center;justify-content:center;gap:10px;min-height:30px;margin-bottom:6px;font-weight:800;font-size:17px;color:#ffe08a;text-align:center;font-variant-numeric:tabular-nums}
+.glass{position:relative;display:flex;gap:4px;background:#120a1f;border-radius:9px;padding:5px;box-shadow:inset 0 0 0 2px #1d0d33}
+.reel{position:relative;width:var(--w);height:calc(var(--h) * 3);overflow:hidden;border-radius:6px;background:#2a2140}
+.strip{will-change:transform}
+.cell{height:var(--h);display:grid;place-items:center;position:relative;transition:opacity .2s}
+.cell>*{grid-area:1/1}
+.cell img,.cell>svg{width:calc(var(--h) * .8);height:calc(var(--h) * .8);max-width:92%;object-fit:contain;display:block}
+.cell::before{content:'';grid-area:1/1;width:calc(100% - 6px);height:calc(100% - 6px);border-radius:9px;background:var(--t,transparent)}
+.cell.card b{font-size:calc(var(--h) * .54);line-height:1;font-weight:800;color:var(--c);letter-spacing:-.04em}
+.cell.card::before{background:#ece8f4;width:calc(var(--h) * .7);height:calc(var(--h) * .8)}
+.tagb{align-self:end;margin-bottom:5px;z-index:1;font-style:normal;font-weight:800;font-size:clamp(10px,calc(var(--h) * .17),17px);line-height:1;padding:3px 7px;border-radius:5px;background:#1e1230;color:#ffe08a;letter-spacing:.02em}
+.cell.big{height:calc(var(--h) * 3)}.cell.big img{width:calc(var(--w) * .96);height:auto;max-width:none}.cell.big .tagb{font-size:clamp(13px,calc(var(--h) * .26),24px);margin-bottom:14px}
+.glass.shown .cell:not(.hot){opacity:.34}
+.cell.hot{animation:hot .5s ease-in-out infinite alternate;z-index:1}
+@keyframes hot{to{filter:brightness(1.22) drop-shadow(0 0 5px rgba(255,214,94,.9))}}
+#lines{position:absolute;inset:5px;width:calc(100% - 10px);height:calc(100% - 10px);pointer-events:none;overflow:visible}
+#lines path{fill:none;stroke-width:4;vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-linejoin:round}#lines path.bk{stroke:#120a1f;stroke-width:8;opacity:.7}
+.cab.free{background:linear-gradient(#b07a0c,#5c3c02)}.cab.free .sign{font-size:20px;color:#fff3c4}
+.stage{gap:22px}.joe{grid-template-columns:minmax(0,1fr);gap:12px;justify-items:center}.joe .face{height:150px}.joe img{width:130px;height:130px}.talk{width:100%}
+@media(min-width:761px){.bubble::before{display:none}}.talk .who{text-align:center}.bubble{text-align:center}#result{text-align:center;min-height:52px}
+#spin{min-width:200px}
+
+/* What it pays, in coins at the current bet */
+.info{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:10px;margin-top:10px;align-items:start}
+.box{background:var(--panel);border-radius:12px;padding:12px 14px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.box h2{margin:0 0 8px;font-size:16px;color:var(--head)}
+#pays{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.pay{display:flex;align-items:center;gap:9px;background:var(--raised);border-radius:9px;padding:6px 9px;font-size:13.5px;color:var(--soft);font-variant-numeric:tabular-nums}
+.pay .mini{--h:46px;width:46px;flex:none}.pay .mini .cell{height:46px}.pay .mini .tagb{display:none}
+.pay dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:0 8px;flex:1;line-height:1.35}.pay dd{margin:0;text-align:right;font-weight:700;color:var(--head)}
+.pay.hit{background:var(--gold);color:#4a3500}.pay.hit dd{color:#1e1f22}
+.pay.wide{grid-column:span 2;line-height:1.35}.pay.wide b{display:block;color:var(--head);font-size:14.5px}.pay.wide.hit b{color:#1e1f22}
+#map{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px 8px}
+#map div{display:grid;grid-template-columns:repeat(5,1fr);gap:2px;padding:5px;border-radius:7px;border:2px solid transparent}
+#map i{aspect-ratio:1;border-radius:50%;background:#4a4d55}#map i.on{background:#f2f3f5}
+#map div.hit{border-color:var(--c)}#map div.hit i.on{background:var(--c)}
+@media(max-width:900px){.info{grid-template-columns:minmax(0,1fr)}#map{grid-template-columns:repeat(auto-fill,minmax(58px,1fr))}}
+@media(max-width:760px){
+  .cab{--w:calc((100vw - 82px) / 5);--h:min(84px,calc(var(--w) * 1.12));margin:0 auto;padding:8px}.sign{font-size:15px}.cab.free .sign{font-size:17px}
+  .joe{grid-template-columns:84px minmax(0,1fr)}.joe .face{height:92px}.joe img{width:84px;height:84px}.bubble,.talk .who{text-align:left}#result{text-align:left;min-height:24px}
+  #spin{width:100%}#pays{grid-template-columns:repeat(2,minmax(0,1fr))}.pay{padding:5px 7px;font-size:12.5px;gap:6px}.pay .mini{--h:38px;width:38px}.pay .mini .cell{height:38px}
+}
+@media(prefers-reduced-motion:reduce){.cell.hot{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="back" href="../#casino" title="Back to the Gweeban Casino"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span>Gweeban Casino</span></a>
+    <h1 class="gold">Slots Deluxe</h1>
+    <div class="purse" id="purse"></div>
+  </header>
+  <section class="stage">
+    <div class="cab" id="cab">
+      <div class="sign" id="sign" aria-live="polite">20 lines, always on</div>
+      <div class="glass" id="glass" role="img" aria-label="Slot machine with 5 reels"><div class="reel"><div class="strip"></div></div><div class="reel"><div class="strip"></div></div><div class="reel"><div class="strip"></div></div><div class="reel"><div class="strip"></div></div><div class="reel"><div class="strip"></div></div><svg id="lines" viewBox="0 0 5 3" preserveAspectRatio="none" aria-hidden="true"></svg></div>
+    </div>
+    <div class="joe">
+      <div class="face" id="face"><img id="joe" src="../assets/chars/c01.webp" alt="Joe, the dealer"><svg class="tie" viewBox="0 0 62 26" aria-hidden="true"><path d="M3 3l24 7v6L3 23c-2-6-2-14 0-20zM59 3L35 10v6l24 7c2-6 2-14 0-20z" fill="#b8232f"/><rect x="25" y="7" width="12" height="12" rx="3" fill="#8a1a25"/></svg></div>
+      <div class="talk"><p class="who">Joe, dealer</p><div class="bubble" id="say" aria-live="polite">Go on then.</div><div id="result" aria-live="polite"></div></div>
+    </div>
+  </section>
+  <div id="gate" class="hidden"><span id="gateMsg"></span><button id="gateBtn"></button></div>
+  <section class="ctl"><div id="chips" role="group" aria-label="How much to bet"></div><div class="acts"><button id="spin">Spin</button></div></section>
+  <div class="info">
+    <section class="box"><h2 id="payHead">What each line pays</h2><div id="pays"></div></section>
+    <section class="box"><h2>The 20 lines</h2><div id="map" role="img" aria-label="The 20 lines across the reels"></div></section>
+  </div>
+  <p id="note">A line pays for 3, 4 or 5 of the same picture in a row, starting from the left. Your bet is split across all 20 lines, so bets go up in 20s. Gweebcoin is pretend money and can't be bought or cashed out.</p>
+</div>
+<script src="../assets/profile.js?v=13"></script>
+<script src="../assets/casino.js?v=2"></script>
+<script src="../assets/joe.js?v=3"></script>
+<script src="table.js?v=2"></script>
+<script>
+/* ================= The pictures =================
+   In the same order as gweeban-deluxe-setup.sql. pay: 3, 4 and 5 in a row, in twentieths of the bet. Only for show here: the database does the paying.
+   n is roughly how often each one shows up while the reels blur past. */
+const SYM = [
+  { name: 'Gweebcoin', coin: 1, t: 'linear-gradient(#5b3fa0,#3a2470)', n: 2 }, { name: 'wild Joe', c: 'c01', tag: 'WILD', t: 'radial-gradient(#fff3c4,#f5c542 55%,#b8860b)', n: 3 },
+  { name: 'Green Man', c: 'c07', t: 'linear-gradient(#8fd6b2,#2f8f62)', pay: [100, 500, 2500], n: 1 }, { name: 'red Joe', c: 'c21', t: 'linear-gradient(#ffd0c4,#e08a72)', pay: [80, 300, 1500], n: 1 },
+  { name: 'cool Joe', c: 'c08', t: 'linear-gradient(#a9d3ff,#4a86c9)', pay: [60, 200, 800], n: 2 }, { name: 'spiky guy', c: 'c14', t: 'linear-gradient(#ffe6a8,#d9a94e)', pay: [50, 150, 600], n: 2 },
+  { name: 'laptop Joe', c: 'c04', t: '#4a3d70', pay: [40, 120, 300], n: 3 }, { name: 'kissy Joe', c: 'c09', t: '#4a3d70', pay: [35, 100, 300], n: 3 }, { name: 'sad Joe', c: 'c23', t: '#4a3d70', pay: [30, 90, 250], n: 3 },
+  { name: 'Ace', card: 'A', k: '#c22734', pay: [20, 60, 150], n: 4 }, { name: 'King', card: 'K', k: '#5b2ea6', pay: [20, 50, 150], n: 4 }, { name: 'Queen', card: 'Q', k: '#b0288a', pay: [15, 40, 125], n: 5 }, { name: 'Jack', card: 'J', k: '#1f6fb5', pay: [15, 40, 125], n: 5 },
+  { name: '10', card: '10', k: '#1b7f49', pay: [10, 30, 100], n: 6 }, { name: '9', card: '9', k: '#9a5a08', pay: [10, 30, 100], n: 6 }];
+const SCATTER = { 3: [40, 8], 4: [200, 12], 5: [1000, 20] };
+/* The row each line crosses on each reel, top row 0 */
+const LINES = ['11111', '00000', '22222', '01210', '21012', '10101', '12121', '01010', '21212', '10001', '12221', '22122', '00100', '21112', '01110', '02020', '20202', '11011', '11211', '22022'].map(s => [...s].map(Number));
+const hue = i => `hsl(${(i * 137) % 360} 90% 66%)`;
+
+const BAG = SYM.flatMap((s, i) => Array(s.n).fill(i)), any = () => BAG[Math.floor(Math.random() * BAG.length)];
+function cell(i, big) {
+  const s = SYM[i], d = el('div', { className: 'cell' + (s.card ? ' card' : '') + (big ? ' big' : '') }); if (s.t) d.style.setProperty('--t', s.t); if (s.k) d.style.setProperty('--c', s.k);
+  d.innerHTML = (s.card ? `<b>${s.card}</b>` : s.coin ? GCoin.ICON : `<img src="../assets/chars/${s.c}.webp" alt="">`) + (s.tag ? `<em class="tagb">${s.tag}</em>` : '');
+  return d;
+}
+for (const s of SYM) if (s.c) new Image().src = `../assets/chars/${s.c}.webp`;
+const strips = [...document.querySelectorAll('.strip')], glass = $('glass');
+let showing = [[2, 9, 6], [11, 1, 4], [3, 0, 12], [8, 1, 5], [10, 7, 2]];
+const cells = (c, free) => free && c[0] === 1 && c[1] === 1 && c[2] === 1 ? [cell(1, true)] : c.map(i => cell(i));       // a Joe filling the reel is one big picture
+const settle = (k, free) => { strips[k].style.transition = 'none'; strips[k].style.transform = 'none'; strips[k].replaceChildren(...cells(showing[k], free)); };
+
+/* ================= Showing a result ================= */
+let cycle = 0, hurry = false;
+const nap = ms => new Promise(r => { const end = Date.now() + ms * SPEED, t = () => hurry || Date.now() >= end ? r() : setTimeout(t, Math.min(60, end - Date.now())); t(); });
+function clear() {
+  clearInterval(cycle); glass.classList.remove('shown'); $('lines').replaceChildren();
+  document.querySelectorAll('.cell.hot,.pay.hit,#map .hit').forEach(x => x.classList.remove('hot', 'hit'));
+}
+/* Roll the reels to a result that's already decided. If two coins have landed, the reels after that drag on. */
+function roll(g, free) {
+  clear(); let coins = 0;
+  return Promise.all([0, 1, 2, 3, 4].map(k => new Promise(done => {
+    const next = g.slice(k * 3, k * 3 + 3), tease = coins >= 2 ? (k - 1) : 0; if (next.includes(0)) coins++;
+    const len = 12 + k * 6 + tease * 5, ms = hurry ? 0 : (calm ? 200 : (free ? 520 : 760) + k * (free ? 190 : 300) + tease * 420) * SPEED, s = strips[k];
+    if (!ms) { showing[k] = next; settle(k, free); return done(); }
+    s.style.transition = 'none'; const old = [...s.children]; s.replaceChildren(...cells(next, free), ...Array.from({ length: len }, () => cell(any())), ...old);
+    s.style.transform = `translateY(calc(var(--h) * ${-(len + 3)}))`; void s.offsetHeight;
+    s.style.transition = `transform ${ms}ms cubic-bezier(.22,.62,.28,1)`; s.style.transform = 'translateY(0)';
+    setTimeout(() => { showing[k] = next; settle(k, free); done(); }, ms + 30);          // a timer, so it finishes even in a background tab
+  })));
+}
+const at = (r, row) => strips[r].children.length === 1 ? strips[r].children[0] : strips[r].children[row];
+function light(wins, coins) {                                     // wins: [line, picture, how many, twentieths]
+  clear(); if (!wins.length && !coins) return;
+  glass.classList.add('shown'); const NS = 'http://www.w3.org/2000/svg';
+  for (const [l, s, n] of wins) {
+    const d = LINES[l].map((row, r) => `${r ? 'L' : 'M'}${r + .5} ${row + .5}`).join('');
+    for (const c of ['bk', '']) { const p = document.createElementNS(NS, 'path'); p.setAttribute('d', d); if (c) p.setAttribute('class', c); else p.style.stroke = hue(l); $('lines').append(p); }
+    for (let r = 0; r < n; r++) at(r, LINES[l][r]).classList.add('hot');
+    const m = $('map').children[l]; m.classList.add('hit'); document.querySelector(`.pay[data-s="${s}"]`)?.classList.add('hit');
+  }
+  if (coins) { for (let r = 0; r < 5; r++) showing[r].forEach((x, row) => { if (x === 0) at(r, row).classList.add('hot'); }); document.querySelector('.pay[data-s="0"]').classList.add('hit'); }
+}
+const lineText = ([l, s, n, u], bet) => `Line ${l + 1}: ${n} ${SYM[s].name}${n > 1 && !SYM[s].card ? 's' : ''}, ${GCoin.fmt(u * bet / 20)} coins`;
+/* After the round, go through the winning lines one at a time */
+function tour(s, bet) {
+  const list = s.w.slice().sort((a, b) => b[3] - a[3]), scat = s.s ? 1 : 0; light(s.w, scat); if (list.length + scat < 2) { if (list[0]) $('sign').textContent = lineText(list[0], bet); else if (scat) $('sign').textContent = `${s.c} Gweebcoins: ${GCoin.fmt(s.s * bet / 20)} coins`; return; }
+  let i = -1; $('sign').textContent = `${list.length} winning line${list.length === 1 ? '' : 's'}`;
+  if (!calm) cycle = setInterval(() => { const keep = cycle; i = (i + 1) % (list.length + 1); cycle = 0; if (i === list.length) { light(s.w, scat); $('sign').textContent = `${list.length} winning line${list.length === 1 ? '' : 's'}`; } else { light([list[i]], 0); $('sign').textContent = lineText(list[i], bet); } cycle = keep; }, 1500 * SPEED);
+}
+
+/* ================= Playing ================= */
+let spinning = false, onTable = 0, inFree = false;
+const staked = () => onTable, purse = () => frozen != null ? frozen : GCoin.coins;
+const canPlay = () => GCoin.state === 'ready' && !spinning;
+const betNow = () => GCoin.coins < 20 ? 0 : Math.max(20, Math.floor(GCoin.coins * (chip === 'all' ? 100 : chip) / 100 / 20) * 20);       // one coin or more on each of the 20 lines
+let paidFor = -1;
+function paint() {
+  const ok = canPlay(), b = spinning ? onTable : betNow();
+  $('spin').disabled = !(ok && b) && !inFree;
+  $('spin').textContent = inFree ? (hurry ? 'Skipping…' : 'Skip to the end') : spinning ? 'Spinning…' : !b && ok ? 'You need 20 coins' : `Spin ${chip === 'all' ? 'it all' : chip + '%'}` + (ok ? ` (${GCoin.fmt(b)})` : '');
+  document.querySelectorAll('#chips button').forEach(x => { const on = x.dataset.v === '' + chip; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); x.disabled = spinning; });
+  const p = b || 20; if (p !== paidFor) { paidFor = p; payTable(p); }
+  drawPurse();
+}
+async function spin() {
+  if (inFree) { hurry = true; return paint(); }
+  const bet = betNow(); if (!canPlay() || !bet) return;
+  spinning = true; onTable = bet; frozen = GCoin.coins - bet; joe('spin', 'slotspin'); $('result').textContent = ''; $('result').className = ''; clear(); $('sign').textContent = 'Good luck. You need it.';
+  if (glass.getBoundingClientRect().top < 0) scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' });
+  paint();
+  const stop = () => { spinning = inFree = hurry = false; onTable = 0; frozen = null; $('cab').classList.remove('free'); };
+  let r; try { r = await GCoin.play('casino_deluxe', { p_bet: bet }); } catch (e) { stop(); joe('idle', 'deluxeidle'); $('say').textContent = e.message; $('sign').textContent = '20 lines, always on'; paint(); return; }
+  const S = r.spins, coins = u => GCoin.fmt(u * bet / 20); await roll(S[0].g, false);
+  if (S.length > 1) {
+    light(S[0].w, 1); joe('rage', 'freespins'); $('sign').textContent = `${S[0].c} Gweebcoins! ${SCATTER[S[0].c][1]} free spins`; let sum = S[0].u; $('result').innerHTML = `Won so far: ${GCoin.ICON} ${coins(sum)}`; inFree = true; paint(); await nap(2000);
+    $('cab').classList.add('free');
+    for (let i = 1; i < S.length; i++) {
+      const s = S[i]; $('sign').textContent = `Free spin ${i} of ${i + s.left - s.more}`; await roll(s.g, true); sum += s.u;
+      $('result').innerHTML = `Won so far: ${GCoin.ICON} ${coins(sum)}`;
+      if (s.more) $('sign').textContent = `${s.c} more Gweebcoins! ${s.more} extra spins`;
+      if (s.u) { light(s.w, s.s ? 1 : 0); await nap(s.more ? 1700 : 1000); } else await nap(280);
+    }
+    stop(); GCoin.take(r); finish(r, S[S.length - 1], bet); $('sign').textContent = `${S.length - 1} free spins won ${coins(sum - S[0].u)} coins`;
+  } else { stop(); GCoin.take(r); finish(r, S[0], bet); }
+  paint();
+}
+function finish(r, s, bet) {
+  const net = r.back - bet, R = $('result'); R.innerHTML = net > 0 ? `You won ${coin(net)}` : net < 0 ? (r.back ? `You got ${coin(r.back)} back` : `You lost ${coin(-net)}`) : 'You got your bet back'; R.className = net > 0 ? 'win' : net < 0 ? 'lose' : '';
+  if (r.spins.length === 1) { if (s.u) tour(s, bet); else $('sign').textContent = '20 lines, always on'; } else light(s.w, s.s ? 1 : 0);
+  glass.setAttribute('aria-label', 'Slot machine. ' + [0, 1, 2].map(row => ['Top', 'Middle', 'Bottom'][row] + ' row: ' + showing.map(c => SYM[c[row]].name).join(', ')).join('. '));
+  if (net > 0) { const big = net >= bet * 10 || net >= 5000, five = s.w.some(w => w[1] < 6 && w[2] === 5); joe(big || five ? 'rage' : 'mad', big || five ? 'rage' : 'slotwin'); rain(net >= bet * 50 ? 160 : big ? 70 : 14); }
+  else if (net < 0) joe('smug', r.coins < 20 ? 'broke' : r.back ? 'small' : 'smug'); else joe('even');
+}
+
+/* ================= The pay table ================= */
+function payTable(bet) {
+  const hits = [...document.querySelectorAll('.pay.hit')].map(x => x.dataset.s), n = u => GCoin.fmt(u * bet / 20), P = $('pays'); P.replaceChildren(); $('payHead').textContent = `What each line pays on a bet of ${GCoin.fmt(bet)}`;
+  const row = (i, body, wide) => { const m = el('div', { className: 'mini' }, cell(i)), d = el('div', { className: 'pay' + (wide ? ' wide' : '') }, m); d.dataset.s = i; d.insertAdjacentHTML('beforeend', body); if (hits.includes('' + i)) d.classList.add('hit'); P.append(d); };
+  row(1, '<div><b>Wild Joe</b>Counts as any picture except the coin. In free spins he fills the whole reel.</div>', true);
+  row(0, `<div><b>3 or more coins, anywhere</b>${[3, 4, 5].map(k => `${k}: ${SCATTER[k][1]} free spins and ${n(SCATTER[k][0])}`).join('<br>')}</div>`, true);
+  SYM.forEach((s, i) => { if (s.pay) row(i, `<dl aria-label="${s.name}">${[5, 4, 3].map(k => `<dt>${k}</dt><dd>${n(s.pay[k - 3])}</dd>`).join('')}</dl>`); });
+}
+LINES.forEach((L, i) => { const d = el('div', { title: 'Line ' + (i + 1) }); d.style.setProperty('--c', hue(i)); for (let row = 0; row < 3; row++) for (let r = 0; r < 5; r++) d.append(el('i', { className: L[r] === row ? 'on' : '' })); $('map').append(d); });
+
+/* ================= Start ================= */
+[0, 1, 2, 3, 4].forEach(k => settle(k)); buildChips(paint);
+$('spin').onclick = spin;
+addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && !/^(BUTTON|A)$/.test(e.target.tagName) && !e.repeat) { e.preventDefault(); spin(); } });
+GCoin.onChange(() => { gate(); if (!spinning) paint(); });
+gate(); paint(); GCoin.load();
+JoeSays.ready.then(() => { if (!spinning) joe('idle', 'deluxeidle'); });
+</script>
+</body>
+</html>

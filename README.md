@@ -16,6 +16,8 @@ Gweeba Avenue: the Gweeban game hub, hosted on GitHub Pages.
 Opens from its card on the home page. Games live in `casino/` and use Gweebcoin, a pretend currency kept in Supabase. The database decides every result and pays out.
 - **Roulette**: `casino/roulette.html`, with Joe as the dealer.
 - **Slots**: `casino/slots.html`. The odds and payouts are in the database function `casino_slots`.
+- **Slots Deluxe**: `casino/deluxe.html`. The reels, odds and payouts are in the database function `casino_deluxe`.
+- **Coins from other games**: the database function `casino_bonus` works them out from each player's saved stats. Nothing in the games themselves.
 - **Shared by every table**: `casino/table.css` and `casino/table.js` (Joe, the wallet, percent chips).
 - **Joe's lines**: `casino/joe-lines.txt`. A plain text file with everything Joe says. Edit it in Notepad and push it.
 
@@ -29,7 +31,7 @@ gwabble.html      Gwabble
 gwibbage.html     Gwibbage
 devlog.html       the dev log (what's new)
 privacy.html      privacy & credits
-casino/           casino games (roulette, slots)
+casino/           casino games (roulette, slots, slots deluxe)
 assets/joe.js     reads Joe's lines
 assets/casino.js  the Gweebcoin wallet, shared by every casino game
 assets/sfx.js      sound effect switch, volume and player (no sounds in it yet)

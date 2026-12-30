@@ -19,7 +19,7 @@ const JOE = {
 const FEET = new Set(['c02', 'c05', 'c08', 'c10']);       // full-body pictures: a bow tie would end up under his shoes
 let faceNow = 'c01';
 const SAYS = { idle: 'PLACE YOUR BETS', spin: 'SPINNING', mad: 'YOU WIN', rage: 'BIG WIN', smug: 'YOU LOSE', small: 'SMALL WIN', even: 'BREAK EVEN', broke: 'OUT OF COINS', nomore: 'NOTHING LEFT TO BET', poor: "CAN'T AFFORD IT",
-  slotidle: 'SLOTS: WAITING', slotspin: 'SLOTS: SPINNING', slotwin: 'SLOTS: YOU WIN', threejoes: 'THREE JOES', jackpot: 'JACKPOT' };
+  slotidle: 'SLOTS: WAITING', slotspin: 'SLOTS: SPINNING', slotwin: 'SLOTS: YOU WIN', threejoes: 'THREE JOES', jackpot: 'JACKPOT', deluxeidle: 'DELUXE: WAITING', freespins: 'FREE SPINS' };
 const say = k => { $('say').textContent = JoeSays(SAYS[k]); };
 for (const id of new Set(Object.values(JOE).flat())) new Image().src = `../assets/chars/${id}.webp`;
 function joe(mood, lines = mood) {
