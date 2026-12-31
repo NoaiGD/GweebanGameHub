@@ -70,7 +70,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="../assets/profile.js?v=13"></script>
 <script src="../assets/casino.js?v=3"></script>
-<script src="../assets/look.js?v=4"></script>
+<script src="../assets/look.js?v=5"></script>
 <script>
 /* The shrines. The database (gweeban-shrines-setup.sql) decides every roll, knows what everyone has, and only tells
    this page about shrines you've unlocked. Each shrine's head is two files in assets/shrines/: its shape (.json) and its picture (.jpg).
@@ -85,7 +85,8 @@ let SH = [], look = {}, cur = 0, busy = false, speed = 1, held = null, ready = f
 const me = () => window.GP && GP.me(), who = () => (me() || {}).name || 'Your name', AV = () => { const a = (me() || {}).avatar; return /^c\d\d$/.test(a || '') ? a : 'c01'; };
 const has = (n, id, v) => SH[n].own.has(id + '/' + v), kinds = (n = cur) => SH[n].items.filter(i => has(n, i[0], 0)).length, label = id => id === SH[cur].special ? '4th Dimensional' : (SH[cur].items.find(i => i[0] === id) || [0, id])[1], purse = () => held != null ? held : GCoin.coins;
 /* Take in what the database says, keeping the 3D parts already built */
-function take(m) { look = m.look || {}; m.shrines.forEach((s, n) => { const o = SH[n] || (SH[n] = {}); Object.assign(o, s); if (s.open) { o.own = new Set(s.own); o.opts = s.opts || {}; } }); }
+let wip = null;   // a change that's still waiting to be sent. It beats whatever the server says.
+function take(m) { look = m.look || {}; m.shrines.forEach((s, n) => { const o = SH[n] || (SH[n] = {}); Object.assign(o, s); if (s.open) { o.own = new Set(s.own); o.opts = s.opts || {}; } }); if (wip) wip.s.opts[wip.item] = wip.o; }
 const wearing = kind => { const k = look[kind]; if (!k) return null; const s = SH.find(x => x.id === k.shrine); return { c: k.item, v: k.v, o: s && k.v >= 3 ? s.opts[k.item] : null }; };
 const pic = (px, k, f = AV()) => `<span class="pic" style="width:${px}px;height:${px}px"><img src="../assets/chars/${f}.webp" alt="">${N.edge('ring', k)}</span>`;
 function say(text, btn, f) { const e = $('#say'); e.hidden = !text; e.textContent = text || ''; if (btn) { const b = document.createElement('button'); b.type = 'button'; b.textContent = btn; b.onclick = f; e.append(b); } }
@@ -206,11 +207,11 @@ function book() {
 }
 /* Tell the database. The page changes right away and changes back if it didn't work */
 async function send(fn, body) { const k = ++tell; msg('Saving…'); let r, err; try { r = await GP.rpc(fn, body); if (!r || !r.ok) err = (r && r.error || 'That didn\'t save') + '.'; } catch (e) { err = 'That didn\'t save. Check your connection and try again.'; } if (k !== tell) return !err; if (err) { await refresh(); msg(err, true); } else { take(r); msg('Saved.'); } if (me()) GLook.dress(me().id, Object.fromEntries(['name', 'ring', 'font', 'box', 'plate'].map(x => [x, wearing(x)]).filter(x => x[1]))); if (!$('#book').hidden && !(document.activeElement && /^(SELECT|INPUT)$/.test(document.activeElement.tagName))) book(); return !err; }
-const flushStyle = () => { if (styleT) { clearTimeout(styleT); styleT = 0; const k = look[set], s = k && SH.find(x => x.id === k.shrine); if (s) return send('shrine_style', { p_shrine: s.id, p_item: k.item, p_opts: s.opts[k.item] }); } };
+const flushStyle = () => { if (styleT) { clearTimeout(styleT); styleT = 0; wip = null; const k = look[set], s = k && SH.find(x => x.id === k.shrine); if (s) return send('shrine_style', { p_shrine: s.id, p_item: k.item, p_opts: s.opts[k.item] }); } };
 async function wear(s, id, v) { await flushStyle(); look[s.kind] = { shrine: s.id, item: id, v }; if (!$('#book').hidden) book(); return send('shrine_wear', { p_kind: s.kind, p_shrine: s.id, p_item: id, p_v: v }); }
 $('#pal').onclick = e => { const b = e.target.closest('[data-c]'); if (!b) return; const { c, v } = b.dataset; wear(SH.find(x => x.open && x.kind === set), c, +v); const y = $(`#pal [data-c="${c}"][data-v="${v}"]`); if (y) y.focus({ preventScroll: true }); $('#book').scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); };
 $('#none').onclick = async () => { await flushStyle(); delete look[set]; book(); send('shrine_wear', { p_kind: set, p_shrine: null, p_item: null, p_v: null }); };
-const change = e => { const k = look[set], s = SH.find(x => x.id === k.shrine); s.opts[k.item] = { ...N.fix(set, k.v, s.opts[k.item]), [e.target.dataset.k]: e.target.type === 'checkbox' ? (e.target.checked ? 'yes' : 'no') : e.target.value }; msg('Saving…'); clearTimeout(styleT); styleT = setTimeout(flushStyle, 500); };
+const change = e => { const k = look[set], s = SH.find(x => x.id === k.shrine); s.opts[k.item] = { ...N.fix(set, k.v, s.opts[k.item]), [e.target.dataset.k]: e.target.type === 'checkbox' ? (e.target.checked ? 'yes' : 'no') : e.target.value }; wip = { s, item: k.item, o: s.opts[k.item] }; msg('Saving…'); clearTimeout(styleT); styleT = setTimeout(flushStyle, 500); };
 $('#opts').onchange = e => { const id = e.target.id; change(e); book(); const y = $('#' + id); if (y) y.focus(); };
 $('#opts').oninput = e => { if (e.target.type === 'color' || e.target.type === 'range') { change(e); preview(); } };      // live while they drag around in the color picker, or a slider
 $('#tabs').onclick = async e => { const b = e.target.closest('[data-s]'); if (!b) return; await flushStyle(); set = b.dataset.s; msg(''); book(); $(`#tabs [data-s=${set}]`).focus({ preventScroll: true }); };

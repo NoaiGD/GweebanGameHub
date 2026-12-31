@@ -544,7 +544,7 @@ body.pfopen{overflow:hidden}
 <script src="assets/sfx.js?v=2"></script>
 <script src="assets/casino.js?v=3"></script>
 <script src="assets/joe.js?v=5"></script>
-<script src="assets/look.js?v=4"></script>
+<script src="assets/look.js?v=5"></script>
 <script>
 /* ================== YOUR CONTENT GOES HERE ==================
    rarity = % of players you expect to give that answer (lower = rarer).
@@ -1350,7 +1350,7 @@ const foundIn=(f,n)=>{const p=P[n-1];if(!p||p.any)return 0;const ok=new Set(p.e.
 const pct=(a,b)=>b?Math.floor(a/b*100):0;
 const MODE_TAG={dlc:'DLC',wong:'Wong Pack',pick:'Single prompt'};const N=()=>GAME.order.length;const DLCKEY='gweebillion-dlc';const dlcOpen=()=>{try{return localStorage.getItem(DLCKEY)==='1'}catch(e){return false}};const unlockDlc=()=>{try{localStorage.setItem(DLCKEY,'1')}catch(e){}S.dlcSession=true;gpT('gweebillion',{set:{dlc_unlocked:true}})};const WONGKEY='gweebillion-wong';const wongOpen=()=>{try{return localStorage.getItem(WONGKEY)==='1'}catch(e){return false}};const wongOk=()=>wongOpen()||!!S.wongSession;const unlockWong=()=>{try{localStorage.setItem(WONGKEY,'1')}catch(e){}S.wongSession=true;gpT('gweebillion',{set:{wong_unlocked:true}})};
 
-const APPS={gweeble:['gweeble.html','Gweeble'],wongdle:['wongdle.html','sWongdle'],gwibble:['gwibble/index.html','Gwibble'],gwabble:['gwabble.html','Gwabble'],gwibbage:['gwibbage.html','Gwibbage'],roulette:['casino/roulette.html','Roulette'],blackjack:['casino/blackjack.html','Blackjack'],slots:['casino/slots.html','Slots'],deluxe:['casino/deluxe.html','Slots Deluxe'],mine:['casino/mine.html','The Mine'],shrine:['casino/shrine.html?v=6','The shrines'],looks:['casino/shrine.html?v=6','Your looks']};const CASINO=new Set(['roulette','blackjack','slots','deluxe','mine','shrine']);/* games that live in the casino tab */let curApp=null;
+const APPS={gweeble:['gweeble.html','Gweeble'],wongdle:['wongdle.html','sWongdle'],gwibble:['gwibble/index.html','Gwibble'],gwabble:['gwabble.html','Gwabble'],gwibbage:['gwibbage.html','Gwibbage'],roulette:['casino/roulette.html','Roulette'],blackjack:['casino/blackjack.html','Blackjack'],slots:['casino/slots.html','Slots'],deluxe:['casino/deluxe.html','Slots Deluxe'],mine:['casino/mine.html','The Mine'],shrine:['casino/shrine.html?v=7','The shrines'],looks:['casino/shrine.html?v=7','Your looks']};const CASINO=new Set(['roulette','blackjack','slots','deluxe','mine','shrine']);/* games that live in the casino tab */let curApp=null;
 function openApp(name,extra){gpT('hub',{add:{['opens.'+name]:1}});const w=$('#gwFrame');let f=w.querySelector('iframe[data-app="'+name+'"]');if(!f){f=document.createElement('iframe');f.src=APPS[name][0]+(extra||'');f.title=APPS[name][1];f.dataset.app=name;w.appendChild(f)}w.querySelectorAll('iframe').forEach(x=>x.style.display=x===f?'':'none');curApp=name;musicSwap();w.hidden=false;document.body.classList.add('ingweeble');document.body.classList.toggle('inwongdle',name==='wongdle');if(name==='wongdle'){musicDuck(true);try{f.contentWindow.postMessage('wongdle-show','*')}catch(e){}}document.documentElement.style.overflow='hidden';try{location.hash=name}catch(e){}setTimeout(()=>{try{f.focus();f.contentWindow.focus()}catch(e){}},50)}
 /* Your looks, from the profile page, Settings or the Shop. then: what to open again afterward */
 let lkBack={};function openLooks(then,set){lkBack={app:curApp,then};if(curApp==='wongdle')try{$('#gwFrame').querySelector('iframe[data-app="wongdle"]').contentWindow.postMessage('wongdle-hide','*')}catch(e){}openApp('looks','#looks'+(set?'/'+set:''))}
@@ -1690,7 +1690,7 @@ function shrineMove(b){const row=b.querySelector('#shRow'),L=b.querySelector('#s
 /* Rolling happens right here in the row. casino/shrine.html sits on top of it, see-through and invisible until someone rolls. Then it takes the picture's place */
 let shBusy=false,shErr='',shHold=null,shT=0;
 const shSpot=o=>{const a=o.querySelector('.shone.on img').getBoundingClientRect(),b=o.querySelector('.shgo').getBoundingClientRect();return{x:a.left-b.left,y:a.top-b.top,w:a.width,h:a.height}};
-function shFrame(){const o=document.querySelector('.shr');if(!o||o.querySelector('.shgo')||!(GPok()&&GP.me()))return;const f=document.createElement('iframe');f.className='shgo';f.title='Rolling at the shrine';f.tabIndex=-1;f.src='casino/shrine.html?v=6#inline';o.append(f)}
+function shFrame(){const o=document.querySelector('.shr');if(!o||o.querySelector('.shgo')||!(GPok()&&GP.me()))return;const f=document.createElement('iframe');f.className='shgo';f.title='Rolling at the shrine';f.tabIndex=-1;f.src='casino/shrine.html?v=7#inline';o.append(f)}
 async function shPlay(roll){if(shBusy)return;const o=document.querySelector('.shr');if(!o)return;shFrame();const f=o.querySelector('.shgo'),[id,n]=roll.split('/'),api=()=>{try{return f.contentWindow.shrine}catch(e){return null}};
  shBusy=true;shErr='';o.classList.add('going');for(let i=0;i<100&&!(api()&&api().ready);i++)await new Promise(r=>setTimeout(r,80));
  if(!o.isConnected)return;if(!(api()&&api().ready)){shBusy=false;o.classList.remove('going');openApp('shrine','#'+roll);return}
