@@ -7,18 +7,18 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;600;700;800&family=Lilita+One&display=swap">
 <style>
-*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#12303a;color:#fff;font:600 16px/1.4 Figtree,system-ui,sans-serif;-webkit-user-select:none;user-select:none}
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#050302;color:#fff;font:600 16px/1.4 Figtree,system-ui,sans-serif;-webkit-user-select:none;user-select:none}
 button{font:inherit;color:#fff;border:0;cursor:pointer;touch-action:manipulation}button:focus-visible,summary:focus-visible{outline:3px solid #7fe3ff;outline-offset:2px}
 canvas#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
-.o{font-family:'Lilita One',Figtree,sans-serif;font-weight:400;paint-order:stroke;-webkit-text-stroke:5px #0b1a20;letter-spacing:.02em}
+.o{font-family:'Lilita One',Figtree,sans-serif;font-weight:400;paint-order:stroke;-webkit-text-stroke:5px #120a05;letter-spacing:.02em}
 .gc{width:1em;height:1em;vertical-align:-.12em}
 #bar{position:fixed;left:0;right:0;top:0;padding:10px 16px;display:flex;justify-content:space-between;gap:12px;font-size:28px;pointer-events:none}#bar span{display:flex;align-items:center;gap:8px}#bar .r{font-size:20px}
 #coins.hit{animation:hit .35s}@keyframes hit{40%{transform:scale(1.35);color:#ffe27a}}
-body.fp canvas#c{cursor:none}#cross{position:fixed;left:50%;top:50%;width:26px;height:26px;margin:-13px;border:3px solid #fff;border-radius:50%;box-shadow:0 0 0 2px #0b1a20,inset 0 0 0 2px #0b1a20;opacity:0;pointer-events:none}body.fp #cross{opacity:.9}#cross.on{border-color:#ffd84a}
+#vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 55%,transparent 38%,rgba(0,0,0,.55) 78%,rgba(0,0,0,.85) 100%)}body.fp canvas#c{cursor:none}#cross{position:fixed;left:50%;top:50%;width:26px;height:26px;margin:-13px;border:3px solid #fff;border-radius:50%;box-shadow:0 0 0 2px #120a05,inset 0 0 0 2px #120a05;opacity:0;pointer-events:none}body.fp #cross{opacity:.9}#cross.on{border-color:#ffd84a}
 #left{position:fixed;left:50%;top:12px;transform:translateX(-50%);font-size:20px;pointer-events:none}#arrow{position:fixed;left:50%;top:50%;opacity:0;transition:opacity .3s;pointer-events:none}#arrow svg{display:block}#arrow.on{opacity:1}
 #tip{position:fixed;left:50%;top:20%;line-height:1.35;transform:translateX(-50%);width:max-content;max-width:90vw;text-align:center;font-size:24px;pointer-events:none;transition:opacity .5s}#tip.off{opacity:0}
-#openU{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);background:#33c463;border:3px solid #0b1a20;border-radius:16px;padding:8px 26px 10px;font-size:26px;box-shadow:inset 0 4px 0 #7be59d}#openU:active{transform:translateX(-50%) translateY(2px)}
-#openU i{position:absolute;right:-8px;top:-10px;min-width:26px;height:26px;border-radius:13px;background:#ed4245;border:3px solid #0b1a20;font:800 14px/20px Figtree,sans-serif;-webkit-text-stroke:0;text-align:center}#openU i[hidden]{display:none}
+#openU{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);background:#33c463;border:3px solid #120a05;border-radius:16px;padding:8px 26px 10px;font-size:26px;box-shadow:inset 0 4px 0 #7be59d}#openU:active{transform:translateX(-50%) translateY(2px)}
+#openU i{position:absolute;right:-8px;top:-10px;min-width:26px;height:26px;border-radius:13px;background:#ed4245;border:3px solid #120a05;font:800 14px/20px Figtree,sans-serif;-webkit-text-stroke:0;text-align:center}#openU i[hidden]{display:none}
 .plus{position:fixed;left:0;top:0;font-size:44px;color:#ffd84a;pointer-events:none;animation:up 1.1s ease-out forwards}@keyframes up{0%{opacity:0;margin-top:14px}15%{opacity:1}70%{opacity:1}100%{opacity:0;margin-top:-70px}}
 #pan{position:fixed;right:0;top:0;bottom:0;width:min(390px,100%);background:#2b2d31;color:#dbdee1;padding:14px 14px 24px;overflow-y:auto;z-index:3}#pan[hidden]{display:none}
 #pan h2{margin:0;font-size:22px;color:#f2f3f5}.hd{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:4px}.hd button{background:#4e5058;border-radius:8px;min-height:40px;padding:6px 14px}
@@ -31,16 +31,17 @@ body.fp canvas#c{cursor:none}#cross{position:fixed;left:50%;top:50%;width:26px;h
 #net{position:fixed;left:50%;top:44px;transform:translateX(-50%);background:#1e1f22;border-radius:8px;padding:4px 12px;font-size:14px}#net[hidden]{display:none}.st{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 12px}.st div{background:#1e1f22;border-radius:10px;padding:8px 10px}.st dt{font-size:12.5px;color:#a3a9b2}.st dd{margin:0;font-weight:700;color:#f2f3f5;font-variant-numeric:tabular-nums}#bad{color:#ff9a9a;margin:0 0 8px;font-size:14px}#bad:empty{display:none}
 /* inside the hub the music player sits in the bottom left corner */
 .inhub #openU{bottom:max(18px,env(safe-area-inset-bottom))}@media(max-width:700px){.inhub #openU{bottom:78px}.inhub #pan{padding-bottom:90px}}
-#wait{position:fixed;inset:0;display:grid;place-items:center;background:#12303a}
+#wait{position:fixed;inset:0;display:grid;place-items:center;background:#050302}
 @media(prefers-reduced-motion:reduce){.plus,#coins.hit{animation-duration:.01s}.plus{animation:none}}
 </style>
 </head>
 <body>
 <canvas id="c" tabindex="0" aria-label="The mine. Move the mouse, drag, or use the arrow keys to look around. Click a rock, or press Space, to hit it with your pickaxe."></canvas>
+<div id="vig"></div>
 <div id="bar" class="o"><span><svg class="gc"><use href="#coin"/></svg><b id="coins" style="font-weight:400">0</b></span><span class="r"><span id="far"></span></span></div>
 <div id="cross" aria-hidden="true"></div><div id="left" class="o"></div>
 <div id="tip" class="o"></div>
-<div id="arrow" aria-hidden="true"><svg viewBox="0 0 40 40" width="64" height="64"><path d="M12 5l17 15-17 15z" fill="#ffd84a" stroke="#0b1a20" stroke-width="4" stroke-linejoin="round"/></svg></div>
+<div id="arrow" aria-hidden="true"><svg viewBox="0 0 40 40" width="64" height="64"><path d="M12 5l17 15-17 15z" fill="#ffd84a" stroke="#120a05" stroke-width="4" stroke-linejoin="round"/></svg></div>
 <button type="button" id="back" class="o">Back</button>
 <div id="esc" class="o">Esc frees your mouse</div>
 <div id="free" role="status" hidden>Your mouse is free.<br>Click the cave to keep mining.</div>
@@ -50,7 +51,7 @@ body.fp canvas#c{cursor:none}#cross{position:fixed;left:50%;top:50%;width:26px;h
 <div id="live" role="status" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></div>
 <div id="net" role="status" hidden>Reconnecting…</div>
 <div id="wait">Loading…</div>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#0b1a20"/><circle cx="12" cy="12" r="9.4" fill="#f5c542"/><path d="M15.6 9.4a4.2 4.2 0 1 0 .5 3.8h-3.5" fill="none" stroke="#7a5200" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#120a05"/><circle cx="12" cy="12" r="9.4" fill="#f5c542"/><path d="M15.6 9.4a4.2 4.2 0 1 0 .5 3.8h-3.5" fill="none" stroke="#7a5200" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol></svg>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="../assets/profile.js?v=13"></script>
 <script src="../assets/casino.js?v=3"></script>
@@ -97,10 +98,10 @@ const perHour = () => { const n = val('rocks'), t = n * ((HEALTH / val('pick') +
 
 if (!T || !window.GP || !window.GCoin) $('#wait').textContent = 'The mine couldn\'t load. Check your connection and refresh.'; else {
 /* ---------- Scene ---------- */
-const GLOW = 0x49a9cc, S = new T.Scene(); S.background = new T.Color(GLOW); S.fog = new T.Fog(GLOW, 7, 47);
+const GLOW = 0x050302, S = new T.Scene(); S.background = new T.Color(GLOW); S.fog = new T.Fog(GLOW, 3, 25);
 const R = new T.WebGLRenderer({ canvas: $('#c'), antialias: true }), cam = new T.PerspectiveCamera(60, 1, .05, 80); R.setPixelRatio(Math.min(2, devicePixelRatio || 1)); R.outputEncoding = T.sRGBEncoding; S.add(cam);
-S.add(new T.HemisphereLight(0x7fd0dc, 0x12282a, .56)); const sun = new T.DirectionalLight(0x8fdcf5, .5); sun.position.set(-.3, .5, -1); S.add(sun, sun.target);
-const lamp = new T.PointLight(0xffdca8, .95, 15, 1.4); lamp.position.set(.6, .7, .2); cam.add(lamp);
+S.add(new T.HemisphereLight(0x8a5a2c, 0x140a04, .1)); const sun = new T.DirectionalLight(0xff9a3c, .03); sun.position.set(-.3, .5, -1); S.add(sun, sun.target);
+const lamp = new T.PointLight(0xffa448, 2.3, 14, 1.75); lamp.position.set(-.55, -.35, -.2); cam.add(lamp);
 const hash = (a, b = 0, c = 0) => { let h = Math.imul(a | 0, 374761393) ^ Math.imul(b | 0, 668265263) ^ Math.imul(c | 0, 1274126177); h = Math.imul(h ^ h >>> 13, 1103515245); return ((h ^ h >>> 16) >>> 0) / 4294967296; };
 const mat = new T.MeshLambertMaterial({ vertexColors: true }), C3 = new T.Color();
 /* Flat-shaded shape from a list of triangles, one color for each */
@@ -115,18 +116,28 @@ function wall(r, j) {                                       // a corner of the c
   return [PX(s) + x, PY(s) + y, -s + (hash(r, k, 9) - .5) * .9];
 }
 function rockTris(seed, r, x, y, z, sx, sy, sz, cols, out) { const g = new T.IcosahedronGeometry(1, r).attributes.position, q = []; for (let i = 0; i < g.count; i++) { const a = [g.getX(i), g.getY(i), g.getZ(i)], h = 1 + (hash(Math.round(a[0] * 50) + seed * 977, Math.round(a[1] * 50), Math.round(a[2] * 50)) - .5) * .42; q.push([x + a[0] * h * sx, y + a[1] * h * sy, z + a[2] * h * sz]); } for (let i = 0; i < q.length; i += 3) out.push([q[i], q[i + 1], q[i + 2], cols[Math.floor(hash(seed, i, 3) * cols.length)]]); return out; }
-const STONE = ['#66888a', '#739799', '#5b7c7f', '#80a4a4'], DARK = ['#2f4a4c', '#36545a', '#294244'], MOSS = ['#24504a', '#2b5a4c', '#21464a', '#33664f'];
+const STONE = ['#a8a29a', '#b8b1a6', '#968f86', '#c4bdb2'], DARK = ['#2b2220', '#332824', '#241c1a'], MOSS = ['#4d3b29', '#57432d', '#433323', '#5f4a32'], WOOD = ['#5a3c24', '#4d331f', '#66452a', '#40291a'], IRON = ['#4a3a32', '#3e302a'];
+/* A squared-off log from a to b. u is which way its wide side faces */
+function beam(a, b, w, d, u, cols, seed, out) {
+  const A = new T.Vector3(...a), B = new T.Vector3(...b), n = B.clone().sub(A).normalize(), U = new T.Vector3(...u), R2 = new T.Vector3().crossVectors(n, U).normalize(), Q = new T.Vector3().crossVectors(R2, n), c = (P, i, e) => { const k = 1 + (hash(seed, i, e) - .5) * .3; return P.clone().addScaledVector(R2, (i === 0 || i === 3 ? -1 : 1) * w * k).addScaledVector(Q, (i < 2 ? -1 : 1) * d * k).toArray(); }, a4 = [0, 1, 2, 3].map(i => c(A, i, 1)), b4 = [0, 1, 2, 3].map(i => c(B, i, 2)), col = i => cols[Math.floor(hash(seed, i, 6) * cols.length)];
+  for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; out.push([a4[i], a4[j], b4[i], col(i)], [a4[j], b4[j], b4[i], col(i + 4)]); } out.push([a4[0], a4[2], a4[1], cols[0]], [a4[0], a4[3], a4[2], cols[0]], [b4[0], b4[1], b4[2], cols[0]], [b4[0], b4[2], b4[3], cols[0]]);
+}
 function cave(c) {
   const t = [], a = c * LONG; for (let r = a; r < a + LONG; r++) for (let j = 0; j < SIDES; j++) { const A = wall(r, j), B = wall(r, j + 1), D = wall(r + 1, j), E = wall(r + 1, j + 1), fl = j >= SIDES - 5, pal = fl ? MOSS : j < 1 || j === SIDES - 6 ? (hash(r, j, 4) < .5 ? MOSS : DARK) : hash(r, j, 5) < .12 ? MOSS : DARK; t.push([A, B, D, pal[Math.floor(hash(r, j, 1) * pal.length)]], [B, E, D, pal[Math.floor(hash(r, j, 2) * pal.length)]]); }
   for (let i = 0; i < 4; i++) { const s0 = (a + hash(c, i, 20) * LONG) * RING, s = Math.floor(s0 / 8) * 8 + 1.2 + (s0 % 8 + 8) % 8 / 8 * 1.6, side = hash(c, i, 21) < .5 ? -1 : 1, z = .45 + hash(c, i, 22) * .75; rockTris(c * 31 + i, 1, PX(s) + side * (3 + hash(c, i, 23) * .5), PY(s) + z * .25, -s, z, z * .8, z, hash(c, i, 24) < .3 ? MOSS : DARK, t); }      // boulders along the walls
-  for (let i = 0; i < 7; i++) { const s = (a + hash(c, i, 30) * LONG) * RING, x = PX(s) + (hash(c, i, 31) - .5) * 3.6, y = PY(s) + 3.9, l = .5 + hash(c, i, 32) * 1.1, w = .05 + hash(c, i, 33) * .05, b = x + (hash(c, i, 34) - .5) * .5; for (let k = 0; k < 3; k++) { const p = u => [x + Math.cos(u * 2.09) * w, y, -s + Math.sin(u * 2.09) * w]; t.push([p(k), p(k + 1), [b, y - l, -s], '#1d2f2c']); } }      // roots hanging down
-  for (let i = 0; i < 16; i++) { const s = (a + hash(c, i, 40) * LONG) * RING, side = hash(c, i, 41) < .5 ? -1 : 1, x = PX(s) + side * (1.5 + hash(c, i, 42) * 1.4), y = PY(s) - .05, h = .18 + hash(c, i, 43) * .24; for (let k = 0; k < 3; k++) { const q = x + (k - 1) * .09; t.push([[q - .05, y, -s], [q + .05, y, -s], [q + (k - 1) * .08, y + h, -s + .04], '#46806a'], [[q + .05, y, -s], [q - .05, y, -s], [q + (k - 1) * .08, y + h, -s + .04], '#3b7060']); } }      // grass
+  for (let i = 0; i < 7; i++) { const s = (a + hash(c, i, 30) * LONG) * RING, x = PX(s) + (hash(c, i, 31) - .5) * 3.6, y = PY(s) + 3.9, l = .5 + hash(c, i, 32) * 1.1, w = .05 + hash(c, i, 33) * .05, b = x + (hash(c, i, 34) - .5) * .5; for (let k = 0; k < 3; k++) { const p = u => [x + Math.cos(u * 2.09) * w, y, -s + Math.sin(u * 2.09) * w]; t.push([p(k), p(k + 1), [b, y - l, -s], '#1a110a']); } }      // roots hanging down
+  for (let i = 0; i < 16; i++) { const s = (a + hash(c, i, 40) * LONG) * RING, side = hash(c, i, 41) < .5 ? -1 : 1, x = PX(s) + side * (1.5 + hash(c, i, 42) * 1.4), y = PY(s) - .05, h = .18 + hash(c, i, 43) * .24; for (let k = 0; k < 3; k++) { const q = x + (k - 1) * .09; t.push([[q - .05, y, -s], [q + .05, y, -s], [q + (k - 1) * .08, y + h, -s + .04], '#5c4a26'], [[q + .05, y, -s], [q - .05, y, -s], [q + (k - 1) * .08, y + h, -s + .04], '#4e3e20']); } }      // grass
+  for (let i = 0; i < LONG * RING / 4; i++) {                // timber frames every 4 steps, each a little crooked
+    const s = a * RING + i * 4 + 1.6, id = Math.round(s * 10), x = PX(s), y = PY(s), h = q => (hash(id, q, 70) - .5), top = 2.75 + h(1) * .3, L2 = [x - 2.35 + h(2) * .3, y - .2, -s + h(3) * .3], L3 = [x - 1.85 + h(4) * .25, y + top + h(5) * .15, -s], R0 = [x + 2.35 + h(6) * .3, y - .2, -s + h(7) * .3], R3 = [x + 1.85 + h(8) * .25, y + top + h(9) * .15, -s];
+    beam(L2, L3, .14, .15, [0, 0, 1], WOOD, id, t); beam(R0, R3, .14, .15, [0, 0, 1], WOOD, id + 1, t); beam([L3[0] - .4, L3[1] + .13, -s], [R3[0] + .4, R3[1] + .13, -s], .16, .15, [0, 0, 1], WOOD, id + 2, t);
+  }
+  for (let i = 0; i < LONG * RING; i++) { const s = a * RING + i, y = PY(s) + .1, h = hash(c, i, 80) - .5; beam([PX(s) - .72 + h * .1, y, -s + h * .12], [PX(s) + .72 + h * .1, y, -s - h * .12], .05, .1, [0, 0, 1], WOOD, c * 97 + i, t); for (const e of [-.46, .46]) beam([PX(s) + e, y + .09, -s], [PX(s + 1) + e, PY(s + 1) + .19, -s - 1], .035, .045, [0, 1, 0], IRON, c * 53 + i, t); }      // the tracks
   const m = new T.Mesh(shape(t), mat); S.add(m); return m;
 }
 function dig(s) { const c = Math.floor(s / RING / LONG); for (let i = c - 4; i <= c + 4; i++) if (!caves.has(i)) caves.set(i, cave(i)); caves.forEach((m, i) => { if (i < c - 4 || i > c + 4) { S.remove(m); m.geometry.dispose(); caves.delete(i); } }); }
 mat.side = T.DoubleSide;
 /* Little lights drifting in the air */
-const MN = 70, mp = new Float32Array(MN * 3), dot = (() => { const c = document.createElement('canvas'); c.width = c.height = 32; const g = c.getContext('2d'), f = g.createRadialGradient(16, 16, 1, 16, 16, 15); f.addColorStop(0, '#fff'); f.addColorStop(.35, 'rgba(255,255,255,.9)'); f.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = f; g.fillRect(0, 0, 32, 32); return new T.CanvasTexture(c); })(), motes = new T.Points(new T.BufferGeometry(), new T.PointsMaterial({ color: 0xc9f1ff, map: dot, depthWrite: false, size: .085, transparent: true, opacity: .85, fog: false })); for (let i = 0; i < MN; i++) mp.set([(hash(i, 1) - .5) * 5, hash(i, 2) * 3.4, -hash(i, 3) * 20], i * 3); motes.geometry.setAttribute('position', new T.BufferAttribute(mp, 3)); motes.frustumCulled = false; S.add(motes);
+const MN = 70, mp = new Float32Array(MN * 3), dot = (() => { const c = document.createElement('canvas'); c.width = c.height = 32; const g = c.getContext('2d'), f = g.createRadialGradient(16, 16, 1, 16, 16, 15); f.addColorStop(0, '#fff'); f.addColorStop(.35, 'rgba(255,255,255,.9)'); f.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = f; g.fillRect(0, 0, 32, 32); return new T.CanvasTexture(c); })(), motes = new T.Points(new T.BufferGeometry(), new T.PointsMaterial({ color: 0xffb765, map: dot, depthWrite: false, size: .05, transparent: true, opacity: .5, fog: false })); for (let i = 0; i < MN; i++) mp.set([(hash(i, 1) - .5) * 5, hash(i, 2) * 3.4, -hash(i, 3) * 20], i * 3); motes.geometry.setAttribute('position', new T.BufferAttribute(mp, 3)); motes.frustumCulled = false; S.add(motes);
 
 /* ---------- Rocks to break ---------- */
 const STEP = 8, BACK = 3.5, stops = new Map();             // a stop every STEP along the cave. You stand BACK from its rocks
@@ -136,8 +147,20 @@ function place(n) {                                        // where the rocks on
   l.forEach((k, i) => { const q = Math.floor(i / per), c = q === rows - 1 ? N - q * per : per, gap = Math.min(1.45, w / per), s = n * STEP + q * 1.35 + (hash(n, i, 51) - .5) * .4; k.position.set(PX(s) + (i % per - (c - 1) / 2 + (q % 2 ? .3 : 0)) * gap + (hash(n, i, 52) - .5) * .5, PY(s) + k.R * .42 + .02, -s); });
 }
 /* Half stuck in the walls and ceiling, around where you stand: beside you, above you and sometimes a little behind */
+/* Would a timber frame hide a rock at this spot from where you stand? Frames are at 1.6, 5.6, 9.6 and so on (see cave) */
+function behind(ex, ey, s0, x, y, s, R) {
+  for (let f = Math.floor((Math.min(s0, s) - 1.6) / 4) * 4 + 1.6; f <= Math.max(s0, s) + .3; f += 4) { const u = (f - s0) / (s - s0); if (!(u > .05 && u < 1.12)) continue; const X = Math.abs(ex + (x - ex) * u - PX(f)), Y = ey + (y - ey) * u - PY(f), room = .2 + R * u * .4; if (Y < 3.1 + room && Math.abs(X - 2.32 + .17 * Math.max(0, Y)) < room || X < 2.3 + room && Math.abs(Y - 2.88) < room) return true; }
+  return false;
+}
 function embed(n, k, i, used) {
-  const s0 = n * STEP - BACK; for (let t = 0; t < 40; t++) { const q = Math.round((s0 - 1.2 + hash(n, i, 60 + t) * 5.4) / RING), j = Math.floor(hash(n, i, 110 + t) * (SIDES - 5)); if (used.some(u => Math.abs(u[0] - q) < 2 && Math.abs(u[1] - j) < 2) && t < 34) continue; used.push([q, j]); const A = [wall(q, j), wall(q, j + 1), wall(q + 1, j), wall(q + 1, j + 1)], c = [0, 1, 2].map(a => (A[0][a] + A[1][a] + A[2][a] + A[3][a]) / 4), s = (q + .5) * RING, V = new T.Vector3(PX(s) - c[0], PY(s) + 1.5 - c[1], 0).normalize(); k.position.set(c[0], c[1], c[2]).addScaledVector(V, k.R * -.12); return; }
+  const s0 = n * STEP - BACK, ex = PX(s0), ey = PY(s0) + 1.62, face = Math.atan2(ex - PX(s0 + 7) * .7 - PX(s0 + 3) * .3, 6); let best = null;
+  for (let t = 0; t < 90; t++) {
+    const q = Math.round((s0 - 1.2 + hash(n, i, 60 + t) * 5.4) / RING), j = Math.floor(hash(n, i, 160 + t) * (SIDES - 5)), A = [wall(q, j), wall(q, j + 1), wall(q + 1, j), wall(q + 1, j + 1)], c = [0, 1, 2].map(a => (A[0][a] + A[1][a] + A[2][a] + A[3][a]) / 4), s = (q + .5) * RING;
+    // how far you'd have to turn and tilt your head for this spot. Straight overhead or far behind you doesn't count as reachable
+    const x = c[0] - ex, y = c[1] - ey, z = c[2] + s0, up = Math.atan2(y, Math.hypot(x, z)), side = Math.abs(Math.atan2(-x, -z) - face), bad = Math.max(0, up - 1.05) + Math.max(0, side - 2) + (used.some(u => Math.abs(u[0] - q) < 2 && Math.abs(u[1] - j) < 2) ? (used.some(u => u[0] === q && u[1] === j) ? .4 : .01) : 0) + (behind(ex, ey, s0, c[0], c[1], -c[2], k.R) ? .3 : 0);
+    if (!best || bad < best.bad) best = { bad, q, j, c, s }; if (!bad) break;
+  }
+  used.push([best.q, best.j]); const c = best.c; k.position.set(c[0], c[1], c[2]).addScaledVector(new T.Vector3(PX(best.s) - c[0], PY(best.s) + 1.5 - c[1], 0).normalize(), k.R * -.12);
 }
 function stop(n) {
   const st = { rocks: [], left: 0 }, N = some(val('rocks')), ground = Math.max(1, Math.round(N * .34)), used = []; for (let i = 0; i < N; i++) { const k = new T.Mesh(shape(rockTris(n * 13 + i + 500, 1, 0, 0, 0, 1, .86, 1, STONE, [])), mat); k.R = .5 + hash(n, i, 50) * .18; k.scale.setScalar(k.R); k.rotation.y = hash(n, i, 53) * 6; k.hp = HEALTH * (.85 + Math.random() * .3); k.full = k.hp; k.shake = 0; k.wall = i >= ground; if (k.wall) embed(n, k, i, used); S.add(k); st.rocks.push(k); } st.left = N; stops.set(n, st); place(n);
@@ -147,7 +170,7 @@ function ahead() { for (let i = at; i <= at + 5; i++) if (!stops.has(i)) stop(i)
 /* Knock a real dent in a rock where it was hit */
 function dent(k, p, deep) { const g = k.geometry, a = g.attributes.position, d = k.worldToLocal(p.clone()).normalize(); for (let i = 0; i < a.count; i++) { const v = new T.Vector3(a.getX(i), a.getY(i), a.getZ(i)), u = v.clone().normalize().dot(d); if (u > .62) v.multiplyScalar(1 - deep * (u - .62) / .38); a.setXYZ(i, v.x, v.y, v.z); } a.needsUpdate = true; g.computeVertexNormals(); }
 /* Chips of stone */
-const CN = 150, chips = new T.InstancedMesh(new T.TetrahedronGeometry(1), new T.MeshLambertMaterial({ color: 0x6a8f90 }), CN), bits = Array.from({ length: CN }, () => ({ t: 0, p: new T.Vector3(), v: new T.Vector3(), r: new T.Euler(), s: 0, f: 0 })), D = new T.Object3D(); let bi = 0; chips.frustumCulled = false; S.add(chips);
+const CN = 150, chips = new T.InstancedMesh(new T.TetrahedronGeometry(1), new T.MeshLambertMaterial({ color: 0xa39c92 }), CN), bits = Array.from({ length: CN }, () => ({ t: 0, p: new T.Vector3(), v: new T.Vector3(), r: new T.Euler(), s: 0, f: 0 })), D = new T.Object3D(); let bi = 0; chips.frustumCulled = false; S.add(chips);
 function burst(p, n, pow, size, floor) { for (let i = 0; i < n; i++) { const b = bits[bi = (bi + 1) % CN]; b.t = .7 + Math.random() * .5 + Math.max(0, p.y - floor) * .12; b.p.copy(p); b.v.set((Math.random() - .5) * pow, Math.random() * pow * .8 + .6, (Math.random() - .3) * pow * .7); b.r.set(Math.random() * 6, Math.random() * 6, 0); b.s = size * (.5 + Math.random()); b.f = floor; } }
 
 /* ---------- The pickaxe. It changes color every 8 levels ---------- */
@@ -170,10 +193,11 @@ function aim(x, y) {
 }
 /* Looking around. A mouse turns your head as it moves, a finger drags, and the arrow keys or WASD work too */
 const HARD = matchMedia('(pointer:coarse)').matches, keys = new Set(); let lx = 0, ly = 0, tx = 0, ty = 0, dragX = 0, dragY = 0, quiet = 0;
-const clampLook = () => { tx = Math.max(-2.5, Math.min(2.5, tx)); ty = Math.max(-.75, Math.min(1.2, ty)); };
+const UPMAX = 1.7, clampLook = () => { tx = Math.max(-2.5, Math.min(2.5, tx)); ty = Math.max(-.75, Math.min(UPMAX, ty)); };
 /* Esc gives the mouse back: the arrow shows again and your head stays still until you click the cave */
 let free = false; const loose = on => { free = on; document.body.classList.toggle('free', on); $('#free').hidden = !on; if (on) { held = false; keys.clear(); mouse(false); } };
-function gaze(e) { if (free) return; tx = -(e.clientX / innerWidth * 2 - 1) * 2.5; ty = Math.max(-.75, (1 - e.clientY / innerHeight * 2) * 1.15); mouse(true); }
+function gaze(e) { if (free) return; // you're turned all the way before the pointer gets to the edge, where buttons and the browser's own controls are
+  const unit = v => Math.max(-1, Math.min(1, v)), a = unit((1 - e.clientX / innerWidth * 2) / .88), b = unit((1 - e.clientY / innerHeight * 2) / .8); tx = a * 2.5; ty = Math.max(-.75, b > 0 ? b * .92 + (UPMAX - .92) * b ** 3 : b * .92); mouse(true); }
 const mouse = on => { document.body.classList.toggle('fp', on); };      // with a mouse or the keyboard you hit whatever is under the crosshair. A finger hits where it taps
 let mx = innerWidth / 2, my = innerHeight / 2; const mid = () => { const o = $('#pan').hidden ? [0, 0] : innerWidth > 640 ? [195, 0] : [0, innerHeight * .31]; mx = innerWidth / 2 - o[0]; my = innerHeight / 2 - o[1]; };
 function hit(auto) {
@@ -204,7 +228,7 @@ const ease = t => t < .5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2, eye = 1.62;
 const EU = new T.Euler(0, 0, 0, 'YXZ');
 function turn(dt) {
   const k = d => keys.has('Arrow' + d) || keys.has({ Left: 'KeyA', Right: 'KeyD', Up: 'KeyW', Down: 'KeyS' }[d]) ? 1 : 0; if (keys.size) { tx += (k('Left') - k('Right')) * dt * 2.1; ty += (k('Up') - k('Down')) * dt * 1.5; clampLook(); }
-  const f = 1 - Math.exp(-dt * 13); lx += (tx - lx) * f; ly += (ty - ly) * f; EU.setFromQuaternion(cam.quaternion); EU.y += lx; EU.x = Math.max(-1.3, Math.min(1.3, EU.x + ly)); EU.z = 0; cam.quaternion.setFromEuler(EU); cam.updateMatrixWorld();
+  const f = 1 - Math.exp(-dt * 13); lx += (tx - lx) * f; ly += (ty - ly) * f; EU.setFromQuaternion(cam.quaternion); EU.y += lx; EU.x = Math.max(-1.3, Math.min(1.45, EU.x + ly)); EU.z = 0; cam.quaternion.setFromEuler(EU); cam.updateMatrixWorld();
   // lost? After a few quiet seconds an arrow points toward the closest rock that's off the screen
   quiet = walkT >= 0 ? 0 : quiet + dt; const st = stops.get(at), l = M && st && walkT < 0 ? st.rocks.filter(r => r.hp > 0) : []; let best = null, seen = false; l.forEach(r => { V.copy(r.position); cam.worldToLocal(V); const h = Math.tan(cam.fov * Math.PI / 360), on = V.z < 0 && Math.abs(V.y / -V.z) < h * .92 && Math.abs(V.x / -V.z) < h * cam.aspect * .92; if (on) seen = true; const a = V.angleTo(FWD); if (!best || a < best[0]) best = [a, Math.atan2(V.y, V.x)]; });
   const A = $('#arrow'), show = best && !seen && quiet > 3; A.classList.toggle('on', !!show); if (show) { const q = Math.min(innerWidth, innerHeight) * .34; A.style.transform = `translate(-50%,-50%) translate(${Math.cos(best[1]) * q}px,${-Math.sin(best[1]) * q}px) rotate(${-best[1]}rad)`; }
@@ -215,7 +239,7 @@ const FWD = new T.Vector3(0, 0, -1);
 function step(dt) {
   now += dt;
   if (walkT >= 0) { walkT += dt / val('walk'); const k = Math.min(1, walkT); pos = from + (at * STEP - BACK - from) * ease(k); if (k >= 1) { walkT = -1; if (M) mineStops++; } dig(pos); $('#far').textContent = far(gone() + (k >= 1 ? 0 : ease(k))); } else if (held && val('hold')) hit(true);
-  const bob = walkT >= 0 && !calm ? Math.sin(walkT * Math.PI * 5) * .045 * Math.sin(Math.PI * Math.min(1, walkT)) : 0; cam.position.set(PX(pos), PY(pos) + eye + bob, -pos); cam.lookAt(PX(pos + 7) * .7 + PX(pos + 3) * .3, PY(pos + 7) + eye - (cam.aspect < .8 ? 1.75 : 1.6), -(pos + 6)); turn(dt); sun.target.position.copy(cam.position); sun.position.set(cam.position.x - 2, cam.position.y + 4, cam.position.z - 9);
+  const bob = walkT >= 0 && !calm ? Math.sin(walkT * Math.PI * 5) * .045 * Math.sin(Math.PI * Math.min(1, walkT)) : 0; cam.position.set(PX(pos), PY(pos) + eye + bob, -pos); cam.lookAt(PX(pos + 7) * .7 + PX(pos + 3) * .3, PY(pos + 7) + eye - (cam.aspect < .8 ? 1.75 : 1.6), -(pos + 6)); turn(dt); sun.target.position.copy(cam.position); sun.position.set(cam.position.x - 2, cam.position.y + 4, cam.position.z + 6); lamp.intensity = 2.3 * (calm ? 1 : .94 + .05 * Math.sin(now * 7.3) + .04 * Math.sin(now * 12.7 + 1) + .03 * Math.sin(now * 2.1));
   const st = stops.get(at); if (st) st.rocks.forEach(k => { if (k.shake > 0) { k.shake -= dt; const q = Math.max(0, k.shake) / .16; k.rotation.z = calm ? 0 : Math.sin(q * 20) * .07 * q; k.scale.setScalar(k.R * (1 - .07 * q)); } });
   swing = Math.min(1, swing + dt / .17); const w = swing < .35 ? swing / .35 : 1 - (swing - .35) / .65, side = Math.min(1, cam.aspect); pick.position.set(.74 * side - (side < .8 ? .13 : 0) + (aimX * .75 * side - .5 * side) * w, -.56 + (aimY * .4 + .34) * w, -1.12 - .55 * w); pick.rotation.set(-.35 - 1.15 * w, -.5 + .3 * w, -.32 + .35 * w); if (walkT >= 0) pick.position.y += bob * .8;
   bits.forEach((b, i) => { if (b.t > 0) { b.t -= dt; b.v.y -= 9.5 * dt; b.p.addScaledVector(b.v, dt); if (b.p.y < b.f) { b.p.y = b.f; b.v.y *= -.35; b.v.x *= .6; b.v.z *= .6; } b.r.x += b.v.x * dt * 3; b.r.y += dt * 4; D.position.copy(b.p); D.rotation.copy(b.r); D.scale.setScalar(b.s * Math.min(1, Math.max(0, b.t) * 4)); } else D.scale.setScalar(0); D.updateMatrix(); chips.setMatrixAt(i, D.matrix); }); chips.instanceMatrix.needsUpdate = true;
