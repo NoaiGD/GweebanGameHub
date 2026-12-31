@@ -63,7 +63,7 @@ const EMBEDDED = window.parent !== window; document.documentElement.classList.to
 const $ = s => document.querySelector(s), T = window.THREE, calm = matchMedia('(prefers-reduced-motion:reduce)').matches, fmt = n => Math.floor(n + 1e-9).toLocaleString('en-US');
 
 /* ---------- The numbers. They come from the mine_settings table ---------- */
-let SET = { gain: .03, first_cost: 20, grow: 1.25, damage: 10, hold: 2, walk: 2.8, rocks: 3, luck: 1, finds: 1, idle: 20 };
+let SET = { gain: .05, first_cost: 20, grow: 1.25, damage: 10, hold: 2, walk: 2.8, rocks: 3, luck: 1, finds: 1, idle: 20 };
 const CLICKS = 8, HEALTH = 100, two = v => v.toFixed(2), one = v => v.toFixed(1);
 const UP = [
   { id: 'pick', name: 'Better pickaxe', base: 'damage', say: v => `${two(v)} damage a hit. Rocks have about ${HEALTH}` },
@@ -76,7 +76,7 @@ const UP = [
 ];
 const cost = id => Math.round(SET.first_cost * SET.grow ** (L[id] || 0)), some = v => Math.floor(v) + (Math.random() < v % 1 ? 1 : 0);      // 3.2 means 3, and sometimes 4
 let L = {}; UP.forEach(u => { L[u.id] = 0; });
-const val = (id, up = 0) => { const u = UP.find(x => x.id === id), m = (1 + SET.gain) ** (L[id] + up), v = u.down ? SET[u.base] / m : SET[u.base] * m; return id === 'hold' ? Math.min(CLICKS, v) : id === 'luck' ? Math.min(100, v) : v; };
+const val = (id, up = 0) => { const u = UP.find(x => x.id === id), m = (1 + (id === 'idle' && SET.idle_gain || SET.gain)) ** (L[id] + up), v = u.down ? SET[u.base] / m : SET[u.base] * m; return id === 'hold' ? Math.min(CLICKS, v) : id === 'luck' ? Math.min(100, v) : v; };
 const topped = id => id === 'hold' && val('hold') >= CLICKS || id === 'luck' && val('luck') >= 100;
 
 /* ---------- Talking to the database ---------- */
