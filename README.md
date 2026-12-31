@@ -21,6 +21,7 @@ Opens from its card on the home page. Games live in `casino/` and use Gweebcoin,
 - **Graphs**: drawn in `index.html` (`drawEarn`). The database decides who can see whose, and keeps each player's Hide my graphs setting.
 - **Coins from other games**: the database function `casino_bonus` works them out from each player's saved stats. Answers that pay 10 are listed in the `casino_rare_answers` table. Nothing in the games themselves.
 - **Tabs**: Games, Shop, Leaderboards and Graphs, all in `index.html` (`CASTABS`).
+- **The Mine**: `casino/mine.html`. The database decides what's in every rock, checks that nobody digs faster than a person could, and sells the upgrades. Change starting numbers, prices and odds in the one row of the `mine_settings` table (`gain` is how much each level adds, `grow` is how much more each level costs). Each player's levels, rocks and distance are in `mine_players`.
 - **Shrines**: the row at the top of the Shop is in `index.html` (`shrineRow`). Rolling, the 3D heads and Your looks are in `casino/shrine.html`. Prices, odds, what's in each shrine and who has what are in the database (`shrines`, `shrine_items`, `shrine_owned`, `shrine_looks`). You can change prices and odds in the `shrines` table in Supabase. Each shrine also has one 4th Dimensional (`4d` in `shrine_items`), which its owner designs from scratch.
 - **Name colors, avatar borders and fonts**: drawn by `assets/look.js`, everywhere a name or avatar shows up. The font files are in `assets/fonts/`. The online list borders are put away for now: tick `active` on the `borders` row in the `shrines` table to bring them back.
 - **Shop**: in `index.html` (`renderStore`). Items, prices and who owns what are in the database (`store_items`, `store_owned`, `store_looks`), and their pictures are in `assets/store/`.
@@ -38,7 +39,7 @@ gwabble.html      Gwabble
 gwibbage.html     Gwibbage
 devlog.html       the dev log (what's new)
 privacy.html      privacy & credits
-casino/           casino games (roulette, blackjack, slots, slots deluxe)
+casino/           casino games (the mine, roulette, blackjack, slots, slots deluxe)
 assets/look.js    frames, nameplates, banners and stickers people wear (home page and multiplayer games)
 assets/store/     pictures for things sold in the shop
 assets/fonts/     fonts from the shrines (all free to use: SIL Open Font License or Apache License)
@@ -59,3 +60,6 @@ assets/           images, plus all the music (assets/music), shared by every gam
 1. Put changed files in the repo folder: `Documents\GitHub\GweebanGameHub`.
 2. In GitHub Desktop, click **Commit to main**, then **Push origin**.
 3. The site updates within a few minutes. Press Ctrl+Shift+R to see it right away.
+
+## Trying the new layout
+`layout-preview.html` is the home page with its menus reorganized. Nothing links to it, so only people with the address see it. If it becomes the real one, it replaces `index.html`. If not, delete it.

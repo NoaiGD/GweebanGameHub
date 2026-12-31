@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The Mine · Gweeban Casino</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;600;700;800&family=Lilita+One&display=swap">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#12303a;color:#fff;font:600 16px/1.4 Figtree,system-ui,sans-serif;-webkit-user-select:none;user-select:none}
+button{font:inherit;color:#fff;border:0;cursor:pointer;touch-action:manipulation}button:focus-visible,summary:focus-visible{outline:3px solid #7fe3ff;outline-offset:2px}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.o{font-family:'Lilita One',Figtree,sans-serif;font-weight:400;paint-order:stroke;-webkit-text-stroke:5px #0b1a20;letter-spacing:.02em}
+.gc{width:1em;height:1em;vertical-align:-.12em}
+#bar{position:fixed;left:0;right:0;top:0;padding:10px 16px;display:flex;justify-content:space-between;gap:12px;font-size:28px;pointer-events:none}#bar span{display:flex;align-items:center;gap:8px}#bar .r{font-size:20px}
+#coins.hit{animation:hit .35s}@keyframes hit{40%{transform:scale(1.35);color:#ffe27a}}
+body.fp canvas#c{cursor:none}#cross{position:fixed;left:50%;top:50%;width:26px;height:26px;margin:-13px;border:3px solid #fff;border-radius:50%;box-shadow:0 0 0 2px #0b1a20,inset 0 0 0 2px #0b1a20;opacity:0;pointer-events:none}body.fp #cross{opacity:.9}#cross.on{border-color:#ffd84a}
+#left{position:fixed;left:50%;top:12px;transform:translateX(-50%);font-size:20px;pointer-events:none}#arrow{position:fixed;left:50%;top:50%;opacity:0;transition:opacity .3s;pointer-events:none}#arrow svg{display:block}#arrow.on{opacity:1}
+#tip{position:fixed;left:50%;top:20%;line-height:1.35;transform:translateX(-50%);width:max-content;max-width:90vw;text-align:center;font-size:24px;pointer-events:none;transition:opacity .5s}#tip.off{opacity:0}
+#openU{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);background:#33c463;border:3px solid #0b1a20;border-radius:16px;padding:8px 26px 10px;font-size:26px;box-shadow:inset 0 4px 0 #7be59d}#openU:active{transform:translateX(-50%) translateY(2px)}
+#openU i{position:absolute;right:-8px;top:-10px;min-width:26px;height:26px;border-radius:13px;background:#ed4245;border:3px solid #0b1a20;font:800 14px/20px Figtree,sans-serif;-webkit-text-stroke:0;text-align:center}#openU i[hidden]{display:none}
+.plus{position:fixed;left:0;top:0;font-size:44px;color:#ffd84a;pointer-events:none;animation:up 1.1s ease-out forwards}@keyframes up{0%{opacity:0;margin-top:14px}15%{opacity:1}70%{opacity:1}100%{opacity:0;margin-top:-70px}}
+#pan{position:fixed;right:0;top:0;bottom:0;width:min(390px,100%);background:#2b2d31;color:#dbdee1;padding:14px 14px 24px;overflow-y:auto;z-index:3}#pan[hidden]{display:none}
+#pan h2{margin:0;font-size:22px;color:#f2f3f5}.hd{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:4px}.hd button{background:#4e5058;border-radius:8px;min-height:40px;padding:6px 14px}
+#rate{margin:0 0 12px;color:#a3a9b2;font-size:14px}
+.up{background:#383a40;border-radius:12px;padding:11px 12px;margin-bottom:8px;display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center}.up b{color:#f2f3f5;font-size:17px}.up p{margin:0;font-size:14px;color:#c4c9ce}.up em{font-style:normal;color:#7be59d}
+.up button{grid-column:2;grid-row:1/3;background:#33a457;border-radius:9px;min-width:92px;min-height:46px;padding:6px 12px;font-weight:700;font-variant-numeric:tabular-nums}.up button:disabled{background:#4e5058;color:#b5bac1;cursor:not-allowed}
+.up small{font-weight:600;font-size:13px;color:#f5c542;margin-left:4px}
+@media(max-width:640px){#pan{top:auto;height:62%;width:100%;border-radius:16px 16px 0 0}}
+#back{position:fixed;left:12px;top:60px;z-index:2;border-radius:14px;background:#5a5d66;padding:7px 16px;font-size:20px;box-shadow:inset 0 3px 0 #8a8e99}#say{position:fixed;left:50%;top:34%;transform:translateX(-50%);max-width:min(400px,calc(100% - 32px));text-align:center;background:#1e1f22;border-radius:12px;padding:14px 20px;z-index:4}#say[hidden]{display:none}#say button{display:block;margin:12px auto 0;border-radius:8px;background:#5865f2;padding:10px 20px}#net{position:fixed;left:50%;top:44px;transform:translateX(-50%);background:#1e1f22;border-radius:8px;padding:4px 12px;font-size:14px}#net[hidden]{display:none}.st{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 12px}.st div{background:#1e1f22;border-radius:10px;padding:8px 10px}.st dt{font-size:12.5px;color:#a3a9b2}.st dd{margin:0;font-weight:700;color:#f2f3f5;font-variant-numeric:tabular-nums}#bad{color:#ff9a9a;margin:0 0 8px;font-size:14px}#bad:empty{display:none}
+/* inside the hub the music player sits in the bottom left corner */
+.inhub #openU{bottom:max(18px,env(safe-area-inset-bottom))}@media(max-width:700px){.inhub #openU{bottom:78px}.inhub #pan{padding-bottom:90px}}
+#wait{position:fixed;inset:0;display:grid;place-items:center;background:#12303a}
+@media(prefers-reduced-motion:reduce){.plus,#coins.hit{animation-duration:.01s}.plus{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="c" tabindex="0" aria-label="The mine. Move the mouse, drag, or use the arrow keys to look around. Click a rock, or press Space, to hit it with your pickaxe."></canvas>
+<div id="bar" class="o"><span><svg class="gc"><use href="#coin"/></svg><b id="coins" style="font-weight:400">0</b></span><span class="r"><span id="far"></span></span></div>
+<div id="cross" aria-hidden="true"></div><div id="left" class="o"></div>
+<div id="tip" class="o"></div>
+<div id="arrow" aria-hidden="true"><svg viewBox="0 0 40 40" width="64" height="64"><path d="M12 5l17 15-17 15z" fill="#ffd84a" stroke="#0b1a20" stroke-width="4" stroke-linejoin="round"/></svg></div>
+<button type="button" id="back" class="o">Back</button>
+<div id="say" role="status" hidden></div>
+<button type="button" id="openU" class="o">Upgrades<i id="can" hidden></i></button>
+<section id="pan" hidden aria-label="Upgrades"><div class="hd"><h2>Upgrades</h2><button type="button" id="shutU">Close</button></div><p id="rate"></p><dl class="st" id="st"></dl><p id="bad" role="alert"></p><div id="ups"></div></section>
+<div id="live" role="status" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></div>
+<div id="net" role="status" hidden>Reconnecting…</div>
+<div id="wait">Loading…</div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#0b1a20"/><circle cx="12" cy="12" r="9.4" fill="#f5c542"/><path d="M15.6 9.4a4.2 4.2 0 1 0 .5 3.8h-3.5" fill="none" stroke="#7a5200" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol></svg>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="../assets/profile.js?v=13"></script>
+<script src="../assets/casino.js?v=3"></script>
+<script>
+/* The Mine: an endless cave. The database (gweeban-mine-setup.sql) decides what is in every rock before you break it, checks that nobody digs
+   faster than a person could, and sells the upgrades. This page draws the cave and reports how many rocks you broke. */
+{
+const EMBEDDED = window.parent !== window; document.documentElement.classList.toggle('inhub', EMBEDDED);
+const $ = s => document.querySelector(s), T = window.THREE, calm = matchMedia('(prefers-reduced-motion:reduce)').matches, fmt = n => Math.floor(n + 1e-9).toLocaleString('en-US');
+
+/* ---------- The numbers. They come from the mine_settings table ---------- */
+let SET = { gain: .03, first_cost: 20, grow: 1.25, damage: 10, hold: 2, walk: 2.8, rocks: 3, luck: 1, finds: 1, idle: 20 };
+const CLICKS = 8, HEALTH = 100, two = v => v.toFixed(2), one = v => v.toFixed(1);
+const UP = [
+  { id: 'pick', name: 'Better pickaxe', base: 'damage', say: v => `${two(v)} damage a hit. Rocks have about ${HEALTH}` },
+  { id: 'hold', name: 'Quick hands', base: 'hold', say: v => `Hold to swing ${two(v)} times a second` },
+  { id: 'walk', name: 'Walking boots', base: 'walk', down: true, say: v => `${two(v)} seconds to the next rocks` },
+  { id: 'rocks', name: 'More rocks', base: 'rocks', say: v => `${two(v)} rocks at each stop, on average` },
+  { id: 'luck', name: 'Lucky charm', base: 'luck', say: v => `${two(v)}% of rocks have a coin` },
+  { id: 'big', name: 'Big finds', base: 'finds', say: v => `${two(v)} coins in a find, on average` },
+  { id: 'idle', name: 'Indentured Z\'s', base: 'idle', say: v => `${one(v)} coins a day while you're away` }
+];
+const cost = id => Math.round(SET.first_cost * SET.grow ** (L[id] || 0)), some = v => Math.floor(v) + (Math.random() < v % 1 ? 1 : 0);      // 3.2 means 3, and sometimes 4
+let L = {}; UP.forEach(u => { L[u.id] = 0; });
+const val = (id, up = 0) => { const u = UP.find(x => x.id === id), m = (1 + SET.gain) ** (L[id] + up), v = u.down ? SET[u.base] / m : SET[u.base] * m; return id === 'hold' ? Math.min(CLICKS, v) : id === 'luck' ? Math.min(100, v) : v; };
+const topped = id => id === 'hold' && val('hold') >= CLICKS || id === 'luck' && val('luck') >= 100;
+
+/* ---------- Talking to the database ---------- */
+let M = null, mineN = 0, mineStops = 0, owed = 0, flying = 0, sending = null, again = 0, tries = 0, buying = false;      // mineN, mineStops: broken and walked since the last answer. owed: coins found that the wallet doesn't have yet. flying: found, but still in the air
+const FEET = 26.25, me = () => window.GP && GP.me(), purse = () => Math.max(0, GCoin.coins + owed - flying), leave = () => { if (EMBEDDED) window.parent.postMessage('gweeba-home', '*'); else location.href = '../#casino'; };
+const far = n => { const f = n * FEET; return f < 5280 ? Math.floor(f).toLocaleString('en-US') + ' ft' : (f / 5280).toFixed(2) + ' miles'; };
+function take(r) { GCoin.take(r); M = r.mine; SET = { ...SET, ...M.set }; UP.forEach(u => { L[u.id] = (M.levels || {})[u.id] || 0; }); }
+/* Report what was broken. Safe to call any time: one report goes out at a time and the rest waits */
+function report() {
+  let more = false;
+  if (sending || !M || !(mineN || mineStops)) return sending || Promise.resolve(); clearTimeout(again); const n = Math.min(30, mineN), s = Math.min(mineStops, n + 1), sum = M.next.slice(0, n).reduce((a, b) => a + b, 0), who = me() && me().id;
+  sending = GP.rpc('mine_dig', { p_from: M.rocks, p_count: n, p_stops: s }).then(r => {
+    if ((me() && me().id) !== who) return; if (r && r.ok) { tries = 0; $('#net').hidden = true; take(r); if (r.lost) { mineN = mineStops = owed = 0; } else { mineN -= n; mineStops -= s; owed = mineN ? Math.max(0, owed - sum) : 0; } more = owed || mineN >= 10; hud(); }
+    else if (r && r.wait) again = setTimeout(report, Math.min(20, r.wait) * 1000 + 100); else throw 0;
+  }).catch(() => { tries++; if (tries > 1) $('#net').hidden = false; again = setTimeout(report, Math.min(30, 2 ** tries) * 1000); }).finally(() => { sending = null; if (more) report(); });
+  return sending;
+}
+const perHour = () => { const n = val('rocks'), t = n * ((HEALTH / val('pick') + .5) / Math.min(CLICKS, Math.max(6, val('hold'))) + .5) + val('walk'); return n / t * 3600 * Math.min(100, val('luck')) / 100 * val('big'); };      // half a second to find and aim at each rock
+
+if (!T || !window.GP || !window.GCoin) $('#wait').textContent = 'The mine couldn\'t load. Check your connection and refresh.'; else {
+/* ---------- Scene ---------- */
+const GLOW = 0x49a9cc, S = new T.Scene(); S.background = new T.Color(GLOW); S.fog = new T.Fog(GLOW, 7, 47);
+const R = new T.WebGLRenderer({ canvas: $('#c'), antialias: true }), cam = new T.PerspectiveCamera(60, 1, .05, 80); R.setPixelRatio(Math.min(2, devicePixelRatio || 1)); R.outputEncoding = T.sRGBEncoding; S.add(cam);
+S.add(new T.HemisphereLight(0x7fd0dc, 0x12282a, .56)); const sun = new T.DirectionalLight(0x8fdcf5, .5); sun.position.set(-.3, .5, -1); S.add(sun, sun.target);
+const lamp = new T.PointLight(0xffdca8, .95, 15, 1.4); lamp.position.set(.6, .7, .2); cam.add(lamp);
+const hash = (a, b = 0, c = 0) => { let h = Math.imul(a | 0, 374761393) ^ Math.imul(b | 0, 668265263) ^ Math.imul(c | 0, 1274126177); h = Math.imul(h ^ h >>> 13, 1103515245); return ((h ^ h >>> 16) >>> 0) / 4294967296; };
+const mat = new T.MeshLambertMaterial({ vertexColors: true }), C3 = new T.Color();
+/* Flat-shaded shape from a list of triangles, one color for each */
+function shape(tris) { const p = new Float32Array(tris.length * 9), c = new Float32Array(tris.length * 9); tris.forEach((t, i) => { C3.set(t[3]).convertSRGBToLinear(); if (t[4]) C3.multiplyScalar(t[4]); for (let k = 0; k < 3; k++) { p.set(t[k], i * 9 + k * 3); c.set([C3.r, C3.g, C3.b], i * 9 + k * 3); } }); const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(p, 3)); g.setAttribute('color', new T.BufferAttribute(c, 3)); g.computeVertexNormals(); return g; }
+
+/* ---------- The cave. It winds forever: each piece is worked out from how far along it is, built ahead of you and thrown away behind you ---------- */
+const PX = s => 3.4 * Math.sin(s * .043) + 1.7 * Math.sin(s * .101 + 1), PY = s => .9 * Math.sin(s * .031 + 2), RING = 2, LONG = 6, SIDES = 13, caves = new Map();
+function wall(r, j) {                                       // a corner of the cave: ring r, going around from the left floor over the top to the right floor
+  const s = r * RING, k = j % SIDES, floor = 4, n = hash(r, k, 7) - .5, m = hash(r, k, 8) - .5; let x, y;
+  if (k < SIDES - floor) { const a = Math.PI * (1.06 - 1.12 * k / (SIDES - floor - 1)); const w = 3.5 + .5 * Math.sin(s * .13) + n * 1.3; x = Math.cos(a) * w; y = .9 + Math.sin(a) * (3.1 + m * 1.1); }
+  else { x = 2.7 - 5.4 * (k - (SIDES - floor) + .5) / floor + n * .5; y = m * .26; }
+  return [PX(s) + x, PY(s) + y, -s + (hash(r, k, 9) - .5) * .9];
+}
+function rockTris(seed, r, x, y, z, sx, sy, sz, cols, out) { const g = new T.IcosahedronGeometry(1, r).attributes.position, q = []; for (let i = 0; i < g.count; i++) { const a = [g.getX(i), g.getY(i), g.getZ(i)], h = 1 + (hash(Math.round(a[0] * 50) + seed * 977, Math.round(a[1] * 50), Math.round(a[2] * 50)) - .5) * .42; q.push([x + a[0] * h * sx, y + a[1] * h * sy, z + a[2] * h * sz]); } for (let i = 0; i < q.length; i += 3) out.push([q[i], q[i + 1], q[i + 2], cols[Math.floor(hash(seed, i, 3) * cols.length)]]); return out; }
+const STONE = ['#66888a', '#739799', '#5b7c7f', '#80a4a4'], DARK = ['#2f4a4c', '#36545a', '#294244'], MOSS = ['#24504a', '#2b5a4c', '#21464a', '#33664f'];
+function cave(c) {
+  const t = [], a = c * LONG; for (let r = a; r < a + LONG; r++) for (let j = 0; j < SIDES; j++) { const A = wall(r, j), B = wall(r, j + 1), D = wall(r + 1, j), E = wall(r + 1, j + 1), fl = j >= SIDES - 5, pal = fl ? MOSS : j < 1 || j === SIDES - 6 ? (hash(r, j, 4) < .5 ? MOSS : DARK) : hash(r, j, 5) < .12 ? MOSS : DARK; t.push([A, B, D, pal[Math.floor(hash(r, j, 1) * pal.length)]], [B, E, D, pal[Math.floor(hash(r, j, 2) * pal.length)]]); }
+  for (let i = 0; i < 4; i++) { const s0 = (a + hash(c, i, 20) * LONG) * RING, s = Math.floor(s0 / 8) * 8 + 1.2 + (s0 % 8 + 8) % 8 / 8 * 1.6, side = hash(c, i, 21) < .5 ? -1 : 1, z = .45 + hash(c, i, 22) * .75; rockTris(c * 31 + i, 1, PX(s) + side * (3 + hash(c, i, 23) * .5), PY(s) + z * .25, -s, z, z * .8, z, hash(c, i, 24) < .3 ? MOSS : DARK, t); }      // boulders along the walls
+  for (let i = 0; i < 7; i++) { const s = (a + hash(c, i, 30) * LONG) * RING, x = PX(s) + (hash(c, i, 31) - .5) * 3.6, y = PY(s) + 3.9, l = .5 + hash(c, i, 32) * 1.1, w = .05 + hash(c, i, 33) * .05, b = x + (hash(c, i, 34) - .5) * .5; for (let k = 0; k < 3; k++) { const p = u => [x + Math.cos(u * 2.09) * w, y, -s + Math.sin(u * 2.09) * w]; t.push([p(k), p(k + 1), [b, y - l, -s], '#1d2f2c']); } }      // roots hanging down
+  for (let i = 0; i < 16; i++) { const s = (a + hash(c, i, 40) * LONG) * RING, side = hash(c, i, 41) < .5 ? -1 : 1, x = PX(s) + side * (1.5 + hash(c, i, 42) * 1.4), y = PY(s) - .05, h = .18 + hash(c, i, 43) * .24; for (let k = 0; k < 3; k++) { const q = x + (k - 1) * .09; t.push([[q - .05, y, -s], [q + .05, y, -s], [q + (k - 1) * .08, y + h, -s + .04], '#46806a'], [[q + .05, y, -s], [q - .05, y, -s], [q + (k - 1) * .08, y + h, -s + .04], '#3b7060']); } }      // grass
+  const m = new T.Mesh(shape(t), mat); S.add(m); return m;
+}
+function dig(s) { const c = Math.floor(s / RING / LONG); for (let i = c - 4; i <= c + 4; i++) if (!caves.has(i)) caves.set(i, cave(i)); caves.forEach((m, i) => { if (i < c - 4 || i > c + 4) { S.remove(m); m.geometry.dispose(); caves.delete(i); } }); }
+mat.side = T.DoubleSide;
+/* Little lights drifting in the air */
+const MN = 70, mp = new Float32Array(MN * 3), dot = (() => { const c = document.createElement('canvas'); c.width = c.height = 32; const g = c.getContext('2d'), f = g.createRadialGradient(16, 16, 1, 16, 16, 15); f.addColorStop(0, '#fff'); f.addColorStop(.35, 'rgba(255,255,255,.9)'); f.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = f; g.fillRect(0, 0, 32, 32); return new T.CanvasTexture(c); })(), motes = new T.Points(new T.BufferGeometry(), new T.PointsMaterial({ color: 0xc9f1ff, map: dot, depthWrite: false, size: .085, transparent: true, opacity: .85, fog: false })); for (let i = 0; i < MN; i++) mp.set([(hash(i, 1) - .5) * 5, hash(i, 2) * 3.4, -hash(i, 3) * 20], i * 3); motes.geometry.setAttribute('position', new T.BufferAttribute(mp, 3)); motes.frustumCulled = false; S.add(motes);
+
+/* ---------- Rocks to break ---------- */
+const STEP = 8, BACK = 3.5, stops = new Map();             // a stop every STEP along the cave. You stand BACK from its rocks
+const gone = () => M ? M.stops + mineStops : 0; let at = 0, pos = 0, walkT = -1, from = 0;
+function place(n) {                                        // where the rocks on the ground go. Narrow screens stack them in more rows
+  const st = stops.get(n), l = st.rocks.filter(k => !k.wall), N = l.length, w = Math.min(4.2, 2 * Math.tan(cam.fov * Math.PI / 360) * BACK * cam.aspect * .9), per = Math.max(2, Math.min(4, Math.floor(w / 1.12))), rows = Math.ceil(N / per);
+  l.forEach((k, i) => { const q = Math.floor(i / per), c = q === rows - 1 ? N - q * per : per, gap = Math.min(1.45, w / per), s = n * STEP + q * 1.35 + (hash(n, i, 51) - .5) * .4; k.position.set(PX(s) + (i % per - (c - 1) / 2 + (q % 2 ? .3 : 0)) * gap + (hash(n, i, 52) - .5) * .5, PY(s) + k.R * .42 + .02, -s); });
+}
+/* Half stuck in the walls and ceiling, around where you stand: beside you, above you and sometimes a little behind */
+function embed(n, k, i, used) {
+  const s0 = n * STEP - BACK; for (let t = 0; t < 40; t++) { const q = Math.round((s0 - 1.2 + hash(n, i, 60 + t) * 5.4) / RING), j = Math.floor(hash(n, i, 110 + t) * (SIDES - 5)); if (used.some(u => Math.abs(u[0] - q) < 2 && Math.abs(u[1] - j) < 2) && t < 34) continue; used.push([q, j]); const A = [wall(q, j), wall(q, j + 1), wall(q + 1, j), wall(q + 1, j + 1)], c = [0, 1, 2].map(a => (A[0][a] + A[1][a] + A[2][a] + A[3][a]) / 4), s = (q + .5) * RING, V = new T.Vector3(PX(s) - c[0], PY(s) + 1.5 - c[1], 0).normalize(); k.position.set(c[0], c[1], c[2]).addScaledVector(V, k.R * -.12); return; }
+}
+function stop(n) {
+  const st = { rocks: [], left: 0 }, N = some(val('rocks')), ground = Math.max(1, Math.round(N * .34)), used = []; for (let i = 0; i < N; i++) { const k = new T.Mesh(shape(rockTris(n * 13 + i + 500, 1, 0, 0, 0, 1, .86, 1, STONE, [])), mat); k.R = .5 + hash(n, i, 50) * .18; k.scale.setScalar(k.R); k.rotation.y = hash(n, i, 53) * 6; k.hp = HEALTH * (.85 + Math.random() * .3); k.full = k.hp; k.shake = 0; k.wall = i >= ground; if (k.wall) embed(n, k, i, used); S.add(k); st.rocks.push(k); } st.left = N; stops.set(n, st); place(n);
+}
+const unstop = n => { const st = stops.get(n); if (st) { st.rocks.forEach(k => { S.remove(k); k.geometry.dispose(); }); stops.delete(n); } };
+function ahead() { for (let i = at; i <= at + 5; i++) if (!stops.has(i)) stop(i); [...stops.keys()].forEach(i => { if (i < at) unstop(i); }); }
+/* Knock a real dent in a rock where it was hit */
+function dent(k, p, deep) { const g = k.geometry, a = g.attributes.position, d = k.worldToLocal(p.clone()).normalize(); for (let i = 0; i < a.count; i++) { const v = new T.Vector3(a.getX(i), a.getY(i), a.getZ(i)), u = v.clone().normalize().dot(d); if (u > .62) v.multiplyScalar(1 - deep * (u - .62) / .38); a.setXYZ(i, v.x, v.y, v.z); } a.needsUpdate = true; g.computeVertexNormals(); }
+/* Chips of stone */
+const CN = 150, chips = new T.InstancedMesh(new T.TetrahedronGeometry(1), new T.MeshLambertMaterial({ color: 0x6a8f90 }), CN), bits = Array.from({ length: CN }, () => ({ t: 0, p: new T.Vector3(), v: new T.Vector3(), r: new T.Euler(), s: 0, f: 0 })), D = new T.Object3D(); let bi = 0; chips.frustumCulled = false; S.add(chips);
+function burst(p, n, pow, size, floor) { for (let i = 0; i < n; i++) { const b = bits[bi = (bi + 1) % CN]; b.t = .7 + Math.random() * .5 + Math.max(0, p.y - floor) * .12; b.p.copy(p); b.v.set((Math.random() - .5) * pow, Math.random() * pow * .8 + .6, (Math.random() - .3) * pow * .7); b.r.set(Math.random() * 6, Math.random() * 6, 0); b.s = size * (.5 + Math.random()); b.f = floor; } }
+
+/* ---------- The pickaxe. It changes color every 8 levels ---------- */
+const PICKS = ['#8b9a9c', '#c47a45', '#d5dde4', '#5fb8ef', '#f7c843', '#c98bff'], pick = new T.Group(), headM = new T.MeshLambertMaterial({ color: PICKS[0] }); let swing = 1, aimX = 0, aimY = 0;
+{ const wood = new T.MeshLambertMaterial({ color: 0x8a5a34 }), flat = g => { g = g.toNonIndexed(); g.computeVertexNormals(); return g; }, h = new T.Mesh(flat(new T.CylinderGeometry(.035, .045, 1.15, 6)), wood); pick.add(h); for (const s of [-1, 1]) { const e = new T.Mesh(flat(new T.ConeGeometry(.075, .5, 5)), headM); e.rotation.z = s * -1.78; e.position.set(s * .25, .49, 0); pick.add(e); } const m = new T.Mesh(flat(new T.BoxGeometry(.16, .16, .13)), headM); m.position.y = .52; pick.add(m); pick.scale.setScalar(.72); cam.add(pick); }
+
+/* ---------- Coins ---------- */
+const face = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'); g.fillStyle = '#f5c542'; g.fillRect(0, 0, 128, 128); g.strokeStyle = '#d79a1e'; g.lineWidth = 8; g.beginPath(); g.arc(64, 64, 56, 0, 7); g.stroke(); g.strokeStyle = '#7a5200'; g.lineWidth = 14; g.lineCap = g.lineJoin = 'round'; g.beginPath(); g.arc(62, 64, 26, -.85, .35, true); g.lineTo(66, 73); g.stroke(); const t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; t.center.set(.5, .5); t.rotation = Math.PI / 2; return t; })();
+const coinG = new T.CylinderGeometry(.24, .24, .05, 20), coinM = [new T.MeshBasicMaterial({ color: 0xd79a1e, fog: false }), new T.MeshBasicMaterial({ map: face, fog: false }), new T.MeshBasicMaterial({ map: face, fog: false })], money = [];
+function find(p, n) { const show = Math.min(n, 12); for (let i = 0; i < show; i++) { const m = new T.Mesh(coinG, coinM), g = new T.Group(); m.rotation.x = Math.PI / 2; g.add(m); g.position.copy(p); g.a = p.clone(); g.t = -i * .09; g.n = i === 0 ? n : 0; g.visible = false; g.off = (i - (show - 1) / 2) * Math.min(.34, 2.4 / show); S.add(g); money.push(g); } }
+const V = new T.Vector3(), W = new T.Vector3();
+function plus(n, p) { V.copy(p).project(cam); const e = document.createElement('div'); e.className = 'plus o'; e.textContent = '+' + n; e.style.left = (V.x + 1) / 2 * innerWidth + 'px'; e.style.top = (1 - V.y) / 2 * innerHeight - 60 + 'px'; document.body.append(e); setTimeout(() => e.remove(), 1100); }
+
+/* ---------- Hitting ---------- */
+const ray = new T.Raycaster(), P2 = new T.Vector2(); let last = -9, now = 0, held = false, target = null;
+/* The rock under the pointer. A near miss still counts, so fast clicking never feels unfair */
+function aim(x, y) {
+  const st = stops.get(at), l = st ? st.rocks.filter(k => k.hp > 0) : []; if (!l.length) return null; P2.set(x / innerWidth * 2 - 1, 1 - y / innerHeight * 2); ray.setFromCamera(P2, cam); const h = ray.intersectObjects(l)[0]; if (h) return { k: h.object, p: h.point };
+  const near = l.map(k => { V.copy(k.position); cam.worldToLocal(V); if (V.z > -.3) return [k, 9]; const reach = k.R / -V.z / Math.tan(cam.fov * Math.PI / 360); V.copy(k.position).project(cam); return [k, Math.hypot((V.x - P2.x) * cam.aspect, V.y - P2.y) - reach]; }).sort((a, b) => a[1] - b[1])[0]; if (near[1] > .16) return null; const k = near[0]; W.copy(cam.position).sub(k.position).normalize().multiplyScalar(k.R * .9).add(k.position); return { k, p: W.clone() };
+}
+/* Looking around. A mouse turns your head as it moves, a finger drags, and the arrow keys or WASD work too */
+const HARD = matchMedia('(pointer:coarse)').matches, keys = new Set(); let lx = 0, ly = 0, tx = 0, ty = 0, dragX = 0, dragY = 0, quiet = 0;
+const clampLook = () => { tx = Math.max(-2.5, Math.min(2.5, tx)); ty = Math.max(-.75, Math.min(1.2, ty)); };
+function gaze(e) { tx = -(e.clientX / innerWidth * 2 - 1) * 2.5; ty = Math.max(-.75, (1 - e.clientY / innerHeight * 2) * 1.15); mouse(true); }
+const mouse = on => { document.body.classList.toggle('fp', on); };      // with a mouse or the keyboard you hit whatever is under the crosshair. A finger hits where it taps
+let mx = innerWidth / 2, my = innerHeight / 2; const mid = () => { const o = $('#pan').hidden ? [0, 0] : innerWidth > 640 ? [195, 0] : [0, innerHeight * .31]; mx = innerWidth / 2 - o[0]; my = innerHeight / 2 - o[1]; };
+function hit(auto) {
+  if (!M || walkT >= 0 || now - last < 1 / (auto ? Math.min(CLICKS, val('hold')) : CLICKS) - .004) return; const a = aim(mx, my); last = now; swing = 0; aimX = mx / innerWidth * 2 - 1; aimY = 1 - my / innerHeight * 2; if (!a) return; quiet = 0;
+  const k = a.k; k.hp -= val('pick'); k.shake = .16; burst(a.p, 5, 2.4, .045, PY(at * STEP) + .03); if (k.hp > .01) { dent(k, a.p, .2); return; }
+  k.hp = 0; k.visible = false; burst(k.position, 24, 4.2, .12, PY(at * STEP) + .03); stops.get(at).left--; $('#tip').classList.add('off');
+  const got = M ? M.next[mineN] || 0 : 0; if (M) { mineN++; if (got) { owed += got; flying += got; find(k.position, got); } if (got || mineN >= 10) report(); }
+  hud(); if (!stops.get(at).left) { walkT = 0; from = pos; at++; ahead(); if (HARD || keys.size) { tx = 0; ty = 0; } }
+}
+const c = $('#c'); c.addEventListener('pointerdown', e => { if (e.button) return; dragX = e.clientX; dragY = e.clientY; if (e.pointerType === 'mouse') { gaze(e); mid(); } else { mouse(false); mx = dragX; my = dragY; } held = true; try { c.setPointerCapture(e.pointerId); } catch (x) {} hit(false); }); c.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') gaze(e); else if (held) { tx += (e.clientX - dragX) * .0058; ty += (e.clientY - dragY) * .0046; dragX = e.clientX; dragY = e.clientY; clampLook(); mx = dragX; my = dragY; } }); ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => c.addEventListener(t, () => { held = false; })); addEventListener('blur', () => { held = false; keys.clear(); }); c.addEventListener('contextmenu', e => e.preventDefault());
+addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#pan').hidden) { $('#shutU').click(); return; } if (/^(Arrow(Left|Right|Up|Down)|Key[WASD])$/.test(e.code) && !/^(INPUT|SELECT)$/.test(e.target.tagName) && !e.ctrlKey && !e.metaKey) { keys.add(e.code); mouse(true); if ($('#pan').hidden) e.preventDefault(); return; } if (e.code !== 'Space' || /^(BUTTON|INPUT|SUMMARY)$/.test(e.target.tagName)) return; e.preventDefault(); if (!e.repeat) { mouse(true); mid(); held = true; hit(false); } }); addEventListener('keyup', e => { keys.delete(e.code); if (e.code === 'Space') held = false; });
+
+/* ---------- Upgrades ---------- */
+function hud() { $('#coins').textContent = M ? fmt(purse()) : '…'; if (walkT < 0) $('#far').textContent = M ? far(gone()) : ''; const n = M ? UP.filter(u => !topped(u.id) && purse() >= cost(u.id)).length : 0; $('#can').hidden = !n; $('#can').textContent = n; UP.forEach(u => { const b = $('#b-' + u.id); if (b) b.disabled = buying || topped(u.id) || purse() < cost(u.id); }); }
+function panel() { $('#rate').textContent = `Finds about ${one(perHour())} coins an hour of steady mining, plus ${one(val('idle'))} a day from your Indentured Z\'s.`; $('#st').innerHTML = [['Distance', far(gone())], ['Rocks broken', fmt((M ? M.rocks : 0) + mineN)], ['Coins found', fmt((M ? M.found : 0) + owed)]].map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join(''); $('#ups').innerHTML = UP.map(u => `<div class="up"><b>${u.name} <small>Level ${L[u.id]}</small></b><p>${u.say(val(u.id))}${topped(u.id) ? '' : `<br><em>Next: ${u.say(val(u.id, 1)).replace(/\. Rocks.*/, '')}</em>`}</p><button type="button" id="b-${u.id}" data-u="${u.id}" aria-label="Upgrade ${u.name} for ${cost(u.id)} coins">${topped(u.id) ? 'Maxed' : `<svg class="gc"><use href="#coin"/></svg> ${fmt(cost(u.id))}`}</button></div>`).join(''); hud(); }
+function changed(id) { headM.color.set(PICKS[Math.min(PICKS.length - 1, Math.floor(L.pick / 8))]).convertSRGBToLinear(); if (id === 'rocks') { [...stops.keys()].forEach(n => { if (n > at) unstop(n); }); ahead(); } panel(); }
+$('#ups').onclick = async e => {
+  const b = e.target.closest('[data-u]'); if (!b || b.disabled || buying) return; const id = b.dataset.u, price = cost(id); buying = true; $('#bad').textContent = ''; hud(); let bad = '';
+  try { if (sending) await sending; if (mineN || mineStops) await report(); const r = await GP.rpc('mine_buy', { p_upgrade: id, p_price: price }); if (r && r.ok) { take(r); $('#live').textContent = `${UP.find(u => u.id === id).name} upgraded. ${UP.find(u => u.id === id).say(val(id))}`; } else bad = (r && r.error || 'That didn\'t work') + '.'; } catch (x) { bad = 'That didn\'t work. Check your connection and try again.'; }
+  buying = false; if (bad) { try { const r = await GP.rpc('mine_enter'); if (r && r.ok && r.mine.rocks === M.rocks) take(r); } catch (x) {} } changed(id); $('#bad').textContent = bad; const y = $('#b-' + id); if (y && !y.disabled) y.focus({ preventScroll: true }); else $('#shutU').focus({ preventScroll: true });
+};
+$('#openU').onclick = () => { panel(); $('#pan').hidden = false; size(); $('#shutU').focus(); }; $('#shutU').onclick = () => { $('#pan').hidden = true; size(); $('#openU').focus(); };
+$('#back').onclick = async () => { $('#back').disabled = true; await Promise.race([(async () => { if (sending) await sending; await report(); })(), new Promise(r => setTimeout(r, 1500))]); leave(); }; addEventListener('pagehide', () => { report(); }); document.addEventListener('visibilitychange', () => { if (document.hidden) report(); });
+const bump = () => { const e = $('#coins'); e.classList.remove('hit'); void e.offsetWidth; e.classList.add('hit'); };
+
+/* ---------- Every frame ---------- */
+const ease = t => t < .5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2, eye = 1.62;
+const EU = new T.Euler(0, 0, 0, 'YXZ');
+function turn(dt) {
+  const k = d => keys.has('Arrow' + d) || keys.has({ Left: 'KeyA', Right: 'KeyD', Up: 'KeyW', Down: 'KeyS' }[d]) ? 1 : 0; if (keys.size) { tx += (k('Left') - k('Right')) * dt * 2.1; ty += (k('Up') - k('Down')) * dt * 1.5; clampLook(); }
+  const f = 1 - Math.exp(-dt * 13); lx += (tx - lx) * f; ly += (ty - ly) * f; EU.setFromQuaternion(cam.quaternion); EU.y += lx; EU.x = Math.max(-1.3, Math.min(1.3, EU.x + ly)); EU.z = 0; cam.quaternion.setFromEuler(EU); cam.updateMatrixWorld();
+  // lost? After a few quiet seconds an arrow points toward the closest rock that's off the screen
+  quiet = walkT >= 0 ? 0 : quiet + dt; const st = stops.get(at), l = M && st && walkT < 0 ? st.rocks.filter(r => r.hp > 0) : []; let best = null, seen = false; l.forEach(r => { V.copy(r.position); cam.worldToLocal(V); const h = Math.tan(cam.fov * Math.PI / 360), on = V.z < 0 && Math.abs(V.y / -V.z) < h * .92 && Math.abs(V.x / -V.z) < h * cam.aspect * .92; if (on) seen = true; const a = V.angleTo(FWD); if (!best || a < best[0]) best = [a, Math.atan2(V.y, V.x)]; });
+  const A = $('#arrow'), show = best && !seen && quiet > 3; A.classList.toggle('on', !!show); if (show) { const q = Math.min(innerWidth, innerHeight) * .34; A.style.transform = `translate(-50%,-50%) translate(${Math.cos(best[1]) * q}px,${-Math.sin(best[1]) * q}px) rotate(${-best[1]}rad)`; }
+  if (document.body.classList.contains('fp')) { mid(); const X = $('#cross'); X.style.left = mx + 'px'; X.style.top = my + 'px'; X.classList.toggle('on', !!(l.length && aim(mx, my))); }
+  const T2 = l.length ? `${l.length} left` : ''; if ($('#left').textContent !== T2) $('#left').textContent = T2;
+}
+const FWD = new T.Vector3(0, 0, -1);
+function step(dt) {
+  now += dt;
+  if (walkT >= 0) { walkT += dt / val('walk'); const k = Math.min(1, walkT); pos = from + (at * STEP - BACK - from) * ease(k); if (k >= 1) { walkT = -1; if (M) mineStops++; } dig(pos); $('#far').textContent = far(gone() + (k >= 1 ? 0 : ease(k))); } else if (held && val('hold')) hit(true);
+  const bob = walkT >= 0 && !calm ? Math.sin(walkT * Math.PI * 5) * .045 * Math.sin(Math.PI * Math.min(1, walkT)) : 0; cam.position.set(PX(pos), PY(pos) + eye + bob, -pos); cam.lookAt(PX(pos + 7) * .7 + PX(pos + 3) * .3, PY(pos + 7) + eye - (cam.aspect < .8 ? 1.75 : 1.6), -(pos + 6)); turn(dt); sun.target.position.copy(cam.position); sun.position.set(cam.position.x - 2, cam.position.y + 4, cam.position.z - 9);
+  const st = stops.get(at); if (st) st.rocks.forEach(k => { if (k.shake > 0) { k.shake -= dt; const q = Math.max(0, k.shake) / .16; k.rotation.z = calm ? 0 : Math.sin(q * 20) * .07 * q; k.scale.setScalar(k.R * (1 - .07 * q)); } });
+  swing = Math.min(1, swing + dt / .17); const w = swing < .35 ? swing / .35 : 1 - (swing - .35) / .65, side = Math.min(1, cam.aspect); pick.position.set(.74 * side - (side < .8 ? .13 : 0) + (aimX * .75 * side - .5 * side) * w, -.56 + (aimY * .4 + .34) * w, -1.12 - .55 * w); pick.rotation.set(-.35 - 1.15 * w, -.5 + .3 * w, -.32 + .35 * w); if (walkT >= 0) pick.position.y += bob * .8;
+  bits.forEach((b, i) => { if (b.t > 0) { b.t -= dt; b.v.y -= 9.5 * dt; b.p.addScaledVector(b.v, dt); if (b.p.y < b.f) { b.p.y = b.f; b.v.y *= -.35; b.v.x *= .6; b.v.z *= .6; } b.r.x += b.v.x * dt * 3; b.r.y += dt * 4; D.position.copy(b.p); D.rotation.copy(b.r); D.scale.setScalar(b.s * Math.min(1, Math.max(0, b.t) * 4)); } else D.scale.setScalar(0); D.updateMatrix(); chips.setMatrixAt(i, D.matrix); }); chips.instanceMatrix.needsUpdate = true;
+  for (let i = money.length - 1; i >= 0; i--) { const g = money[i]; g.t += dt; if (g.t < 0) continue; g.visible = true; g.rotation.y = calm ? 0 : g.t * 7; const u = Math.min(1, g.t / .3), q = Math.max(0, (g.t - .75) / .4); W.copy(g.a).lerp(cam.position, .3 * u); W.y += .35 * (1 - (1 - u) ** 2) * (g.a.y > cam.position.y ? -1 : 1); V.set(1, 0, 0).applyQuaternion(cam.quaternion); W.addScaledVector(V, g.off * u); g.scale.setScalar(.3 + .7 * u); if (!g.said && g.n && u >= 1) { g.said = true; plus(g.n, W); $('#live').textContent = `Found ${g.n} coin${g.n > 1 ? 's' : ''}`; } if (q > 0) { V.set(-.9, .93, .4).unproject(cam).sub(cam.position).normalize().multiplyScalar(2).add(cam.position); W.lerp(V, Math.min(1, q * q)); g.scale.setScalar(1 - .7 * Math.min(1, q)); } g.position.copy(W); if (q >= 1) { S.remove(g); money.splice(i, 1); if (g.n) { flying = Math.max(0, flying - g.n); bump(); hud(); } } }
+  for (let i = 0; i < MN; i++) { let z = mp[i * 3 + 2]; if (z > -pos - 2.6) z -= 20; else if (z < -pos - 22.6) z += 20; mp[i * 3 + 2] = z; } motes.geometry.attributes.position.needsUpdate = true; motes.position.set(PX(pos + 6) + Math.sin(now * .3) * .25, PY(pos + 6) + Math.sin(now * .21) * .2, 0);
+}
+/* The upgrades panel pushes the view over instead of covering the rocks */
+function size() { const w = innerWidth, h = innerHeight, open = !$('#pan').hidden, side = open && w > 640 ? 390 : 0, low = open && w <= 640 ? h * .62 : 0; R.setSize(w, h, false); cam.aspect = w / h; cam.fov = cam.aspect < .8 ? 70 : 60; if (side || low) cam.setViewOffset(w, h, side / 2, low / 2, w, h); else cam.clearViewOffset(); cam.updateProjectionMatrix(); stops.forEach((_, n) => place(n)); $('#openU').hidden = open; $('#openU').style.display = open ? 'none' : ''; }
+addEventListener('resize', size);
+window.mine = { step, get ready() { return ready; }, get state() { return { L: { ...L }, coins: purse(), rocks: M && M.rocks + mineN, stopsGone: gone(), at, pos, walking: walkT >= 0, left: stops.get(at).left, caves: caves.size, stops: stops.size, rate: perHour(), look: [lx, ly] }; }, get rocks() { return stops.get(at).rocks.map(k => { V.copy(k.position); cam.worldToLocal(V); const f = V.z < 0; V.copy(k.position).project(cam); return { hp: k.hp, wall: k.wall, f, yaw: Math.atan2(-cam.worldToLocal(k.position.clone()).x, -cam.worldToLocal(k.position.clone()).z), pit: Math.atan2(cam.worldToLocal(k.position.clone()).y, Math.hypot(cam.worldToLocal(k.position.clone()).x, cam.worldToLocal(k.position.clone()).z)), x: (V.x + 1) / 2 * innerWidth, y: (1 - V.y) / 2 * innerHeight }; }); }, look(a, b) { tx = a; ty = b; } };
+let ready = false, t0 = 0;
+const say = (t, b, f) => { const e = $('#say'); e.hidden = !t; e.textContent = t || ''; if (b) { const x = document.createElement('button'); x.type = 'button'; x.textContent = b; x.onclick = f; e.append(x); } };
+/* Walk in. The cave picks up at the distance you've already gone, so it never repeats on you */
+async function enter() {
+  let r = null, why = ''; if (!me()) why = 'signin'; else try { r = await GP.rpc('mine_enter'); if (!r || !r.ok) why = 'signin'; } catch (e) { why = e && e.status === 404 ? 'setup' : 'net'; }
+  mineN = mineStops = owed = flying = 0; tries = 0; clearTimeout(again); [...stops.keys()].forEach(unstop); money.splice(0).forEach(g => S.remove(g)); walkT = -1; M = null; if (r && r.ok) take(r); at = M ? M.stops % 2000 : 0; pos = at * STEP - BACK; ahead(); size(); dig(pos); changed();
+  mouse(!HARD); $('#tip').innerHTML = HARD ? 'Drag to look around.<br>Tap rocks to break them!' : 'Move the mouse to look around.<br>Click rocks to break them!'; $('#tip').classList.toggle('off', !M || M.rocks > 30); $('#openU').style.visibility = M ? '' : 'hidden'; if (!M) $('#pan').hidden = true;
+  if (why === 'signin') say('Sign in to mine. The coins you find go in your wallet.', 'Sign in', () => { if (EMBEDDED) window.parent.postMessage('gweeba-signin', '*'); else location.href = '../'; }); else if (why === 'setup') say('The mine isn\'t open yet.'); else if (why) say('The mine couldn\'t load. Check your connection.', 'Try again', enter); else say();
+  ready = true;
+}
+let was = (me() || {}).id; if (window.GP) GP.onChange(() => { const i = (me() || {}).id; if (i !== was) { was = i; enter(); } }); if (window.GP && GP.clock) GP.clock('casino');
+size(); enter().then(() => { const w = $('#wait'); if (w) w.remove(); });
+R.setAnimationLoop(t => { const dt = Math.min(.05, (t - t0) / 1000 || 0); t0 = t; if (!ready) return; if (!window.HOLD) step(dt); if (window.HOLD !== 2) R.render(S, cam); }); setInterval(() => { if (ready) hud(); }, 1000); setInterval(() => { if (!tries) report(); }, 15000);
+}
+}
+</script>
+</body>
+</html>

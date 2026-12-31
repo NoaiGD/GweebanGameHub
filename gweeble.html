@@ -36,6 +36,7 @@ button:focus-visible{outline:2px solid var(--blurple);outline-offset:2px}
 a.ch{text-decoration:none}a.ch:not(.on):hover{background:var(--hover);color:var(--ink)}
 .modesel{display:none;flex:none;background:var(--side);color:var(--head);border:1px solid var(--line);border-radius:6px;font:inherit;font-size:13px;font-weight:600;padding:4px 6px;width:auto;max-width:190px}
 @media(max-width:1100px){.modesel{display:block}}
+@media(max-width:820px){.top h1{display:none}.modesel{flex:1 1 auto;min-width:0}}/* the picker already shows the name, and both didn't fit on a phone */
 .ch.on b{color:var(--head)}
 .cn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;font-size:16px}
 .ico{display:flex;gap:6px;color:#b5bac1;flex:none}
