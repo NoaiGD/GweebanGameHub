@@ -1,5 +1,5 @@
 /* What players are wearing: frames, nameplates, banners and stickers from the Gweeban Store,
-   plus name colors, avatar borders and fonts from the shrines (gweeban-shrines-setup.sql).
+   plus name colors, avatar borders, fonts and nameplates from the shrines (gweeban-shrines-setup.sql).
    Shared by the home page and the multiplayer games. Needs assets/profile.js first.
    Pictures live in assets/store/. The database (gweeban-store-setup.sql) knows who owns and wears what.
 
@@ -117,9 +117,81 @@
   // with no name color on, the rarer fonts bring their own metal: shiny silver, legendary steel, gweeban gold
   const look = (text, nameK, fontK) => { const v = fontK && FONTS[fontK.c] ? fontK.v | 0 : 0; return font(!(nameK && (nameK.v === 4 || C[nameK.c])) && v > 0 && v < 4 ? `<span class="gn mt${v}">${esc(text)}</span>` : html(text, nameK), fontK); };
 
+  /* ---- Nameplates: a photo behind the whole row in the online list. Same 5 versions -----------------------------------------------
+     0 normal: just the photo. 1 shiny: a gleam slides across it, with a thin silver edge. 2 legendary: the photo drifts, its edge glows, and some have moving light or mist.
+     3 gweeban: all of that in a gold frame, and the owner can change it. 4 4th Dimensional: the owner picks any photo and designs everything.
+     Photos are in assets/plates/, 1000 x 200. Each one: name, its moving light ('' for none), the color of its glow, and where its light comes from */
+  const PLATES = { 'milky-way': ['Milky Way', '', '#ffcf7a'], 'northern-lights': ['Northern Lights', 'aurora', '#b6f03c'], 'golden-hour': ['Golden Hour', 'sun', '#ffb23e', '.66,.52'], 'sunset-peak': ['Sunset Peak', 'sun', '#ff9d5c', '.5,.7'], alpenglow: ['Alpenglow', 'sun', '#ff8a63', '.62,.35'], 'bluebird-day': ['Bluebird Day', '', '#8fc4ff'],
+    glacier: ['Glacier', '', '#a8dcff'], 'cloud-break': ['Cloud Break', 'mist', '#9fc2ff'], 'mountain-meadow': ['Mountain Meadow', 'beams', '#c9f08a'], 'silver-trunks': ['Silver Trunks', 'beams', '#aef04a'], wildflower: ['Wildflower', '', '#d59bff'], 'moss-garden': ['Moss Garden', '', '#f0ea7a'] };
+  const PDIR = FDIR.replace(/fonts\/$/, 'plates/'), PID = Object.keys(PLATES), MOVES = { aurora: ['Northern lights', '#8dff4a', 'fxa'], sun: ['Warm light', '#ffb45e', 'fxs'], mist: ['Drifting mist', '#eef3ff', 'fxm'], beams: ['Sunbeams', '#fff0b0', 'fxb'] }, YN = ['yes', 'no'], SLOW = { slow: 1.7, normal: 1, fast: .55 };
+  const PICKP = { frame: ['gold', 'rainbow', ...Object.keys(C)], shim: ['gold', 'white', 'rainbow', 'none'], glow: ['own', 'gold', 'rainbow', 'none'], fx: ['own', ...Object.keys(MOVES), 'none'], move: YN, speed: ['slow', 'normal', 'fast'] }, BASEP = { frame: 'gold', shim: 'gold', glow: 'own', fx: 'own', move: 'yes', speed: 'normal' };
+  const HEXP = ['tc', 'fc', 'e1', 'e2', 'e3', 'gl', 'gc'], NUMP = { zoom: [100, 320], x: [0, 100], y: [0, 100], ta: [0, 100], fn: [10, 100] }, PICKP4 = { photo: PID, move: YN, fxa: YN, fxs: YN, fxm: YN, fxb: YN, edge: ['none', 'thin', 'normal', 'thick'], ef: ['one', 'two', 'three', 'rainbow'], gleam: ['none', 'color', 'rainbow'], glow: ['none', 'color', 'rainbow'], gz: ['small', 'normal', 'big'], speed: ['slow', 'normal', 'fast'] };
+  const BASEP4 = { photo: 'milky-way', zoom: '130', x: '60', y: '50', move: 'yes', tc: '#8a4dff', ta: '35', fxa: 'yes', fxs: 'no', fxm: 'no', fxb: 'no', fc: '#5fd0ff', fn: '60', edge: 'normal', ef: 'three', e1: '#5fd0ff', e2: '#b07aff', e3: '#ff8fc0', gleam: 'rainbow', gl: '#ffffff', glow: 'color', gc: '#b07aff', gz: 'normal', speed: 'normal' };
+  const cleanP = (o, v) => { const B = v === 4 ? BASEP4 : BASEP, r = {}; for (const k in B) { const x = o && o[k] != null ? String(o[k]) : ''; r[k] = (v !== 4 ? PICKP[k].includes(x) : HEXP.includes(k) ? /^#[0-9a-f]{6}$/.test(x) : NUMP[k] ? /^\d{1,3}$/.test(x) && +x >= NUMP[k][0] && +x <= NUMP[k][1] : PICKP4[k].includes(x)) ? x : B[k]; } return r; };
+  const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)).join(',');
+  /* Put it inside something with position:relative and rounded corners. k: { c: photo, v: version, o: setup } */
+  function plate(k) {
+    if (!k) return ''; const v = Math.max(0, Math.min(4, k.v | 0)), o = v >= 3 ? cleanP(k.o, v) : null, id = v === 4 ? o.photo : k.c, P = PLATES[id]; if (!P) return '';
+    let cls = 'plt', st = `--p:url(${PDIR}${id}.webp)`, fx = [], gleam = '', edge = '', tint = '', pace = 1; const s = o ? SLOW[o.speed] : 1, wipe = (a, b) => `;--g1:${a};--g2:${b}`;
+    if (v === 1) { gleam = '<i class="pl-g"></i>'; st += wipe('rgba(255,255,255,.55)', '#fff'); edge = '<i class="pl-e" style="--ew:1px;--ec:linear-gradient(160deg,rgba(255,255,255,.6),rgba(255,255,255,.12) 45%,rgba(255,255,255,.45))"></i>'; }
+    if (v === 2) { cls += ' go gw'; fx = P[1] ? [P[1]] : []; st += `;--gc:${P[2]}`; edge = `<i class="pl-e" style="--ew:1.6px;--ec:linear-gradient(160deg,color-mix(in srgb,${P[2]} 55%,#fff),${P[2]} 50%,color-mix(in srgb,${P[2]} 70%,#fff))"></i>`; }
+    if (v >= 3) { pace = 1 / s; st += `;--sp:${(3.4 * s).toFixed(2)}s;--dr:${(26 * s).toFixed(1)}s`; if (o.move === 'yes') cls += ' go'; if (o.glow !== 'none') { cls += o.glow === 'rainbow' ? ' gw rb' : ' gw'; st += `;--gc:${o.glow === 'rainbow' ? '#ff5757' : v === 4 ? o.gc : o.glow === 'gold' ? '#f5b52e' : P[2]}`; } }
+    const shine = (kind, a, b, blend) => { gleam = `<i class="pl-g${kind === 'rainbow' ? ' rb' : ''}" style="--sp:${(5 * s).toFixed(2)}s"></i>`; st += wipe(a, b) + (blend ? ';--gb:screen' : ''); };
+    if (v === 3) {
+      fx = o.fx === 'own' ? (P[1] ? [P[1]] : []) : o.fx === 'none' ? [] : [o.fx]; const c = C[o.frame], S = { gold: 'rgba(255,220,110,.95),#fffbe6,rgba(255,220,110,.95)', white: 'rgba(255,255,255,.8),#fff,rgba(255,255,255,.8)', rainbow: '#ff5757,#fff25a,#58c8ff,#ff70e6', none: '' }[o.shim];
+      const F = o.frame === 'rainbow' ? `linear-gradient(90deg,${RB})` : c ? `linear-gradient(160deg,${c[2]},${c[1]} 40%,${c[3]} 62%,${c[1]})` : 'linear-gradient(160deg,#ffe08a,#f5c542 30%,#c98a14 55%,#f5c542)';
+      edge = `<i class="pl-e sl" style="--ew:3px;--es:250% 100%,${o.frame === 'rainbow' ? '200%' : '100%'} 100%;--ec:${S ? `linear-gradient(110deg,transparent 0 38%,${S},transparent 62%)` : 'linear-gradient(transparent,transparent)'},${F}"></i>`; if (S) shine(o.shim, o.shim === 'gold' ? 'rgba(255,205,90,.6)' : 'rgba(255,255,255,.55)', o.shim === 'gold' ? '#fff0b8' : '#fff');
+    }
+    if (v === 4) {
+      fx = Object.keys(MOVES).filter(f => o[MOVES[f][2]] === 'yes'); st += `;--z:${o.zoom / 100};--x:${o.x}%;--y:${o.y}%;--tc:${o.tc};--ta:${o.ta / 100};--gz:${{ small: .55, normal: 1, big: 1.9 }[o.gz]}`; tint = '<i class="pl-t"></i>';
+      const L = { one: [o.e1, o.e1], two: [o.e1, o.e2, o.e1], three: [o.e1, o.e2, o.e3, o.e1], rainbow: RB.split(',') }[o.ef]; if (o.edge !== 'none') edge = `<i class="pl-e sl" style="--ew:${{ thin: 1.5, normal: 3, thick: 5 }[o.edge]}px;--es:250% 100%,200% 100%;--ec:linear-gradient(110deg,transparent 0 42%,rgba(255,255,255,.9) 50%,transparent 58%),linear-gradient(90deg,${L.join(',')})"></i>`;
+      if (o.gleam !== 'none') shine(o.gleam, `rgba(${rgb(o.gl)},.55)`, o.gl, true);
+    }
+    const cv = fx.map(f => `<canvas data-f="${f}" data-c="${rgb(v === 4 ? o.fc : MOVES[f][1])}" data-n="${v === 4 ? o.fn / 100 : .5}" data-v="${pace.toFixed(2)}" data-at="${P[3] || '.7,.5'}"></canvas>`), sun = fx.indexOf('sun');      // the sun stays on its spot in the photo, so it moves with it
+    return `<i class="${cls}" style="${st}" aria-hidden="true"><i class="pl-i"><i class="pl-m"><i class="pl-p"></i>${tint}${sun < 0 ? '' : cv[sun]}</i>${cv.filter((_, i) => i !== sun).join('')}${gleam}<i class="pl-s"></i></i>${edge}</i>`;
+  }
+  document.head.append(Object.assign(document.createElement('style'), { textContent: `
+.plt{position:absolute;inset:0;border-radius:inherit;pointer-events:none}.plt i{position:absolute;inset:0;display:block}.plt .pl-i{overflow:hidden;border-radius:inherit;isolation:isolate}.plt canvas{position:absolute;inset:0;width:100%;height:100%;mix-blend-mode:screen;animation:plC .01s}@keyframes plC{from{opacity:.99}}
+.pl-p{background:var(--p) right center/cover no-repeat;transform:scale(var(--z,1));transform-origin:var(--x,100%) var(--y,50%)}.pl-t{background:var(--tc);opacity:var(--ta);mix-blend-mode:color}.pl-s{background:linear-gradient(90deg,rgba(30,31,34,.72),rgba(30,31,34,.28) 60%,rgba(30,31,34,.05))}
+.plt.go .pl-m{animation:plD var(--dr,26s) ease-in-out infinite alternate}@keyframes plD{from{transform:scale(1.14) translate(-3%,1.5%)}to{transform:scale(1.14) translate(4%,-2%)}}
+.pl-g{background:linear-gradient(110deg,transparent 0 36%,var(--g1) 46%,var(--g2) 50%,var(--g1) 54%,transparent 64%) 130% 0/260% 100% no-repeat;mix-blend-mode:var(--gb,overlay);animation:plG var(--sp,4.6s) ease-in-out infinite}@keyframes plG{0%,12%{background-position:130% 0}72%,100%{background-position:-30% 0}}
+.pl-g.rb{background:linear-gradient(110deg,transparent 0 30%,#ff5757 36%,#ffb238 41%,#fff25a 46%,#5dea80 51%,#58c8ff 56%,#9d8bff 60%,#ff70e6 64%,transparent 70%) 130% 0/260% 100% no-repeat;opacity:.6;mix-blend-mode:screen}
+.plt .pl-e{border-radius:inherit;padding:var(--ew,1px);background:var(--ec);background-size:var(--es,auto);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}.pl-e.sl{animation:plE var(--sp,3.4s) linear infinite}@keyframes plE{from{background-position:125% 0,0 0}to{background-position:-25% 0,-200% 0}}
+.plt.gw{box-shadow:0 0 calc(3px*var(--gz,1)) color-mix(in srgb,var(--gc) 80%,transparent),0 0 calc(11px*var(--gz,1)) color-mix(in srgb,var(--gc) 55%,transparent)}.plt.gw.rb{animation:plH 7s linear infinite}@keyframes plH{to{filter:hue-rotate(360deg)}}
+.mem:has(.plt)>.mtx,.mem:has(.plt)>.tiny,.mem:has(.plt)>.pic+span{filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.75))}.mem:has(.plt) small{color:#d9dce1}
+.off .plt,.off .plt *{animation-play-state:paused!important}
+@media (prefers-reduced-motion:reduce){.plt,.plt *{animation:none!important}}` }));
+  /* The moving light, drawn 30 times a second while it's on screen. x: canvas, w h: its size, t: seconds, s: a place to remember things, o: { c: color, n: how much, v: speed, at } */
+  const DRAW = {
+    aurora(x, w, h, t, s, o) { const st = w / 90; t *= o.v; for (let i = -2; i < 92; i++) { const u = i / 90, a = Math.max(0, .5 + .5 * Math.sin(u * 9 + t * .55) * Math.sin(u * 4.3 - t * .33 + 1) + .32 * Math.sin(u * 23 + t * .9)) * (.12 + .2 * o.n), y = h * (.6 + .12 * Math.sin(u * 6 + t * .4)), H = h * (.65 + .25 * Math.sin(u * 13 - t * .7)), g = x.createLinearGradient(0, y - H, 0, y + h * .12); g.addColorStop(0, `rgba(${o.c},0)`); g.addColorStop(.75, `rgba(${o.c},${a})`); g.addColorStop(1, `rgba(${o.c},0)`); x.fillStyle = g; x.fillRect(i * st - st * 1.5, y - H, st * 4, H + h * .12); } },
+    sun(x, w, h, t, s, o) { t *= o.v; const X = o.at[0] * w, Y = o.at[1] * h, b = .5 + .5 * Math.sin(t * .75), glow = (r, a) => { const g = x.createRadialGradient(X, Y, 0, X, Y, r); g.addColorStop(0, `rgba(${o.c},${a})`); g.addColorStop(.45, `rgba(${o.c},${a * .38})`); g.addColorStop(1, `rgba(${o.c},0)`); x.fillStyle = g; x.fillRect(0, 0, w, h); }; glow(w * (.34 + .14 * b), (.22 + .5 * b) * o.n); glow(h * (.5 + .25 * b), (.2 + .5 * b) * o.n);
+      for (let i = 0; i < 9; i++) { const v = (.05 + .09 * (.5 + .5 * Math.sin(t * .9 + i * 1.9))) * (.4 + b) * o.n * 1.5; x.save(); x.translate(X, Y); x.rotate(i * .698 + t * .05); const g = x.createLinearGradient(0, 0, w * .42, 0); g.addColorStop(0, `rgba(${o.c},${v})`); g.addColorStop(1, `rgba(${o.c},0)`); x.fillStyle = g; x.beginPath(); x.moveTo(0, 0); x.lineTo(w * .42, -h * .2); x.lineTo(w * .42, h * .2); x.fill(); x.restore(); } },
+    mist(x, w, h, t, s, o, dt) { const R = Math.random, N = Math.round(5 + 7 * o.n); s.p = s.p || Array.from({ length: N }, () => ({ x: R() * 1.4 - .2, y: .3 + R() * .75, r: .7 + R() * .9, v: .5 + R(), f: R() * 7 })); const thin = Math.min(1, w / h / 4.5); s.p.forEach(p => { p.x += .028 * p.v * dt * o.v; if (p.x > 1.35) p.x = -.35; const r = p.r * h * 1.15, a = (.2 + .1 * Math.sin(t * .5 + p.f)) * (.6 + o.n * .7) * thin; x.save(); x.translate(p.x * w, p.y * h); x.scale(2.3, .62); const g = x.createRadialGradient(0, 0, 0, 0, 0, r); g.addColorStop(0, `rgba(${o.c},${a})`); g.addColorStop(.5, `rgba(${o.c},${a * .5})`); g.addColorStop(1, `rgba(${o.c},0)`); x.fillStyle = g; x.fillRect(-r, -r, r * 2, r * 2); x.restore(); }); },
+    beams(x, w, h, t, s, o) { t *= o.v; for (let i = 0; i < 7; i++) { const W = h * (.42 + .3 * (i * .37 % 1)), a = (.1 + .42 * Math.pow(.5 + .5 * Math.sin(t * .5 + i * 1.7), 2)) * (.35 + .8 * o.n); x.save(); x.translate(w * (i / 6 * 1.1 + .04 * Math.sin(t * .22 + i * 2)), -h * .2); x.rotate(.5); const g = x.createLinearGradient(-W, 0, W, 0); g.addColorStop(0, `rgba(${o.c},0)`); g.addColorStop(.5, `rgba(${o.c},${a})`); g.addColorStop(1, `rgba(${o.c},0)`); x.fillStyle = g; x.fillRect(-W, -h, W * 2, h * 3.4); x.restore(); } } };
+  const live = new Map(); let running = false, prev = 0; const seen = window.IntersectionObserver ? new IntersectionObserver(l => { l.forEach(e => { const q = live.get(e.target); if (q) q.on = e.isIntersecting; }); wake(); }) : null;
+  const wake = () => { if (!running && live.size) { running = true; requestAnimationFrame(draw); } };
+  function draw(n) {
+    if (n - prev < 30) return requestAnimationFrame(draw); const dt = Math.min(.1, (n - prev) / 1000), t = Date.now() / 1000 % 86400; prev = n; let any = false;
+    for (const [c, q] of live) { if (!c.isConnected) { live.delete(c); if (seen) seen.unobserve(c); continue; } if (!q.on || (q.still && q.drawn)) continue; const w = c.clientWidth, h = c.clientHeight, d = Math.min(2, window.devicePixelRatio || 1); any = true; if (!w) continue; if (c.width !== Math.round(w * d)) { c.width = Math.round(w * d); c.height = Math.round(h * d); } q.x.setTransform(d, 0, 0, d, 0, 0); q.x.clearRect(0, 0, w, h); q.x.globalCompositeOperation = 'lighter'; DRAW[c.dataset.f](q.x, w, h, t, q.s, q.o, dt); q.drawn = true; }
+    if (any) requestAnimationFrame(draw); else running = false;      // nothing to move: stop until something shows up
+  }
+  // Names and rows are put on pages as text, so each part says hello when it appears: its first animation starting
+  document.addEventListener('animationstart', e => {
+    const c = e.target; if (e.animationName === 'plC' && !live.has(c) && DRAW[c.dataset.f]) { const D = c.dataset; live.set(c, { x: c.getContext('2d'), s: {}, on: true, still: !!c.closest('.off'), o: { c: D.c, n: +D.n, v: +D.v, at: D.at.split(',').map(Number) } }); if (seen) seen.observe(c); wake(); }
+    if (e.animationName === 'plD' && !c._t) { c._t = 1; const d = parseFloat(getComputedStyle(c).animationDuration) * 2; c.style.animationDelay = `-${(Date.now() / 1000 % d).toFixed(2)}s`; }      // by the clock, so a row that gets redrawn doesn't jump
+  }, true);
+
   /* The customizer, for a gweeban (v 3) or a 4th Dimensional (v 4). form() is the controls; each has data-k, and its value is the setting */
   const big = x => x[0].toUpperCase() + x.slice(1), sel = (k, t, l, v) => `<label>${t}<select id="o-${k}" data-k="${k}">${l.map(([a, b]) => `<option value="${a}"${a === v ? ' selected' : ''}>${b}</option>`).join('')}</select></label>`, col = (k, t, v) => `<label>${t}<input type="color" id="o-${k}" data-k="${k}" value="${v}"></label>`;
+  const numb = (k, t, v) => `<label>${t}<input type="range" id="o-${k}" data-k="${k}" min="${NUMP[k][0]}" max="${NUMP[k][1]}" value="${v}"></label>`, tick = (k, t, v) => `<label class="ck"><input type="checkbox" id="o-${k}" data-k="${k}"${v === 'yes' ? ' checked' : ''}>${t}</label>`;
   function form(kind, v, opts) {
+    if (kind === 'plate') {
+      const o = cleanP(opts, v), g = (t, l) => `<fieldset><legend>${t}</legend><div class="opts">${l.filter(Boolean).join('')}</div></fieldset>`, P = (k, t) => sel(k, t, (v === 4 ? PICKP4 : PICKP)[k].map(x => [x, C[x] ? C[x][0] : MOVES[x] ? MOVES[x][0] : x === 'own' ? 'Its own' : big(x)]), o[k]), many = [['one', 'One color'], ['two', 'Two colors'], ['three', 'Three colors'], ['rainbow', 'Rainbow']], kinds = [['none', 'None'], ['color', 'One color'], ['rainbow', 'Rainbow']], n = { one: 1, two: 2, three: 3, rainbow: 0 }[o.ef];
+      if (v !== 4) return `<div class="opts">${[P('frame', 'Frame'), P('shim', 'Shimmer'), P('glow', 'Glow'), P('fx', 'Moving light'), P('move', 'Photo drifts'), P('speed', 'Speed')].join('')}</div>`;
+      return g('Photo', [sel('photo', 'Photo', PID.map(i => [i, PLATES[i][0]]), o.photo), numb('zoom', 'Zoom', o.zoom), numb('x', 'Left and right', o.x), numb('y', 'Up and down', o.y), P('move', 'Photo drifts')]) + g('Tint', [col('tc', 'Color', o.tc), numb('ta', 'How strong', o.ta)]) +
+        g('Moving light', [...Object.values(MOVES).map(m => tick(m[2], m[0], o[m[2]])), col('fc', 'Color', o.fc), numb('fn', 'How much', o.fn)]) + g('Edge', [P('edge', 'Thickness'), o.edge !== 'none' && sel('ef', 'Colors', many, o.ef), ...[1, 2, 3].map(i => o.edge !== 'none' && n >= i && col('e' + i, n > 1 ? 'Color ' + i : 'Color', o['e' + i]))]) +
+        g('Shimmer and glow', [sel('gleam', 'Shimmer', kinds, o.gleam), o.gleam === 'color' && col('gl', 'Shimmer color', o.gl), sel('glow', 'Glow', kinds, o.glow), o.glow === 'color' && col('gc', 'Glow color', o.gc), o.glow !== 'none' && P('gz', 'Glow size'), P('speed', 'Speed')]);
+    }
     if (kind === 'font') {
       const o = cleanF(opts, v), L = { typed: 'As typed', upper: 'ALL CAPS', lower: 'all lowercase' }, F = FID.map(x => [x, FONTS[x][0]]), n = { one: 1, two: 2, three: 3 }[o.mix], g = (t, l) => `<fieldset><legend>${t}</legend><div class="opts">${l.filter(Boolean).join('')}</div></fieldset>`, P = k => SHAPE[k].map(x => [x, L[x] || big(x)]);
       return (v === 4 ? g('Fonts', [sel('mix', 'Mix', [['one', 'One font'], ['two', 'Two fonts'], ['three', 'Three fonts']], o.mix), sel('f1', n > 1 ? 'Font 1' : 'Font', F, o.f1), n > 1 && sel('f2', 'Font 2', F, o.f2), n > 2 && sel('f3', 'Font 3', F, o.f3)]) : '') +
@@ -134,7 +206,7 @@
       grp('Glow', [sel('glow', 'Type', [['none', 'None'], ['color', 'One color'], ['rainbow', 'Rainbow']], o.glow), o.glow === 'color' && col('g1', 'Color', o.g1), o.glow === 'color' && sel('gsize', 'Size', PICK4.gsize.map(x => [x, big(x)]), o.gsize)]) +
       grp('Motion', [sel('move', 'Colors slide', [['yes', 'Yes'], ['no', 'No']], o.move), sel('dir', 'Blend direction', [['across', 'Side to side'], ['down', 'Up and down']], o.dir), sel('speed', 'Speed', PICK4.speed.map(x => [x, big(x)]), o.speed)]);
   }
-  const fix = (kind, v, o) => kind === 'font' ? cleanF(o, v) : v === 4 ? clean4(o) : clean(o);
+  const fix = (kind, v, o) => kind === 'plate' ? cleanP(o, v) : kind === 'font' ? cleanF(o, v) : v === 4 ? clean4(o) : clean(o);
   document.head.append(Object.assign(document.createElement('style'), { textContent: `
 .gf{display:inline-block;max-width:100%;font-weight:400}.gf>span{display:inline-block;max-width:100%}.gf .gn{letter-spacing:inherit;padding-top:.12em;padding-bottom:.28em;margin:-.12em 0 -.28em}
 .gn.mt1{background:linear-gradient(110deg,#aab2c0 0 36%,#fff 47%,#fff 53%,#aab2c0 64%) 0 0/250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:gnS 3.4s linear infinite}.gn.mt2{background:linear-gradient(#fff 22%,#c3cad6 55%,#8e98a9 88%);-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -146,8 +218,8 @@
 .gf{--mt:3.2s}.gf.p-slow{--mt:5.5s}.gf.p-fast{--mt:1.6s}.gf.m-float{animation:gfF var(--mt) ease-in-out infinite}.gf.m-sway{animation:gfS var(--mt) ease-in-out infinite;transform-origin:50% 100%}.gf.m-pulse{animation:gfP var(--mt) ease-in-out infinite}.gf.m-shake{animation:gfK calc(var(--mt)/8) linear infinite}
 @keyframes gfF{0%,100%{transform:translateY(.07em)}50%{transform:translateY(-.09em)}}@keyframes gfS{0%,100%{transform:rotate(-1.6deg)}50%{transform:rotate(1.6deg)}}@keyframes gfP{0%,100%{transform:scale(.97)}50%{transform:scale(1.03)}}@keyframes gfK{0%,100%{transform:translate(0,0)}25%{transform:translate(.025em,-.02em)}50%{transform:translate(-.02em,.025em)}75%{transform:translate(.02em,.02em)}}
 @media (prefers-reduced-motion:reduce){.gf,.gn.mt1,.gn.mt3{animation:none!important}}
-` + '.gform fieldset{border:0;margin:0 0 14px;padding:0}.gform legend{padding:0;margin-bottom:6px;font-weight:700;color:#f2f3f5}.gform input[type=color]{padding:4px;height:44px;cursor:pointer}' }));
-  window.GName = { COLORS: C, IDS: Object.keys(C), VERSIONS: V, PICK, BASE, BASE4, FONTS, clean, clean4, fix, form, html, edge, font, look };
+` + '.gform fieldset{border:0;margin:0 0 14px;padding:0}.gform legend{padding:0;margin-bottom:6px;font-weight:700;color:#f2f3f5}.gform input[type=color]{padding:4px;height:44px;cursor:pointer}.gform .opts{align-items:end}.gform input[type=range]{width:100%;height:44px;margin:0;padding:0;accent-color:#5865f2;background:none;border:0}.gform .ck{display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 10px;background:#1e1f22;border-radius:8px;cursor:pointer}.gform .ck input{width:18px;height:18px;min-height:0;margin:0;accent-color:#5865f2;flex:none}' }));
+  window.GName = { COLORS: C, IDS: Object.keys(C), VERSIONS: V, PICK, BASE, BASE4, FONTS, clean, clean4, fix, form, html, edge, font, look, PLATES, plate };
 })();
 
 (function () {
@@ -166,11 +238,11 @@
 
   const N = window.GName, on = (pid, kind) => (dress[pid] || {})[kind];
   // a colored name or a border. Each remembers whose it is, so paint() can change it later
-  const inside = e => e.classList.contains('gnw') ? N.look(e.dataset.n, on(e.dataset.p, 'name'), on(e.dataset.p, 'font')) : N.edge(e.classList.contains('grg') ? 'ring' : 'box', on(e.dataset.p, e.classList.contains('grg') ? 'ring' : 'box'));
+  const inside = e => e.classList.contains('gnp') ? N.plate(on(e.dataset.p, 'plate')) : e.classList.contains('gnw') ? N.look(e.dataset.n, on(e.dataset.p, 'name'), on(e.dataset.p, 'font')) : N.edge(e.classList.contains('grg') ? 'ring' : 'box', on(e.dataset.p, e.classList.contains('grg') ? 'ring' : 'box'));
   const name = (pid, text) => pid ? `<span class="gnw" data-p="${esc(pid)}" data-n="${esc(text)}">${N.look(text, on(pid, 'name'), on(pid, 'font'))}</span>` : esc(text);
-  const border = (cls, kind) => pid => pid ? `<span class="${cls}" data-p="${esc(pid)}" aria-hidden="true">${N.edge(kind, on(pid, kind))}</span>` : '', ring = border('grg', 'ring'), box = border('gbx', 'box');
+  const border = (cls, kind) => pid => pid ? `<span class="${cls}" data-p="${esc(pid)}" aria-hidden="true">${N.edge(kind, on(pid, kind))}</span>` : '', ring = border('grg', 'ring'), box = border('gbx', 'box'), photo = pid => pid ? `<span class="gnp" data-p="${esc(pid)}" aria-hidden="true">${N.plate(on(pid, 'plate'))}</span>` : '';
   function paint(root) {
-    (root || document).querySelectorAll('.gnw[data-p],.grg[data-p],.gbx[data-p]').forEach(e => { const h = inside(e); if (e._h !== h) { if (e._h !== undefined || e.innerHTML !== h) e.innerHTML = h; e._h = h; } });
+    (root || document).querySelectorAll('.gnw[data-p],.grg[data-p],.gbx[data-p],.gnp[data-p]').forEach(e => { const h = inside(e); if (e._h !== h) { if (e._h !== undefined || e.innerHTML !== h) e.innerHTML = h; e._h = h; } });
     (root || document).querySelectorAll('.gfr[data-p],.gpl[data-p]').forEach(e => {
       const u = bg(src(worn(e.dataset.p, e.classList.contains('gfr') ? 'frame' : 'nameplate')));
       if ((e._u || '') !== u) { e._u = u; e.style.setProperty('--u', u || 'none'); e.classList.toggle('on', !!u); }
@@ -194,15 +266,15 @@
     '.gfr,.gpl{display:none;position:absolute;pointer-events:none}.gfr.on,.gpl.on{display:block}' +
     '.gfr{inset:-10%;background:var(--u) center/contain no-repeat}' +                    // a frame picture is 1.2 times as wide as the avatar inside it
     '.gpl{inset:0;border-radius:inherit;background:linear-gradient(90deg,rgba(30,31,34,.72),rgba(30,31,34,.28) 60%,rgba(30,31,34,.05)),var(--u) right center/cover no-repeat}' +
-    '.grg,.gbx{display:contents}.gav{position:relative;display:inline-block;flex:none;align-self:center;line-height:0;font-style:normal}.gstk{position:absolute;display:block;height:auto}' }));
+    '.grg,.gbx,.gnp{display:contents}.gnp{border-radius:inherit}.mem:has(.plt.gw){margin:5px 0}.gav{position:relative;display:inline-block;flex:none;align-self:center;line-height:0;font-style:normal}.gstk{position:absolute;display:block;height:auto}' }));
   window.GLook = {
-    load, paint, src, worn, stickers, place, frame: (f => pid => f(pid) + ring(pid))(layer('gfr', 'frame')), plate: layer('gpl', 'nameplate'), name, box,
+    load, paint, src, worn, stickers, place, frame: (f => pid => f(pid) + ring(pid))(layer('gfr', 'frame')), plate: (f => pid => f(pid) + photo(pid))(layer('gpl', 'nameplate')), name, box,
     /* For pages built from elements: the name in its color */
     nameEl(text, pid) { const s = document.createElement('span'); s.innerHTML = name(pid, text); return pid ? s.firstChild : document.createTextNode(text); },
     get state() { return state; }, get items() { return [...items.values()]; }, item: id => items.get(id) || null,
     /* My own change, shown right away without asking the database again */
     set(pid, look) { looks[pid] = look || {}; paint(); subs.forEach(f => { try { f(); } catch (e) {} }); },
-    /* The same for shrine things: { name, ring, font, box }, each { c: color, v: version, o: gweeban setup } */
+    /* The same for shrine things: { name, ring, font, box, plate }, each { c: color, v: version, o: gweeban setup } */
     dress(pid, d) { dress[pid] = d || {}; paint(); subs.forEach(f => { try { f(); } catch (e) {} }); },
     /* For the games, which build pages from elements: wraps an avatar and adds the player's frame */
     wrap(img, pid) { if (!pid) return img; const s = document.createElement('i'); s.className = 'gav'; s.append(img); s.insertAdjacentHTML('beforeend', window.GLook.frame(pid)); return s; },
