@@ -40,6 +40,8 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 @media(max-height:620px){.name{margin-bottom:8px}.name button{width:52px;height:52px}.name h1{font-size:28px}.rolls button{display:flex;align-items:center;justify-content:center;gap:10px;font-size:24px}#ui{padding-bottom:12px}}
 .pal th small{display:block;font-weight:500;font-size:12px}.pal .four th{border-top:1px solid #3f4147;font-size:16px;color:#c7a6ff}.pal .four th small{color:#a3a9b2}.pal .no{display:inline-block;min-width:44px;padding:3px 4px;color:#6d7078;font-size:18px}#lkMsg{min-height:1.5em;margin:10px 0 0!important}#lkMsg.bad{color:#ff9a9a}
 .acts .wear{background:#4f7bf0;box-shadow:inset 0 3px 0 #92aeff}.acts button:disabled{filter:brightness(.75)}
+/* on top of the Shop's row of shrines */
+.inline{color-scheme:dark}.inline,.inline body{background:transparent!important}.inline #bar,.inline #back,.inline #openN,.inline #ui,.inline #say,.inline #wait{display:none!important}.inline #got{bottom:auto!important;top:var(--gy,60%);width:min(460px,calc(100% - 12px))}.inline #got h2{font-size:28px}.inline #got p{font-size:16px;margin:2px 0 8px}.inline .acts{gap:8px}.inline .acts button{font-size:19px;padding:8px 14px}.inline #plus{font-size:48px}
 /* inside the hub the music player sits in the bottom left corner */
 @media(max-width:1080px){.inhub #ui{padding-bottom:74px}.inhub #got{bottom:74px}}
 .inhub #book .in{padding-bottom:110px}
@@ -72,12 +74,13 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 <script>
 /* The shrines. The database (gweeban-shrines-setup.sql) decides every roll, knows what everyone has, and only tells
    this page about shrines you've unlocked. Each shrine's head is two files in assets/shrines/: its shape (.json) and its picture (.jpg).
-   Opened as shrine.html#name/11 it goes to that shrine and rolls 11 times. #looks is only the looks page, with no shrine behind it. */
+   Opened as shrine.html#name/11 it goes to that shrine and rolls 11 times. #looks is only the looks page, with no shrine behind it.
+   #inline is how the Shop uses it: see-through, on top of the shrine's picture in the row, and the Shop starts each roll with shrine.play(). */
 {
 const $ = s => document.querySelector(s), T = window.THREE, N = window.GName, EMBEDDED = window.parent !== window; document.documentElement.classList.toggle('inhub', EMBEDDED);
 const TIERS = ['', 'Shiny', 'Legendary', 'Gweeban', '4th Dimensional'], GLOW = ['#ffe9b0', '#8fe9ff', '#ffc93b', '#ff5fd2', '#b07aff'], WORD = { name: 'name color', ring: 'avatar border', font: 'font', box: 'online list border' };
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, coin = '<svg class="gc"><use href="#coin"/></svg>', fmt = n => Math.round(n).toLocaleString('en-US');
-const go = location.hash.slice(1).split('/'), ONLY = go[0] === 'looks'; try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}      // so a refresh never rolls again
+const go = location.hash.slice(1).split('/'), ONLY = go[0] === 'looks', INLINE = go[0] === 'inline'; document.documentElement.classList.toggle('inline', INLINE); let spot = null, live = false, fin = null, told = {}; try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}      // so a refresh never rolls again
 let SH = [], look = {}, cur = 0, busy = false, speed = 1, held = null, ready = false;      // held: coins to show while a roll is being revealed
 const me = () => window.GP && GP.me(), who = () => (me() || {}).name || 'Your name', AV = () => { const a = (me() || {}).avatar; return /^c\d\d$/.test(a || '') ? a : 'c01'; };
 const has = (n, id, v) => SH[n].own.has(id + '/' + v), kinds = (n = cur) => SH[n].items.filter(i => has(n, i[0], 0)).length, label = id => id === SH[cur].special ? '4th Dimensional' : (SH[cur].items.find(i => i[0] === id) || [0, id])[1], purse = () => held != null ? held : GCoin.coins;
@@ -88,7 +91,7 @@ const pic = (px, k, f = AV()) => `<span class="pic" style="width:${px}px;height:
 function say(text, btn, f) { const e = $('#say'); e.hidden = !text; e.textContent = text || ''; if (btn) { const b = document.createElement('button'); b.type = 'button'; b.textContent = btn; b.onclick = f; e.append(b); } }
 const signIn = () => { if (EMBEDDED) window.parent.postMessage('gweeba-signin', '*'); else location.href = '../'; };
 function hud() {
-  if (!SH.length) return; const s = SH[cur], n = kinds(), nx = SH[cur + 1], open = nx && nx.open, inn = !!me() && GCoin.state === 'ready';
+  if (!SH.length) return; if (live && told.coins) told.coins(purse()); const s = SH[cur], n = kinds(), nx = SH[cur + 1], open = nx && nx.open, inn = !!me() && GCoin.state === 'ready';
   $('#coins').textContent = inn ? fmt(purse()) : '…'; $('#found').textContent = me() ? `${n}/${s.items.length} found` : ''; $('#nm').textContent = s.name; $('#openN').hidden = !me();
   $('#need').textContent = !nx ? `${n} of ${s.items.length} found` : open ? 'Next shrine unlocked!' : s.need ? `${Math.max(0, s.need - n)} more to find to unlock the next` : 'More to come';
   $('#prev').style.visibility = cur ? '' : 'hidden'; $('#next').style.visibility = nx ? '' : 'hidden'; $('#prev').disabled = $('#next').disabled = $('#openN').disabled = busy;
@@ -132,10 +135,10 @@ const eggM = flat({ color: 0xffffff, emissive: 0x4a4a4a, side: T.DoubleSide });
 
 /* A prize is drawn on the page above the 3D scene: a name, an avatar or a row of the online list. The group says where it is and how big */
 const DRAW = { name: [k => N.look(who(), k, wearing('font')), (k, c) => N.html(c, k)], font: [k => N.look(who(), wearing('name'), k), (k, c) => N.look(c, null, k)], ring: [k => pic(96, k), k => pic(40, k)], box: [k => `<span class="mem one">${N.edge('box', k)}${pic(32, wearing('ring'))}<span class="tiny">${N.look(who(), wearing('name'), wearing('font'))}</span></span>`, (k, c) => `<span class="cb">${N.edge('box', k)}${c}</span>`] };
-function prize(it, s) { const g = new T.Group(), e = document.createElement('div'); g.s = s; g.solo = who(); g.set = SH[cur].kind; e.className = 'pz p-' + g.set; e.innerHTML = DRAW[g.set][0]({ c: it.i, v: it.t }, label(it.i)); $('#names').append(e); g.el = e; g.it = it; return g; }
+function prize(it, s) { const g = new T.Group(), e = document.createElement('div'); g.s = s; g.solo = who(); g.set = SH[cur].kind; e.className = 'pz p-' + g.set; e.style.visibility = 'hidden'; e.innerHTML = DRAW[g.set][0]({ c: it.i, v: it.t }, label(it.i)); $('#names').append(e); g.el = e; g.it = it; return g; }
 const relabel = p => { p.el.innerHTML = DRAW[p.set][1]({ c: p.it.i, v: p.it.t }, label(p.it.i)); p.small = true; };
 const drop = p => { S.remove(p); p.el.remove(); }, V3 = new T.Vector3();
-function pin() { shown.forEach(p => { V3.copy(p.position).project(cam); const nm = p.set === 'name' || p.set === 'font', k = p.scale.x / p.s * (nm || p.small ? 1 : p.set === 'ring' ? 1.35 : Math.min(1.3, innerWidth * .86 / 290)), px = !nm ? 16 : p.small ? Math.min(26, innerWidth / 24) : Math.min(76, innerWidth * .84 / (p.solo.length * .58 + 1.6)); p.el.style.visibility = p.visible && k > .03 ? '' : 'hidden'; p.el.style.fontSize = px + 'px'; p.el.style.transform = `translate(${(V3.x + 1) / 2 * innerWidth}px,${(1 - V3.y) / 2 * innerHeight}px) translate(-50%,-50%) scale(${k.toFixed(3)})`; }); }
+function pin() { const wide = spot ? Math.min(innerWidth, spot.w * 1.35) : innerWidth; shown.forEach(p => { V3.copy(p.position).project(cam); const nm = p.set === 'name' || p.set === 'font', k = p.scale.x / p.s * (nm || p.small ? 1 : p.set === 'ring' ? (spot ? 1 : 1.35) : Math.min(1.3, innerWidth * .86 / 290)), px = !nm ? 16 : p.small ? Math.min(spot ? 20 : 26, innerWidth / 24) : Math.min(spot ? 52 : 76, wide * .84 / (p.solo.length * .58 + 1.6)); p.el.style.visibility = p.visible && k > .03 ? '' : 'hidden'; p.el.style.fontSize = px + 'px'; p.el.style.transform = `translate(${(V3.x + 1) / 2 * innerWidth}px,${(1 - V3.y) / 2 * innerHeight}px) translate(-50%,-50%) scale(${k.toFixed(3)})`; }); }
 
 
 /* ---------- Animation ---------- */
@@ -158,14 +161,14 @@ async function lay(it, s) {
 async function plus(n) { held += n; hud(); const e = $('#plus'), v = new T.Vector3(0, mouthY() + .7, 3).project(cam), y = (1 - v.y) / 2 * innerHeight; e.innerHTML = `+${n} ${coin}`; await tw(.75, k => { e.style.opacity = k < .7 ? 1 : (1 - k) / .3; e.style.transform = `translateY(${y - 40 - (calm ? 0 : 90 * (1 - (1 - k) * (1 - k)))}px) scale(${Math.min(1, .5 + k * 4)})`; }, E.lin); e.style.opacity = 0; }
 let shown = []; const tidy = async () => { const l = shown; await tw(.18, k => l.forEach(p => p.scale.setScalar(Math.max(.01, p.s * (1 - k))))); shown = []; l.forEach(drop); };
 
-async function done() { held = null; $('#ui').classList.remove('off'); hud(); }
+async function done(err) { held = null; if (fin) { const f = fin; fin = null; live = false; f(err || ''); } $('#ui').classList.remove('off'); hud(); }
 async function roll(n) {
   const s = SH[cur], cost = n === 1 ? s.price : s.price11; if (busy || !ready || !me() || GCoin.state !== 'ready' || GCoin.coins < cost) return;
   busy = true; speed = 1; say(); $('#got').hidden = true; $('#ui').classList.add('off'); held = GCoin.coins - cost; hud(); if (shown.length) await tidy();
-  let r; try { r = await GCoin.play('shrine_roll', { p_shrine: s.id, p_n: n, p_price: cost }); } catch (e) { busy = false; await refresh(); await done(); say(e.message.replace(/\.?$/, '.')); return; }
+  let r; try { r = await GCoin.play('shrine_roll', { p_shrine: s.id, p_n: n, p_price: cost }); } catch (e) { busy = false; const why = e.message.replace(/\.?$/, '.'); await refresh(); await done(why); say(why); return; }
   const L = r.got.map(g => ({ i: g.i, t: g.v, had: !g.new })).sort((a, b) => a.t - b.t || a.had - b.had), fresh = L.filter(x => !x.had), dup = L.length - fresh.length; held = r.coins - r.back;
   // where the finished prizes wait during a roll of 11: rows of up to 4 in front of the face
-  const z = 5, h = 2 * Math.tan(cam.fov * Math.PI / 360) * (camZ - z), w = h * cam.aspect, m = fresh.length, rows = Math.ceil(m / 4), gx = Math.min(2.5, w * .95 / 4), at = fresh.map((_, i) => { const q = Math.floor(i / 4), c = q === rows - 1 ? m - q * 4 : 4; return new T.Vector3((i % 4 - (c - 1) / 2) * gx, -3.2 + (rows - 1) * .95 - q, z); });
+  const z = 5, h = 2 * Math.tan(cam.fov * Math.PI / 360) * (camZ - z), w = h * (spot ? innerWidth / (spot.h * 1100 / 1060) : cam.aspect), m = fresh.length, rows = Math.ceil(m / 4), gx = Math.min(2.5, w * .95 / 4), at = fresh.map((_, i) => { const q = Math.floor(i / 4), c = q === rows - 1 ? m - q * 4 : 4; return new T.Vector3((i % 4 - (c - 1) / 2) * gx, (spot ? -2.8 : -3.2) + (rows - 1) * .95 - q, z); });
   await jaw(0, 1, .9);
   for (const x of L) { if (x.had) { await plus(s.refund); continue; } shown.forEach(p => { p.visible = false; }); const p = await lay(x, 1.05); s.own.add(x.i + '/' + x.t); hud(); await wait(n === 1 ? .1 : .45 + x.t * .35); if (n > 1) { await tw(.2, k => p.scale.setScalar(1.05 * (1 - k) + .01)); p.visible = false; } }
   await jaw(1, 0, .8); take(r); await GCoin.load(); held = null;
@@ -175,7 +178,7 @@ async function roll(n) {
   busy = false; const g = $('#got'), x = fresh[0], best = fresh[m - 1], W = WORD[s.kind];
   g.innerHTML = (n === 1 ? `<h2>${label(x.i)}</h2><p>${x.t === 4 ? `<span class="c4">1 in ${fmt(s.odds[4])}</span> ${W}` : x.t ? `<span class="c${x.t}">${TIERS[x.t]}</span> ${W}` : W[0].toUpperCase() + W.slice(1)}</p>` : `<h2>${m} new</h2><p>${best.t ? `Best: <span class="c${best.t}">${best.t === 4 ? '' : TIERS[best.t] + ' '}${label(best.i)}</span>` : ''}${best.t && dup ? '. ' : ''}${dup ? `+${fmt(r.back)} coins from duplicates` : ''}</p>`) + `<div class="acts"><button type="button" class="o" id="ok">OK</button>${n === 1 ? `<button type="button" class="o wear" id="wearIt">${x.t >= 3 ? 'Customize' : 'Wear it'}</button>` : '<button type="button" class="o wear" id="seeAll">Looks</button>'}<button type="button" class="o again" id="again" data-n="${n}">Again ${coin}${fmt(cost)}</button></div>`; g.hidden = false; hud();
   const shut = async () => { g.hidden = true; await tidy(); await done(); }; $('#ok').onclick = shut; $('#again').onclick = () => roll(n); $('#ok').focus({ preventScroll: true });
-  if (n === 1) $('#wearIt').onclick = async e => { if (x.t >= 3) { await shut(); set = s.kind; wear(s, x.i, x.t); openLooks(); return; } const b = e.currentTarget; b.disabled = true; b.textContent = await wear(s, x.i, x.t) ? 'Wearing it' : 'Didn\'t save'; }; else $('#seeAll').onclick = async () => { await shut(); set = s.kind; openLooks(); };
+  if (n === 1) $('#wearIt').onclick = async e => { if (x.t >= 3) { await shut(); set = s.kind; const w = wear(s, x.i, x.t); if (INLINE) { await w; window.parent.openLooks(null, set); } else openLooks(); return; } const b = e.currentTarget; b.disabled = true; b.textContent = await wear(s, x.i, x.t) ? 'Wearing it' : 'Didn\'t save'; }; else $('#seeAll').onclick = async () => { await shut(); set = s.kind; if (INLINE) window.parent.openLooks(null, set); else openLooks(); };
 }
 /* Slide to another shrine */
 async function visit(n) {
@@ -222,20 +225,28 @@ async function start(first) {
   if (!m || !m.ok || !m.shrines.length) { $('#wait').textContent = 'The shrines aren\'t open yet.'; return; }
   if (!first) { shown.forEach(drop); shown = []; $('#got').hidden = true; $('#book').hidden = true; SH.forEach(s => { if (s.g) s.g.visible = false; }); if (!m.shrines[cur].open) cur = 0; }
   take(m); if (first) { const n = SH.findIndex(s => s.open && s.id === go[0]); if (n > 0) cur = n; }
-  if (ONLY) { const w = $('#wait'); if (w) w.hidden = true; $('#bar').hidden = true; if (me()) { say(); openLooks(); } else say('Sign in to change your look.', 'Sign in', signIn); ready = true; return; }
+  if (ONLY) { const w = $('#wait'); if (w) w.hidden = true; $('#bar').hidden = true; if (go[1] && SH.some(s => s.open && s.kind === go[1])) set = go[1]; if (me()) { say(); openLooks(); } else say('Sign in to change your look.', 'Sign in', signIn); ready = true; return; }
+  if (INLINE) { await GCoin.load(); ready = true; build(SH[0]).catch(() => {}); return; }
   await GCoin.load(); try { await build(SH[cur]); } catch (e) { $('#wait').textContent = 'The shrine couldn\'t load. Check your connection and refresh.'; return; }
   SH[cur].g.visible = true; const w = $('#wait'); if (w) w.hidden = true; ready = true; $('#ui').classList.remove('off'); hud(); if (me()) say(); else say('Sign in to roll. What you find is saved to your profile.', 'Sign in', signIn);
   if (first && me()) { if (go[1] === '1' || go[1] === '11') roll(+go[1]); }
 }
-function size() { const w = innerWidth, h = innerHeight; R.setSize(w, h, false); cam.aspect = w / h; const k = Math.tan(cam.fov * Math.PI / 360); camZ = Math.max(6 / k, 3.35 / k / cam.aspect) + 2; lookY = -1.75; cam.updateProjectionMatrix(); }
+function size() { const w = innerWidth, h = innerHeight; if (!w || !h) return; R.setSize(w, h, false); if (INLINE) { if (!spot) return; const f = spot.h * 1100 / 1060; cam.fov = 22; cam.aspect = spot.w / f; camZ = 31.5; cam.setViewOffset(spot.w, f, -spot.x, f * 40 / 1100 - spot.y, w, h); cam.updateProjectionMatrix(); $('#got').style.setProperty('--gy', spot.y + spot.h * .635 + 'px'); return; } cam.aspect = w / h; const k = Math.tan(cam.fov * Math.PI / 360); camZ = Math.max(6 / k, 3.35 / k / cam.aspect) + 2; lookY = -1.75; cam.updateProjectionMatrix(); }
 addEventListener('resize', size); size(); hud(); let last = performance.now();
 function step(dt) {
   dt *= busy ? speed : 1; now += dt; for (const j of [...jobs]) { const k = Math.min(1, (now - j.s) / j.d); j.f(j.e(k)); if (k >= 1) { jobs.delete(j); j.ok(); } }
-  cam.position.set(0, lookY + 1.2, camZ); cam.lookAt(0, lookY, 0);
+  if (INLINE) { cam.position.set(0, -.6, camZ); cam.lookAt(0, -2.45, 0); } else { cam.position.set(0, lookY + 1.2, camZ); cam.lookAt(0, lookY, 0); }      // inline is the same view the row's pictures were made with
   pin(); R.render(S, cam);
 }
-R.setAnimationLoop(t => { const dt = Math.min(.05, Math.max(0, (t - last) / 1000)); last = t; if (!window.HOLD) step(dt); });
-window.shrine = { step, get busy() { return busy; }, get ready() { return ready; } };
+R.setAnimationLoop(t => { const dt = Math.min(.05, Math.max(0, (t - last) / 1000)); last = t; if (!window.HOLD && (!INLINE || live)) step(dt); });
+window.shrine = { step, get busy() { return busy; }, get ready() { return ready; },
+  /* For the Shop. at: where the picture is on this page { x, y, w, h }. on: { show() when the 3D one is drawn, coins(n) as they change }. Ends when they press OK */
+  async warm(id) { const s = SH.find(x => x.id === id && x.open); if (s && s !== SH[cur]) await build(s); }, place(at) { spot = at; size(); },
+  async play(id, n, at, on) {
+    if (busy || live) return ''; let i = SH.findIndex(x => x.open && x.id === id); if (i < 0) { await refresh(); i = SH.findIndex(x => x.open && x.id === id); } if (i < 0) return 'That shrine is locked.';
+    try { await build(SH[i]); } catch (e) { return 'The shrine couldn\'t load. Try again.'; } await GCoin.load(); SH.forEach((s, k) => { if (s.g) { s.g.visible = k === i; s.g.position.x = 0; } }); cur = i; told = on || {}; spot = at; size(); live = true; step(0); step(0); if (told.show) told.show();
+    return new Promise(ok => { fin = ok; roll(n).then(() => { if (fin && !busy && $('#got').hidden) done(); }); });
+  } };
 let was = (me() || {}).id; GP.onChange(() => { const i = (me() || {}).id; if (i !== was) { was = i; if (!busy) start(false); } else hud(); });
 GCoin.onChange(() => { if (!busy) hud(); }); setInterval(() => { if (!busy && ready) hud(); }, 1000);
 if (GP.clock) GP.clock('casino');
