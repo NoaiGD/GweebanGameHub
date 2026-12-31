@@ -79,6 +79,7 @@ So we're back where we started. Great.
 [OUT OF COINS]
 # Your wallet is empty
 You're out. Your wallet's still mining, so come back later.
+Out of coins? Try the Earn page. That's where broke people go.
 Empty pockets. Go let that wallet mine for a bit.
 
 
@@ -220,3 +221,21 @@ You could have bet that. I'm proud of you. And a little sad.
 The truck's late. The truck's always late.
 Nothing yet. Stop licking the glass.
 Come back when I've got something to overcharge you for.
+
+
+[BROKE: JOE OFFERS]
+# On the Earn page, when you have almost nothing left and he's about to help
+Look at you. Take the coins before I change my mind.
+I can hear your wallet echo from here.
+You lost it all? In my casino? I'm touched.
+Fine. A little something so you can lose again.
+Don't tell anyone I'm nice.
+
+
+[BROKE: JOE PAYS]
+# Right after you take his coins
+That's not a gift. It's bait.
+You'll give it back. You always do.
+Buy yourself something. Like a chair at my roulette table.
+Come back tomorrow, broke again. I'll be here.
+I'm writing this off as a business expense.
