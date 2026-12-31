@@ -966,7 +966,10 @@ function render() {
   $('chatInput').placeholder = canDraw() ? 'Chat (others who guessed can see)…' : 'Type your guess…';
 
   // Overlay
-  const o = $('overlay'); o.innerHTML = ''; o.classList.remove('hidden');
+  // The countdown redraws everything once a second. Leave these two screens alone if nothing on them changed, or a click can land on a button that was just replaced
+  const o = $('overlay'), same = ['choosing', 'reveal'].includes(v.phase) ? [v.phase, v.round, v.drawerId, v.word, ...(v.drawerId === myId ? myChoices : [])].join('|') : '';
+  if (same && o.dataset.same === same && o.firstChild) return;
+  o.dataset.same = same; o.innerHTML = ''; o.classList.remove('hidden');
   if (v.phase === 'disconnected') {
     o.append(el('h2', { textContent: 'The host left the game.' }),
              el('button', { textContent: 'Back to home', onclick: () => { location.hash = ''; location.reload(); } }), GWager.panel);

@@ -1395,7 +1395,7 @@ function statsOnFx(m) {
 }
 function statsOnGameOver(m) {
   const players = m.players || [], me = players.find(p => p.id === myId);
-  if (!me) return;
+  if (!me || (m.moveNo || 0) < players.length) return;      // ended before everyone could have played a word: not a finished game
   if (players.length < 2) { gpT({ add: { solo_games: 1 }, max: { solo_best: me.score } }); return; }
   const mode = m.settings && m.settings.mode === 'classic' ? 'classic' : 'gweeban';
   const topScore = Math.max(...players.map(p => p.score)), above = players.filter(p => p.score > me.score).length;

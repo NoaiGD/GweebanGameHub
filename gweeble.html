@@ -250,7 +250,7 @@ let secret="",guesses=[],cur="",done=false,keyState={};
 
 function pick(){
   const h=location.hash.slice(1).toLowerCase();
-  if(h.startsWith("rig-")){const r=NAMES.concat(HIDDEN).find(n=>KEY(n).toLowerCase()===h.slice(4));if(r)return KEY(r);}
+  if(h.startsWith("rig-")){const r=NAMES.concat(HIDDEN).find(n=>KEY(n).toLowerCase()===h.slice(4));if(r){if(run.mode==="run"&&!run.rigged){run.rigged=true;saveRun()}return KEY(r)}}      // a run with a picked Father doesn't count as a speedrun
   const all=NAMES.concat(HIDDEN);
   const pool=all.filter(n=>!found.has(n));
   const src=pool.length?pool:all;
@@ -321,7 +321,7 @@ function submit(){
     done=true;stats.played++;
     const nm=nameOf(secret),wasEnded=!!run.end;
     if(s.win){stats.won++;stats.streak++;stats.best=Math.max(stats.best||0,stats.streak);found.add(nm);store.set(K+"found",[...found]);
-      if(run.mode==="run"&&allFound()&&!run.end){run.end=Date.now();saveRun();const t=run.end-run.start;if(run.start&&(stats.fastest==null||t<stats.fastest))stats.fastest=t;if(secret!=="Z")setTimeout(showModal,1400)}
+      if(run.mode==="run"&&allFound()&&!run.end){run.end=Date.now();saveRun();const t=run.end-run.start;if(run.start&&!run.rigged&&(stats.fastest==null||t<stats.fastest))stats.fastest=t;if(secret!=="Z")setTimeout(showModal,1400)}
       $("endText").innerHTML=`You found <span class="fa">Father</span> <b>${nm}</b> in ${guesses.length} ${guesses.length===1?"guess":"guesses"}.`;}
     else{stats.streak=0;$("endText").innerHTML=`Out of guesses. It was <span class="fa">Father</span> <b>${nm}</b>.`;
       const d=$("doom");d.style.transition="";setTimeout(()=>d.classList.add("show"),600);}
@@ -329,7 +329,7 @@ function submit(){
     {const o={add:{rounds_played:1,guesses:guesses.length,[s.win?"rounds_won":"rounds_lost"]:1},streak:[{k:"streak",b:"best_streak",win:s.win}]};
      if(run.mode==="endless")o.add.endless_rounds=1;
      if(s.win){const sec=HIDDEN.includes(nm);o.add["won_in."+guesses.length]=1;if(!sec)o.add["found_by."+nm]=1;o.union={[sec?"secrets":"fathers"]:[nm]};
-      if(run.mode==="run"&&!wasEnded&&run.end&&run.start){const t=run.end-run.start;o.add.runs_completed=1;o.min={best_time:t};o.set={last_time:t};{const D=new Date();o.top=[{k:"top_times",v:t,n:10,d:`${D.getFullYear()}-${String(D.getMonth()+1).padStart(2,"0")}-${String(D.getDate()).padStart(2,"0")}`}]}if(t<60000)o.add.sub_minute=1}}
+      if(run.mode==="run"&&!wasEnded&&run.end&&run.start&&!run.rigged){const t=run.end-run.start;o.add.runs_completed=1;o.min={best_time:t};o.set={last_time:t};{const D=new Date();o.top=[{k:"top_times",v:t,n:10,d:`${D.getFullYear()}-${String(D.getMonth()+1).padStart(2,"0")}-${String(D.getDate()).padStart(2,"0")}`}]}if(t<60000)o.add.sub_minute=1}}
      gpT(o)}
     $("end").classList.add("show");$("endEndless").hidden=!(run.mode==="run"&&run.end);
   }

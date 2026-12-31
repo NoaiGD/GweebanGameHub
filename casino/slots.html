@@ -134,7 +134,7 @@ const payRow = (i, n, x) => { const d = el('div', { className: 'pay' }); d.datas
 SYM.forEach((s, i) => $('pays').append(payRow(i, 3, s.three))); SYM.forEach((s, i) => { if (s.two) $('pays').append(payRow(i, 2, s.two)); });
 [0, 1, 2].forEach(settle); buildChips(paint);
 $('spin').onclick = $('lever').onclick = spin;
-addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && !/^(BUTTON|A)$/.test(e.target.tagName)) { e.preventDefault(); spin(); } });
+addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && !/^(BUTTON|A)$/.test(e.target.tagName)) { e.preventDefault(); if (!e.repeat) spin(); } });
 GCoin.onChange(() => { gate(); paint(); });
 gate(); paint(); GCoin.load();
 JoeSays.ready.then(() => { if (!spinning) joe('idle', 'slotidle'); });
