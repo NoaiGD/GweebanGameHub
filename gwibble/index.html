@@ -236,7 +236,7 @@
 <script src="../assets/profile.js?v=13"></script>
 <script src="../assets/rooms.js?v=2"></script>
 <script src="../assets/wager.js?v=1"></script>
-<script src="../assets/look.js?v=1"></script>
+<script src="../assets/look.js?v=2"></script>
 <script>
 /* =====================================================================
    BUILT-IN WORD SETS — edit freely. Players can also make their own
@@ -280,7 +280,8 @@ const $ = id => document.getElementById(id);
 
 // Characters live in assets/chars (c01.webp … c14.webp). Add a file and its id here to add a character.
 const CHARS = ['c01','c02','c03','c04','c05','c06','c07','c08','c09','c10','c11','c12','c13','c14','c15','c17','c18','c19','c20','c21','c22','c23'];
-const framed = (img, pid) => window.GLook ? GLook.wrap(img, pid) : img;      // the frame they bought in the store
+const framed = (img, pid) => window.GLook ? GLook.wrap(img, pid) : img;      // the frame they bought in the store, or a border from a shrine
+const named = (name, pid) => window.GLook ? GLook.nameEl(name, pid) : name;      // their name in the color they rolled
 const charSrc = id => '../assets/chars/' + (CHARS.includes(id) ? id : CHARS[0]) + '.webp';
 let myChar = localStorage.getItem('gwibbleChar');
 if (!CHARS.includes(myChar)) myChar = CHARS[Math.floor(Math.random() * CHARS.length)];
@@ -929,7 +930,7 @@ function el(tag, props = {}, ...kids) {
 function playerRow(p, rank, f = {}) {
   const d = el('div', { className: 'player' + (p.guessed ? ' guessed' : '') + (f.me ? ' me' : '') });
   const info = el('div');
-  info.append(`#${rank} ${p.name}${f.me ? ' (you)' : ''} ${f.drawing ? '✏️' : ''}${f.host ? ' 👑' : ''}`);
+  info.append(`#${rank} `, named(p.name, p.pid), `${f.me ? ' (you)' : ''} ${f.drawing ? '✏️' : ''}${f.host ? ' 👑' : ''}`);
   info.append(el('div', { className: 'score', textContent: `${p.score} pts` }));
   d.append(framed(el('img', { className: 'avatar', src: charSrc(p.char), alt: '' }), p.pid), info);
   return d;
@@ -998,7 +999,7 @@ function render() {
     const ol = el('ol');
     const ranked = [...v.players].sort((a, b) => b.score - a.score);
     if (ranked[0]) o.append(framed(el('img', { className: 'bigavatar', src: charSrc(ranked[0].char), alt: '' }), ranked[0].pid));
-    ranked.forEach(p => ol.append(el('li', {}, framed(el('img', { className: 'avatar', src: charSrc(p.char), alt: '' }), p.pid), `${p.name} — ${p.score}`)));
+    ranked.forEach(p => ol.append(el('li', {}, framed(el('img', { className: 'avatar', src: charSrc(p.char), alt: '' }), p.pid), el('span', {}, named(p.name, p.pid), ` — ${p.score}`))));
     o.append(ol, GWager.panel);
     if (isHost) o.append(...hostSettings('Play again'));
     else o.append(el('p', { textContent: 'Waiting for the host…' }));

@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Shrines · Gweeban Casino</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;600;700;800&family=Lilita+One&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;color:#fff;color-scheme:dark;font:19px/1.2 "Lilita One",system-ui,sans-serif;overflow:hidden;background:#313338}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+button{font:inherit;color:inherit;cursor:pointer;border:4px solid #15091f}button:focus-visible,select:focus-visible,summary:focus-visible{outline:4px solid #7fe3ff;outline-offset:2px}button:active:not(:disabled){transform:scale(.95)}button:disabled{cursor:default;filter:brightness(.6)}
+.o{text-shadow:-2px -2px 0 #15091f,2px -2px 0 #15091f,-2px 2px 0 #15091f,2px 2px 0 #15091f,0 3px 0 #15091f,0 -2px 0 #15091f,-3px 0 0 #15091f,3px 0 0 #15091f}
+#plus{position:fixed;left:0;right:0;top:0;text-align:center;font-size:clamp(56px,15vw,84px);color:#ffd34d;display:flex;justify-content:center;align-items:center;gap:10px;opacity:0;pointer-events:none}
+.pz .pic{margin:.55em .1em}.pz.p-ring{border-radius:22px}.pz .one{width:250px;margin:8px 4px;text-align:left}.pz .cb{width:min(112px,18vw);text-align:center;margin:3px 0}.p-box .cb,.p-box .mem{font-weight:600}.pz .mem:not(.x){margin-bottom:8px}
+#names{position:fixed;inset:0;pointer-events:none;overflow:hidden}.pz{position:absolute;left:0;top:0;white-space:nowrap;font-family:Figtree,system-ui,sans-serif;font-weight:800;line-height:1.3;background:rgba(22,23,26,.88);border-radius:.4em;padding:.08em .5em .12em}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+#bar{position:fixed;left:0;right:0;top:0;background:#1e1f22;padding:8px 14px;display:flex;justify-content:space-between;align-items:center;font-size:30px}#bar span{display:flex;align-items:center;gap:8px}#coins{color:#ffd34d}#found{font-size:22px}.gc{width:1.15em;height:1.15em;flex:none}
+#ui{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:min(560px,100%);padding:0 16px 22px;transition:opacity .2s}#ui.off{opacity:0;pointer-events:none}
+.name{display:grid;grid-template-columns:64px 1fr 64px;align-items:center;text-align:center;margin-bottom:16px}.name h1{margin:0;font-weight:400;font-size:38px;line-height:1}.name small{display:block;font-size:18px;margin-top:6px;color:#e8d9ff}.name button{width:64px;height:64px;border-radius:50%;padding:0;background:#33c463;display:grid;place-items:center}.name svg{width:30px;height:30px}.name .lock{background:#77708a}
+.rolls{display:grid;grid-template-columns:1fr 1fr;gap:16px}.rolls button{border-radius:18px;padding:10px 6px 12px;background:#8f8a9e;font-size:32px;line-height:1.05;box-shadow:inset 0 4px 0 #b7b2c6}.rolls small{display:block;font-size:21px}.rolls b{display:flex;justify-content:center;align-items:center;gap:7px;font-weight:400;color:#ffd34d;font-size:31px}
+#got,#many{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);width:min(560px,calc(100% - 32px));text-align:center}#got[hidden],#many[hidden]{display:none}#got h2{margin:0;font-weight:400;font-size:36px;line-height:1.05}#got p,#many p{margin:4px 0 10px;font-size:20px}.tn{font-size:26px}.c1{color:#8fe9ff}.c2{color:#ffc93b}.c3{color:#ff7ad9}
+.acts{display:flex;gap:12px;justify-content:center}.acts button{border-radius:14px;padding:10px 22px;background:#8f8a9e;font-size:24px;box-shadow:inset 0 3px 0 #b7b2c6;display:flex;align-items:center;gap:6px}.acts .again{background:#33c463;box-shadow:inset 0 3px 0 #7be59d}
+#back{position:fixed;left:12px;top:66px;border-radius:14px;background:#5a5d66;padding:7px 16px;font-size:20px;box-shadow:inset 0 3px 0 #8a8e99}#say{position:fixed;left:50%;top:124px;transform:translateX(-50%);max-width:min(420px,calc(100% - 32px));text-align:center;background:#1e1f22;border-radius:12px;padding:12px 18px;font:600 16px/1.4 Figtree,system-ui,sans-serif;z-index:3}#say[hidden]{display:none}#say button{display:block;margin:10px auto 0;border:0;border-radius:8px;background:#5865f2;padding:9px 18px;font:600 15px Figtree,system-ui,sans-serif}
+#wait[hidden]{display:none}#wait{position:fixed;inset:0;display:grid;place-items:center;text-align:center;padding:24px}
+
+#openN[hidden]{display:none}#openN{position:fixed;right:12px;top:66px;border-radius:14px;background:#33c463;padding:7px 18px;font-size:22px;box-shadow:inset 0 3px 0 #7be59d}
+#book{position:fixed;inset:0;background:#2b2d31;color:#dbdee1;overflow-y:auto;font:500 16px/1.45 Figtree,system-ui,sans-serif;z-index:5}#book[hidden]{display:none}#book .in{max-width:900px;margin:0 auto;padding:20px 16px 60px}
+#book h2{margin:26px 0 2px;font-size:22px;color:#f2f3f5}#book p{margin:0 0 12px;color:#a3a9b2;font-size:15px}#book .hd{display:flex;gap:12px;align-items:center;justify-content:space-between}#book .hd h2{margin:0;font-size:28px}#book button{border:0;border-radius:8px;background:#4e5058;color:#fff;font:600 15px Figtree,system-ui,sans-serif;min-height:42px;padding:6px 16px}
+#book input,#book select{font:600 16px Figtree,system-ui,sans-serif;background:#1e1f22;color:#f2f3f5;border:1px solid #4e5058;border-radius:8px;padding:9px 10px;min-height:44px;width:100%}#book label{display:grid;gap:4px;font-weight:600;font-size:14px;color:#a3a9b2}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}.show{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;margin:14px 0}.show>div:first-child{grid-column:1/-1}.show .gn{white-space:nowrap}.show>div{background:#383a40;border-radius:12px;padding:14px 16px;display:flex;align-items:center;gap:12px;min-height:76px;font-weight:700;overflow:hidden}.show small{display:block;font-weight:600;color:#a3a9b2;font-size:13px}
+.pic{position:relative;flex:none;display:block}.pic img{width:100%;height:100%;border-radius:50%;background:#1e1f22;object-fit:contain;display:block}.prof{gap:22px!important;padding:22px!important}.show>.lst{display:block;background:#2b2d31;box-shadow:inset 0 0 0 1px #3f4147;padding:12px 10px}.lst>small{margin:0 8px 6px;text-transform:uppercase;font-size:12px}
+.mem{position:relative;display:flex;align-items:center;gap:12px;min-height:50px;padding:7px 13px;border-radius:8px;font-weight:500;line-height:1.25;margin-bottom:4px}.mem>b{margin-left:auto;color:#f2f3f5}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:18px 0 14px}#book .tabs button{padding:9px 6px;line-height:1.25;background:#383a40}#book .tabs button[aria-pressed=true]{background:#5865f2}.tabs small{display:block;font-weight:500;font-size:13px;opacity:.85}#book [hidden]{display:none}#book button:disabled{opacity:.5}
+.cr{display:block;padding:8px}.cb{position:relative;display:block;width:min(150px,19vw);padding:9px 10px;font-size:15px;font-weight:600;color:#dbdee1;border-radius:8px}@media(max-width:560px){.cb{font-size:13px;padding:9px 8px}.prof{gap:16px!important;padding:18px!important}}.show .big .gn{white-space:normal}.big{font-size:clamp(22px,6.6vw,38px);font-weight:800;line-height:1.2}.mid{font-size:16px}.tiny{font-size:15px}
+#book .pal{width:100%;border-collapse:collapse}.pal th{text-align:left;color:#a3a9b2;font-size:14px;font-weight:600;padding:6px 8px}.pal td{padding:7px 8px;font-size:22px;font-weight:700;border-top:1px solid #3f4147}#book .pal td button{all:unset;cursor:pointer;border-radius:6px;padding:2px 4px}#book .pal td button:focus-visible{outline:3px solid #00a8fc}#book .pal .on{background:#45474f}
+@media(max-width:560px){.pal td{font-size:15px;padding:8px 3px}.pal th{padding:6px 3px;font-size:13px}}
+@media(max-width:480px){.name h1{font-size:31px}.rolls button{font-size:27px}.acts button{font-size:20px;padding:10px 14px}#bar{font-size:26px}}
+@media(max-height:620px){.name{margin-bottom:8px}.name button{width:52px;height:52px}.name h1{font-size:28px}.rolls button{display:flex;align-items:center;justify-content:center;gap:10px;font-size:24px}#ui{padding-bottom:12px}}
+.pal th small{display:block;font-weight:500;font-size:12px}.pal .no{display:inline-block;min-width:44px;padding:3px 4px;color:#6d7078;font-size:18px}#lkMsg{min-height:1.5em;margin:10px 0 0!important}#lkMsg.bad{color:#ff9a9a}
+.acts .wear{background:#4f7bf0;box-shadow:inset 0 3px 0 #92aeff}.acts button:disabled{filter:brightness(.75)}
+/* inside the hub the music player sits in the bottom left corner */
+@media(max-width:1080px){.inhub #ui{padding-bottom:74px}.inhub #got{bottom:74px}}
+.inhub #book .in{padding-bottom:110px}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="The shrine"></canvas>
+<div id="bar" class="o"><span><svg class="gc"><use href="#coin"/></svg><b id="coins" style="font-weight:400">…</b></span><span id="found"></span></div>
+<button type="button" id="back" class="o">Shop</button>
+<button type="button" id="openN" class="o" hidden>Looks</button>
+<div id="say" role="status" hidden></div>
+<div id="ui" class="off"><div class="name"><button type="button" id="prev" aria-label="Previous shrine" style="visibility:hidden"><svg viewBox="0 0 24 24"><path d="M18 3L3 12l15 9z" fill="#fff" stroke="#15091f" stroke-width="2.5" stroke-linejoin="round"/></svg></button><h1 class="o"><span id="nm"></span><small class="o" id="need"></small></h1><button type="button" id="next" class="lock"></button></div>
+<div class="rolls"><button type="button" id="r1" class="o">Roll<small>x1</small><b><svg class="gc"><use href="#coin"/></svg><span id="p1"></span></b></button><button type="button" id="r11" class="o">Roll<small>x11</small><b><svg class="gc"><use href="#coin"/></svg><span id="p11"></span></b></button></div></div>
+<div id="names" aria-hidden="true"></div>
+<div id="plus" class="o" role="status"></div>
+<section id="book" hidden role="dialog" aria-modal="true" aria-label="Your looks"><div class="in"><div class="hd"><h2>Your looks</h2><button type="button" id="closeN">Back to the shrine</button></div>
+<p style="margin-top:6px">Pick anything you've found to wear it. Everyone sees it.</p>
+<div class="show" id="prev3"></div>
+<div class="tabs" id="tabs" role="group" aria-label="Which shrine"></div>
+<p id="lkMsg" role="status"></p>
+<div id="cus"><h2>Customize your gweeban</h2><p>Only you can change this one. It saves by itself.</p><div class="opts" id="opts"></div></div>
+<div class="hd" style="margin-top:20px"><h2 style="font-size:22px" id="palT"></h2><button type="button" id="none">Take it off</button></div><table class="pal" id="pal"></table></div></section>
+<section id="got" class="o" hidden aria-live="polite"></section>
+<div id="wait">Loading…</div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#15091f"/><circle cx="12" cy="12" r="9.4" fill="#f5c542"/><path d="M15.6 9.4a4.2 4.2 0 1 0 .5 3.8h-3.5" fill="none" stroke="#7a5200" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol></svg>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="../assets/profile.js?v=13"></script>
+<script src="../assets/casino.js?v=3"></script>
+<script src="../assets/look.js?v=2"></script>
+<script>
+/* The shrines. The database (gweeban-shrines-setup.sql) decides every roll, knows what everyone has, and only tells
+   this page about shrines you've unlocked. Each shrine's head is two files in assets/shrines/: its shape (.json) and its picture (.jpg).
+   Opened as shrine.html#name/11 it goes to that shrine and rolls 11 times. #looks opens the looks page. */
+{
+const $ = s => document.querySelector(s), T = window.THREE, N = window.GName, EMBEDDED = window.parent !== window; document.documentElement.classList.toggle('inhub', EMBEDDED);
+const TIERS = ['', 'Shiny', 'Legendary', 'Gweeban'], GLOW = ['#ffe9b0', '#8fe9ff', '#ffc93b', '#ff5fd2'], WORD = { name: 'name color', ring: 'avatar border', box: 'online list border' };
+const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, coin = '<svg class="gc"><use href="#coin"/></svg>', fmt = n => Math.round(n).toLocaleString('en-US');
+const go = location.hash.slice(1).split('/'); try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}      // so a refresh never rolls again
+let SH = [], look = {}, cur = 0, busy = false, speed = 1, held = null, ready = false;      // held: coins to show while a roll is being revealed
+const me = () => window.GP && GP.me(), who = () => (me() || {}).name || 'Your name', AV = () => { const a = (me() || {}).avatar; return /^c\d\d$/.test(a || '') ? a : 'c01'; };
+const has = (n, id, v) => SH[n].own.has(id + '/' + v), kinds = (n = cur) => SH[n].items.filter(i => has(n, i[0], 0)).length, label = id => (SH[cur].items.find(i => i[0] === id) || [0, id])[1], purse = () => held != null ? held : GCoin.coins;
+/* Take in what the database says, keeping the 3D parts already built */
+function take(m) { look = m.look || {}; m.shrines.forEach((s, n) => { const o = SH[n] || (SH[n] = {}); Object.assign(o, s); if (s.open) { o.own = new Set(s.own); o.opts = s.opts || {}; } }); }
+const wearing = kind => { const k = look[kind]; if (!k) return null; const s = SH.find(x => x.id === k.shrine); return { c: k.item, v: k.v, o: s && k.v === 3 ? s.opts[k.item] : null }; };
+const pic = (px, k, f = AV()) => `<span class="pic" style="width:${px}px;height:${px}px"><img src="../assets/chars/${f}.webp" alt="">${N.edge('ring', k)}</span>`;
+function say(text, btn, f) { const e = $('#say'); e.hidden = !text; e.textContent = text || ''; if (btn) { const b = document.createElement('button'); b.type = 'button'; b.textContent = btn; b.onclick = f; e.append(b); } }
+const signIn = () => { if (EMBEDDED) window.parent.postMessage('gweeba-signin', '*'); else location.href = '../'; };
+function hud() {
+  if (!SH.length) return; const s = SH[cur], n = kinds(), nx = SH[cur + 1], open = nx && nx.open, inn = !!me() && GCoin.state === 'ready';
+  $('#coins').textContent = inn ? fmt(purse()) : '…'; $('#found').textContent = me() ? `${n}/${s.items.length} found` : ''; $('#nm').textContent = s.name; $('#openN').hidden = !me();
+  $('#need').textContent = !nx ? `${n} of ${s.items.length} base colors` : open ? 'Next shrine unlocked!' : s.need ? `${Math.max(0, s.need - n)} more color${s.need - n === 1 ? '' : 's'} to unlock the next` : 'More to come';
+  $('#prev').style.visibility = cur ? '' : 'hidden'; $('#next').style.visibility = nx ? '' : 'hidden'; $('#prev').disabled = $('#next').disabled = $('#openN').disabled = busy;
+  $('#next').className = open ? '' : 'lock'; $('#next').setAttribute('aria-label', open ? 'Next shrine' : 'Next shrine, locked'); const ic = open ? '<svg viewBox="0 0 24 24"><path d="M6 3l15 9-15 9z" fill="#fff" stroke="#15091f" stroke-width="2.5" stroke-linejoin="round"/></svg>' : '<svg viewBox="0 0 24 24"><path d="M7 11V8a5 5 0 0 1 10 0v3" fill="none" stroke="#15091f" stroke-width="5"/><path d="M7 11V8a5 5 0 0 1 10 0v3" fill="none" stroke="#fff" stroke-width="2.2"/><rect x="4" y="10.500" width="16" height="11" rx="2.500" fill="#fff" stroke="#15091f" stroke-width="2"/></svg>'; if ($('#next')._i !== ic) { $('#next')._i = ic; $('#next').innerHTML = ic; }
+  $('#p1').textContent = fmt(s.price); $('#p11').textContent = fmt(s.price11); $('#r1').disabled = busy || !inn || purse() < s.price; $('#r11').disabled = busy || !inn || purse() < s.price11;
+  const ag = $('#again'); if (ag) ag.disabled = busy || !inn || purse() < (+ag.dataset.n === 1 ? s.price : s.price11);
+}
+const leave = () => { if (EMBEDDED) window.parent.postMessage('gweeba-home', '*'); else location.href = '../#shop'; }; $('#back').onclick = leave;
+if (!T || !N || !window.GP) $('#wait').textContent = 'The shrine couldn\'t load. Check your connection and refresh.'; else {
+/* ---------- Scene ---------- */
+const R = new T.WebGLRenderer({ canvas: $('#c'), antialias: true, alpha: true }); R.setPixelRatio(Math.min(devicePixelRatio, 2)); R.outputEncoding = T.sRGBEncoding;
+const S = new T.Scene(), cam = new T.PerspectiveCamera(30, 1, .1, 100); let camZ = 20, lookY = -2;
+S.add(new T.AmbientLight(0xffffff, .5)); const sun = new T.DirectionalLight(0xffffff, .82); sun.position.set(-6, 6, 8); S.add(sun);
+const flat = o => new T.MeshPhongMaterial({ flatShading: true, shininess: 0, specular: 0, ...o });
+const paint = (n, f) => { const c = document.createElement('canvas'); c.width = c.height = n; f(c.getContext('2d'), n); const t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; return t; };
+const add = (g, m, x, y, z, p) => { const o = new T.Mesh(g, m); o.position.set(x, y, z); p.add(o); return o; };
+
+
+/* The stand: stacked blocks of blotchy stone */
+const TOP = -3.02, OPEN = -.62;
+const rock = col => { let seed = 5; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647, t = paint(256, (g, n) => { g.fillStyle = col; g.fillRect(0, 0, n, n); for (let i = 0; i < 1500; i++) { g.fillStyle = ['rgba(0,0,0,.09)', 'rgba(255,255,255,.07)'][i % 2]; const r = 3 + rnd() * 17; g.fillRect(rnd() * n - 8, rnd() * n - 8, r * 1.3, r * .8); } }); t.wrapS = t.wrapT = T.RepeatWrapping; return t; };
+const inner = new T.MeshBasicMaterial({ color: 0xffc22e, side: T.DoubleSide }), wall = new T.MeshBasicMaterial({ color: 0xc77c12, side: T.DoubleSide }), rim = flat({ color: 0xf5b92e, side: T.DoubleSide });
+/* The head: built from the shrine's own file in assets/shrines/, split into two pieces where it opens */
+async function build(sh) {
+  if (sh.g) return; const D = await fetch(`../assets/shrines/${sh.art}.json`).then(r => { if (!r.ok) throw 0; return r.json(); }), H = D.head, pic = await new Promise((ok, no) => new T.TextureLoader().load(`../assets/shrines/${sh.art}.jpg`, ok, null, no)); if (sh.g) return; pic.encoding = T.sRGBEncoding;
+  const G = sh.g = new T.Group(); G.visible = false; S.add(G); const map = rock(D.stone), stone = flat({ map }), dark = flat({ map, color: 0xc4d4d2 });
+  [[6.7, .28, 0, stone], [6.2, .3, .28, dark], [5.5, 3.9, .58, stone], [6.5, .4, 4.48, dark], [7.5, 5, 4.88, stone]].forEach(([w, h, y, m]) => { const g = new T.BoxGeometry(w, h, w * .74), p = g.attributes.position, n = g.attributes.normal, u = g.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, (Math.abs(n.getX(i)) > .5 ? p.getZ(i) : p.getX(i)) / 6 + y, (Math.abs(n.getY(i)) > .5 ? p.getZ(i) : p.getY(i)) / 6 + y); add(g, m, 0, TOP - y - h / 2, 0, G); });
+  const NU = H.u.length, NR = H.v.length, skin = flat({ map: pic });
+  const piece = (r0, r1) => { const p = [], uv = [], put = (r, u) => { p.push(...H.p[r][u]); uv.push(H.u[u], H.v[r]); }; for (let r = r0; r < r1; r++) for (let u = 0; u < NU - 1; u++) { put(r, u); put(r + 1, u); put(r, u + 1); put(r + 1, u); put(r + 1, u + 1); put(r, u + 1); } const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.computeVertexNormals(); return g; };
+  const ring = (r, a, b, y0, y1) => { const p = [], f = (u, s, y) => { const q = H.p[r][u]; p.push(q[0] * s, q[1] + y, q[2] * s); }; for (let u = 0; u < NU - 1; u++) { f(u, a, y0); f(u, b, y1); f(u + 1, a, y0); f(u, b, y1); f(u + 1, b, y1); f(u + 1, a, y0); } const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.computeVertexNormals(); return g; };
+  const r = H.cut.mouth, back = H.p[r][0], lid = sh.lid = new T.Group(), L = new T.Group(), B = new T.Group(); sh.cut = back[1]; const deep = (back[1] + 3.12) * .48; lid.position.set(...back); L.position.set(-back[0], -back[1], -back[2]); lid.add(L); G.add(lid, B);
+  add(piece(0, r), skin, 0, 0, 0, L); add(piece(r, NR - 1), skin, 0, 0, 0, B); add(ring(r, 1, .86, 0, 0), rim, 0, 0, 0, L); add(ring(r, 1, .86, 0, 0), rim, 0, -.004, 0, B); add(ring(r, .86, .7, 0, .75), wall, 0, 0, 0, L); add(ring(r, .7, 0, .75, .75), inner, 0, 0, 0, L); add(ring(r, .86, .7, 0, -deep), wall, 0, 0, 0, B); add(ring(r, .7, 0, -deep, -deep), inner, 0, 0, 0, B);
+  const wide = Math.max(...H.p.slice(6, 10).flat().map(q => q[0])); for (const s of [-1, 1]) { const g = new T.CylinderGeometry(.34, .26, .22, 6), e = add(g, skin, s * (wide + .07), .2, -.1, L), uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, (s > 0 ? .9 : .06) + uv.getX(i) * .05, .5 + uv.getY(i) * .06); e.rotation.set(Math.PI / 2, 0, s * -.12); e.scale.set(1, 1, 2); e.rotation.order = 'YXZ'; e.rotation.y = s * .6; }
+}
+const mouthY = () => SH[cur].cut;
+
+/* Eggs, their broken shells, and the prize */
+const eggG = (() => { const g = new T.SphereGeometry(1, 11, 8), v = g.attributes.position; for (let i = 0; i < v.count; i++) { const y = v.getY(i), k = .8 * (1 - .18 * y); v.setXYZ(i, v.getX(i) * k, y * 1.05, v.getZ(i) * k); } return g; })();
+const cut = (() => { const g = eggG.toNonIndexed(), p = g.attributes.position.array, u = g.attributes.uv.array, half = [[[], []], [[], []]]; for (let i = 0; i < p.length / 9; i++) { const y = (p[i * 9 + 1] + p[i * 9 + 4] + p[i * 9 + 7]) / 3, h = half[y > (i % 2 ? .12 : -.08) ? 0 : 1]; h[0].push(...p.slice(i * 9, i * 9 + 9)); h[1].push(...u.slice(i * 6, i * 6 + 6)); } return half.map(([a, b]) => { const q = new T.BufferGeometry(); q.setAttribute('position', new T.Float32BufferAttribute(a, 3)); q.setAttribute('uv', new T.Float32BufferAttribute(b, 2)); q.computeVertexNormals(); return q; }); })();
+const eggM = flat({ color: 0xffffff, emissive: 0x4a4a4a, side: T.DoubleSide });
+
+/* A prize is drawn on the page above the 3D scene: a name, an avatar or a row of the online list. The group says where it is and how big */
+const DRAW = { name: [(k, c) => N.html(who(), k), (k, c) => N.html(c, k)], ring: [k => pic(96, k), k => pic(40, k)], box: [k => `<span class="mem one">${N.edge('box', k)}${pic(32, wearing('ring'))}<span class="tiny">${N.html(who(), wearing('name'))}</span></span>`, (k, c) => `<span class="cb">${N.edge('box', k)}${c}</span>`] };
+function prize(it, s) { const g = new T.Group(), e = document.createElement('div'); g.s = s; g.solo = who(); g.set = SH[cur].kind; e.className = 'pz p-' + g.set; e.innerHTML = DRAW[g.set][0]({ c: it.i, v: it.t }, label(it.i)); $('#names').append(e); g.el = e; g.it = it; return g; }
+const relabel = p => { p.el.innerHTML = DRAW[p.set][1]({ c: p.it.i, v: p.it.t }, label(p.it.i)); p.small = true; };
+const drop = p => { S.remove(p); p.el.remove(); }, V3 = new T.Vector3();
+function pin() { shown.forEach(p => { V3.copy(p.position).project(cam); const nm = p.set === 'name', k = p.scale.x / p.s * (nm || p.small ? 1 : p.set === 'ring' ? 1.35 : Math.min(1.3, innerWidth * .86 / 290)), px = !nm ? 16 : p.small ? Math.min(26, innerWidth / 24) : Math.min(76, innerWidth * .84 / (p.solo.length * .58 + 1.6)); p.el.style.visibility = p.visible && k > .03 ? '' : 'hidden'; p.el.style.fontSize = px + 'px'; p.el.style.transform = `translate(${(V3.x + 1) / 2 * innerWidth}px,${(1 - V3.y) / 2 * innerHeight}px) translate(-50%,-50%) scale(${k.toFixed(3)})`; }); }
+
+
+/* ---------- Animation ---------- */
+let now = 0; const jobs = new Set(), E = { io: x => x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2, back: x => 1 + 2.7 * Math.pow(x - 1, 3) + 1.7 * Math.pow(x - 1, 2), lin: x => x };
+const tw = (d, f, e = E.io) => new Promise(ok => jobs.add({ s: now, d, f, e, ok })), wait = d => tw(d, () => {});
+function puff(pos, n, col, pow) { for (let i = 0; i < n; i++) { const p = new T.Mesh(new T.TetrahedronGeometry(.13), new T.MeshBasicMaterial({ color: col === 'all' ? `hsl(${i * 53 % 360},100%,62%)` : col })), a = Math.random() * 6.3, v = pow * (.5 + Math.random()); S.add(p); tw(.7, k => { p.position.set(pos.x + Math.cos(a) * v * k, pos.y + Math.sin(a) * v * k + k * 1.6 - 3.4 * k * k, pos.z + .4); p.rotation.set(k * 9, k * 7, 0); p.scale.setScalar(1 - k * k); }, E.lin).then(() => S.remove(p)); } }
+const colr = t => t === 3 ? 'all' : t ? GLOW[t] : '#ffffff';
+const jaw = async (from, to, d) => tw(d, k => { SH[cur].lid.rotation.x = OPEN * (from + (to - from) * k); });
+const FRONT = new T.Vector3(0, -3.35, 4.6);      // below his face, in front of the stand
+/* One egg: up from the throat, out through the mouth, a wobble, and it breaks */
+async function lay(it, s) {
+  const e = new T.Mesh(eggG, eggM), a = new T.Vector3(0, mouthY() - 1.3, .5), b = new T.Vector3(0, mouthY() + .45, 1.3); S.add(e);
+  await tw(.3, k => { e.position.lerpVectors(a, b, k); e.scale.setScalar(.62); }, k => 1 - (1 - k) * (1 - k)); const c = new T.Vector3(0, mouthY() + .7, 5.4); await tw(.85, k => { const q = 1 - k; e.position.set(0, q * q * b.y + 2 * q * k * c.y + k * k * FRONT.y, q * q * b.z + 2 * q * k * c.z + k * k * FRONT.z); e.scale.setScalar(.62 + (s - .62) * k); e.rotation.y = k * 6.28; });
+  for (let i = 0; i < 2; i++) { await tw(.26, k => { e.rotation.z = Math.sin(k * Math.PI * 2) * .24; }, E.lin); await wait(.1); }
+  S.remove(e); puff(e.position, 10 + it.t * 8, colr(it.t), 2.3);
+  cut.forEach((g, i) => { const h = new T.Mesh(g, eggM), d = i ? -1 : 1; S.add(h); tw(.6, k => { h.position.set(d * 1.1 * k * s, e.position.y + s * (d * 1.6 * k - 3.4 * k * k), e.position.z); h.rotation.z = -d * 2.6 * k; h.scale.setScalar(s * (1 - k * k)); }, E.lin).then(() => S.remove(h)); });
+  const p = prize(it, s); p.position.copy(FRONT); p.position.z += .3; S.add(p); shown.push(p); await tw(.4, k => p.scale.setScalar(Math.max(.01, s * k)), E.back); return p;
+}
+/* A duplicate: no egg, just the coins */
+async function plus(n) { held += n; hud(); const e = $('#plus'), v = new T.Vector3(0, mouthY() + .7, 3).project(cam), y = (1 - v.y) / 2 * innerHeight; e.innerHTML = `+${n} ${coin}`; await tw(.75, k => { e.style.opacity = k < .7 ? 1 : (1 - k) / .3; e.style.transform = `translateY(${y - 40 - (calm ? 0 : 90 * (1 - (1 - k) * (1 - k)))}px) scale(${Math.min(1, .5 + k * 4)})`; }, E.lin); e.style.opacity = 0; }
+let shown = []; const tidy = async () => { const l = shown; await tw(.18, k => l.forEach(p => p.scale.setScalar(Math.max(.01, p.s * (1 - k))))); shown = []; l.forEach(drop); };
+
+async function done() { held = null; $('#ui').classList.remove('off'); hud(); }
+async function roll(n) {
+  const s = SH[cur], cost = n === 1 ? s.price : s.price11; if (busy || !ready || !me() || GCoin.state !== 'ready' || GCoin.coins < cost) return;
+  busy = true; speed = 1; say(); $('#got').hidden = true; $('#ui').classList.add('off'); held = GCoin.coins - cost; hud(); if (shown.length) await tidy();
+  let r; try { r = await GCoin.play('shrine_roll', { p_shrine: s.id, p_n: n, p_price: cost }); } catch (e) { busy = false; await refresh(); await done(); say(e.message.replace(/\.?$/, '.')); return; }
+  const L = r.got.map(g => ({ i: g.i, t: g.v, had: !g.new })).sort((a, b) => a.t - b.t || a.had - b.had), fresh = L.filter(x => !x.had), dup = L.length - fresh.length; held = r.coins - r.back;
+  // where the finished prizes wait during a roll of 11: rows of up to 4 in front of the face
+  const z = 5, h = 2 * Math.tan(cam.fov * Math.PI / 360) * (camZ - z), w = h * cam.aspect, m = fresh.length, rows = Math.ceil(m / 4), gx = Math.min(2.5, w * .95 / 4), at = fresh.map((_, i) => { const q = Math.floor(i / 4), c = q === rows - 1 ? m - q * 4 : 4; return new T.Vector3((i % 4 - (c - 1) / 2) * gx, -3.2 + (rows - 1) * .95 - q, z); });
+  await jaw(0, 1, .9);
+  for (const x of L) { if (x.had) { await plus(s.refund); continue; } shown.forEach(p => { p.visible = false; }); const p = await lay(x, 1.05); s.own.add(x.i + '/' + x.t); hud(); await wait(n === 1 ? .1 : .45 + x.t * .35); if (n > 1) { await tw(.2, k => p.scale.setScalar(1.05 * (1 - k) + .01)); p.visible = false; } }
+  await jaw(1, 0, .8); take(r); await GCoin.load(); held = null;
+  if (!m) { busy = false; await done(); return; }
+  if (n === 1) { const p = shown[0]; await tw(.25, k => { p.position.y = FRONT.y + .4 * k; p.scale.setScalar(p.s * (1 - .16 * k)); }); }
+  else { shown.forEach((p, i) => { relabel(p); p.position.copy(at[i]); p.visible = true; }); await tw(.35, k => shown.forEach(p => p.scale.setScalar(Math.max(.01, p.s * k))), E.back); }
+  busy = false; const g = $('#got'), x = fresh[0], best = fresh[m - 1], W = WORD[s.kind];
+  g.innerHTML = (n === 1 ? `<h2>${label(x.i)}</h2><p>${x.t ? `<span class="c${x.t}">${TIERS[x.t]}</span> ${W}` : W[0].toUpperCase() + W.slice(1)}</p>` : `<h2>${m} new</h2><p>${best.t ? `Best: <span class="c${best.t}">${TIERS[best.t]} ${label(best.i)}</span>` : ''}${best.t && dup ? '. ' : ''}${dup ? `+${fmt(r.back)} coins from duplicates` : ''}</p>`) + `<div class="acts"><button type="button" class="o" id="ok">OK</button>${n === 1 ? '<button type="button" class="o wear" id="wearIt">Wear it</button>' : '<button type="button" class="o wear" id="seeAll">Looks</button>'}<button type="button" class="o again" id="again" data-n="${n}">Again ${coin}${fmt(cost)}</button></div>`; g.hidden = false; hud();
+  const shut = async () => { g.hidden = true; await tidy(); await done(); }; $('#ok').onclick = shut; $('#again').onclick = () => roll(n); $('#ok').focus({ preventScroll: true });
+  if (n === 1) $('#wearIt').onclick = async e => { const b = e.currentTarget; b.disabled = true; b.textContent = await wear(s, x.i, x.t) ? 'Wearing it' : 'Didn\'t save'; }; else $('#seeAll').onclick = async () => { await shut(); set = s.kind; openLooks(); };
+}
+/* Slide to another shrine */
+async function visit(n) {
+  if (busy || n < 0 || n >= SH.length) return; if (!SH[n].open) { $('#need').textContent = 'Locked!'; setTimeout(hud, 1400); return; }
+  busy = true; speed = 1; say(); hud(); const a = SH[cur].g, d = Math.sign(n - cur); try { await build(SH[n]); } catch (e) { busy = false; hud(); say('That shrine couldn\'t load. Try again.'); return; }
+  const b = SH[n].g, W = Math.max(9, 2 * Math.tan(cam.fov * Math.PI / 360) * camZ * cam.aspect); cur = n; hud(); b.visible = true; await tw(calm ? .01 : .5, k => { if (a) a.position.x = -d * W * k; b.position.x = d * W * (1 - k); }); if (a) { a.visible = false; a.position.x = 0; } busy = false; hud();
+}
+
+/* ---------- Your looks ---------- */
+let set = 'name', tell = 0, styleT = 0; const LAB = { fill: 'Letters', gild: 'Edge', shim: 'Shimmer', glow: 'Glow', speed: 'Speed' }, PLURAL = { name: 'Name colors', ring: 'Avatar borders', box: 'Online list borders' }, word = (k, x) => x === 'own' ? (k === 'glow' ? 'Same as the color' : 'The color you rolled') : x === 'none' ? 'None' : N.COLORS[x] ? N.COLORS[x][0] : x[0].toUpperCase() + x.slice(1);
+const msg = (t, bad) => { const e = $('#lkMsg'); e.textContent = t; e.classList.toggle('bad', !!bad); }, mem = (n, sub, b, f) => `<div class="mem">${b ? N.edge('box', wearing('box')) : ''}${pic(32, b ? wearing('ring') : null, f)}<span><span class="tiny">${n}</span>${sub ? `<small>${sub}</small>` : ''}</span></div>`;
+function book() {
+  const opened = SH.filter(s => s.open), s = opened.find(x => x.kind === set) || opened[0]; set = s.kind; const w = wearing(set), n = SH.indexOf(s), h = N.html(who(), wearing('name')), o = N.clean(w && w.o);
+  $('#prev3').innerHTML = `<div class="prof">${pic(92, wearing('ring'))}<span><small>Profile</small><span class="big">${h}</span></span></div><div class="lst"><small>Online</small>${mem(h, 'Playing Gwibble', true)}${mem('Someone else', 'Playing Gwabble', false, 'c14')}</div><div class="lst"><small>Leaderboard</small><div class="mem">${pic(40, wearing('ring'))}<span class="mid">${h}</span><b>1,240</b></div><div class="mem">${pic(40, null, 'c14')}<span class="mid">Someone else</span><b>980</b></div></div>`;
+  $('#tabs').innerHTML = opened.map(x => `<button type="button" data-s="${x.kind}" aria-pressed="${x.kind === set}">${PLURAL[x.kind]}<small>${x.own.size} of ${x.items.length * 4} found</small></button>`).join(''); $('#tabs').hidden = opened.length < 2;
+  $('#cus').hidden = !w || w.v !== 3; $('#none').disabled = !w; $('#palT').textContent = PLURAL[set];
+  $('#opts').innerHTML = Object.entries(N.PICK).map(([k, l]) => `<label>${k === 'fill' && set !== 'name' ? 'Middle' : LAB[k]}<select id="o-${k}" data-k="${k}">${l.map(x => `<option value="${x}"${o[k] === x ? ' selected' : ''}>${word(k, x)}</option>`).join('')}</select></label>`).join('');
+  const cell = (c, t, v) => { const k = { c, v, o: v === 3 ? s.opts[c] : null }; return set === 'name' ? N.html(t, k) : set === 'ring' ? `<span class="cr">${pic(40, k)}</span>` : `<span class="cb">${N.edge('box', k)}${t}</span>`; };
+  $('#pal').innerHTML = `<thead><tr>${N.VERSIONS.map((v, i) => `<th scope="col">${v}<small>${s.items.filter(x => has(n, x[0], i)).length} of ${s.items.length}</small></th>`).join('')}</tr></thead><tbody>${s.items.map(([c, t]) => `<tr>${N.VERSIONS.map((V, v) => has(n, c, v) ? `<td><button type="button" data-c="${c}" data-v="${v}" class="${w && w.c === c && w.v === v ? 'on' : ''}" aria-pressed="${!!w && w.c === c && w.v === v}" aria-label="${t}, ${V}">${cell(c, t, v)}</button></td>` : '<td><span class="no" aria-label="Not found yet">?</span></td>').join('')}</tr>`).join('')}</tbody>`;
+}
+/* Tell the database. The page changes right away and changes back if it didn't work */
+async function send(fn, body) { const k = ++tell; msg('Saving…'); let r, err; try { r = await GP.rpc(fn, body); if (!r || !r.ok) err = (r && r.error || 'That didn\'t save') + '.'; } catch (e) { err = 'That didn\'t save. Check your connection and try again.'; } if (k !== tell) return !err; if (err) { await refresh(); msg(err, true); } else { take(r); msg('Saved.'); } if (me()) GLook.dress(me().id, Object.fromEntries(['name', 'ring', 'box'].map(x => [x, wearing(x)]).filter(x => x[1]))); if (!$('#book').hidden && !(document.activeElement && document.activeElement.tagName === 'SELECT')) book(); return !err; }
+const flushStyle = () => { if (styleT) { clearTimeout(styleT); styleT = 0; const k = look[set], s = k && SH.find(x => x.id === k.shrine); if (s) return send('shrine_style', { p_shrine: s.id, p_item: k.item, p_opts: s.opts[k.item] }); } };
+async function wear(s, id, v) { await flushStyle(); look[s.kind] = { shrine: s.id, item: id, v }; if (!$('#book').hidden) book(); return send('shrine_wear', { p_kind: s.kind, p_shrine: s.id, p_item: id, p_v: v }); }
+$('#pal').onclick = e => { const b = e.target.closest('[data-c]'); if (!b) return; const { c, v } = b.dataset; wear(SH.find(x => x.open && x.kind === set), c, +v); const y = $(`#pal [data-c="${c}"][data-v="${v}"]`); if (y) y.focus({ preventScroll: true }); $('#book').scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); };
+$('#none').onclick = async () => { await flushStyle(); delete look[set]; book(); send('shrine_wear', { p_kind: set, p_shrine: null, p_item: null, p_v: null }); };
+$('#opts').onchange = e => { const k = look[set], s = SH.find(x => x.id === k.shrine), id = e.target.id; s.opts[k.item] = { ...N.clean(s.opts[k.item]), [e.target.dataset.k]: e.target.value }; book(); $('#' + id).focus(); msg('Saving…'); clearTimeout(styleT); styleT = setTimeout(flushStyle, 500); };
+$('#tabs').onclick = async e => { const b = e.target.closest('[data-s]'); if (!b) return; await flushStyle(); set = b.dataset.s; msg(''); book(); $(`#tabs [data-s=${set}]`).focus({ preventScroll: true }); };
+function openLooks() { if (busy || !me()) return; msg(''); $('#book').hidden = false; book(); $('#closeN').focus(); }
+$('#openN').onclick = () => { set = SH[cur].kind; openLooks(); }; $('#closeN').onclick = () => { flushStyle(); $('#book').hidden = true; $('#openN').focus(); }; addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#book').hidden) $('#closeN').click(); }); addEventListener('pagehide', flushStyle);
+$('#r1').onclick = () => roll(1); $('#r11').onclick = () => roll(11); $('#c').onclick = () => { if (busy) speed = 3; }; $('#next').onclick = () => visit(cur + 1); $('#prev').onclick = () => visit(cur - 1);
+
+/* ---------- Start ---------- */
+const mine = () => me() ? GP.rpc('shrine_mine') : GP.publicRpc('shrine_mine');
+async function refresh() { try { const m = await mine(); if (m && m.ok) take(m); await GCoin.load(); return true; } catch (e) { return false; } }
+async function start(first) {
+  let m; try { m = await mine(); } catch (e) { $('#wait').textContent = e && e.status === 404 ? 'The shrines aren\'t open yet.' : 'The shrine couldn\'t load. Check your connection and refresh.'; return; }
+  if (!m || !m.ok || !m.shrines.length) { $('#wait').textContent = 'The shrines aren\'t open yet.'; return; }
+  if (!first) { shown.forEach(drop); shown = []; $('#got').hidden = true; $('#book').hidden = true; SH.forEach(s => { if (s.g) s.g.visible = false; }); if (!m.shrines[cur].open) cur = 0; }
+  take(m); if (first) { const n = SH.findIndex(s => s.open && s.id === go[0]); if (n > 0) cur = n; }
+  await GCoin.load(); try { await build(SH[cur]); } catch (e) { $('#wait').textContent = 'The shrine couldn\'t load. Check your connection and refresh.'; return; }
+  SH[cur].g.visible = true; const w = $('#wait'); if (w) w.hidden = true; ready = true; $('#ui').classList.remove('off'); hud(); if (me()) say(); else say('Sign in to roll. What you find is saved to your profile.', 'Sign in', signIn);
+  if (first && me()) { if (go[0] === 'looks') openLooks(); else if (go[1] === '1' || go[1] === '11') roll(+go[1]); }
+}
+function size() { const w = innerWidth, h = innerHeight; R.setSize(w, h, false); cam.aspect = w / h; const k = Math.tan(cam.fov * Math.PI / 360); camZ = Math.max(6 / k, 3.35 / k / cam.aspect) + 2; lookY = -1.75; cam.updateProjectionMatrix(); }
+addEventListener('resize', size); size(); hud(); let last = performance.now();
+function step(dt) {
+  dt *= busy ? speed : 1; now += dt; for (const j of [...jobs]) { const k = Math.min(1, (now - j.s) / j.d); j.f(j.e(k)); if (k >= 1) { jobs.delete(j); j.ok(); } }
+  cam.position.set(0, lookY + 1.2, camZ); cam.lookAt(0, lookY, 0);
+  pin(); R.render(S, cam);
+}
+R.setAnimationLoop(t => { const dt = Math.min(.05, Math.max(0, (t - last) / 1000)); last = t; if (!window.HOLD) step(dt); });
+window.shrine = { step, get busy() { return busy; }, get ready() { return ready; } };
+let was = (me() || {}).id; GP.onChange(() => { const i = (me() || {}).id; if (i !== was) { was = i; if (!busy) start(false); } else hud(); });
+GCoin.onChange(() => { if (!busy) hud(); }); setInterval(() => { if (!busy && ready) hud(); }, 1000);
+if (GP.clock) GP.clock('casino');
+start(true);
+}
+}
+</script>
+</body>
+</html>

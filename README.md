@@ -21,7 +21,8 @@ Opens from its card on the home page. Games live in `casino/` and use Gweebcoin,
 - **Graphs**: drawn in `index.html` (`drawEarn`). The database decides who can see whose, and keeps each player's Hide my graphs setting.
 - **Coins from other games**: the database function `casino_bonus` works them out from each player's saved stats. Answers that pay 10 are listed in the `casino_rare_answers` table. Nothing in the games themselves.
 - **Tabs**: Games, Shop, Leaderboards and Graphs, all in `index.html` (`CASTABS`).
-- **Shrines**: the row at the top of the Shop (`SHRINES` in `index.html`), with pictures in `assets/shrines/`. Rolling isn't built yet, so the buttons are grayed out.
+- **Shrines**: the row at the top of the Shop is in `index.html` (`shrineRow`). Rolling, the 3D heads and Your looks are in `casino/shrine.html`. Prices, odds, what's in each shrine and who has what are in the database (`shrines`, `shrine_items`, `shrine_owned`, `shrine_looks`). You can change prices and odds in the `shrines` table in Supabase.
+- **Name colors and borders**: drawn by `assets/look.js`, everywhere a name or avatar shows up.
 - **Shop**: in `index.html` (`renderStore`). Items, prices and who owns what are in the database (`store_items`, `store_owned`, `store_looks`), and their pictures are in `assets/store/`.
 - **Adding something to the shop**: open `casino/store-workshop.html`. It has templates, shows your design on a profile, and writes the script that puts it on sale. Change prices later in the `store_items` table in Supabase.
 - **Shared by every table**: `casino/table.css` and `casino/table.js` (Joe, the wallet, percent chips).
@@ -40,7 +41,7 @@ privacy.html      privacy & credits
 casino/           casino games (roulette, blackjack, slots, slots deluxe)
 assets/look.js    frames, nameplates, banners and stickers people wear (home page and multiplayer games)
 assets/store/     pictures for things sold in the shop
-assets/shrines/   pictures of the shrines
+assets/shrines/   each shrine's picture (.webp), and the shape (.json) and face (.jpg) of its 3D head
 assets/joe.js     reads Joe's lines
 assets/casino.js  the Gweebcoin wallet, shared by every casino game
 assets/sfx.js      sound effect switch, volume and player (no sounds in it yet)

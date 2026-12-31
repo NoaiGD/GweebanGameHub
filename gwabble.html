@@ -180,7 +180,7 @@ input::placeholder{color:var(--soft)}
 #overlay label.set{display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;font-weight:600}
 #overlay label.set select{min-width:170px}
 #overlay .plist{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
-#overlay .plist span{display:inline-flex;align-items:center;gap:6px;background:var(--raised);border-radius:999px;padding:3px 10px 3px 4px;font-weight:600}
+#overlay .plist>span{display:inline-flex;align-items:center;gap:6px;background:var(--raised);border-radius:999px;padding:3px 10px 3px 4px;font-weight:600}
 #overlay .plist img{width:26px;height:26px;object-fit:contain}
 #overlay .note{color:var(--soft);font-size:13px;margin:0}
 #overlay ol{text-align:left;margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
@@ -352,7 +352,7 @@ dialog .row{display:flex;justify-content:center;margin-top:12px}
 <script src="assets/profile.js?v=13"></script>
 <script src="assets/rooms.js?v=2"></script>
 <script src="assets/wager.js?v=1"></script>
-<script src="assets/look.js?v=1"></script>
+<script src="assets/look.js?v=2"></script>
 <script>
 /* ============================ RULES =================================
    Everything about the board, tiles and scoring lives here.
@@ -625,7 +625,8 @@ function ensureEnglish() {
 }
 const $ = id => document.getElementById(id);
 const CHARS = ['c01','c02','c03','c04','c05','c06','c07','c08','c09','c10','c11','c12','c13','c14','c15','c17','c18','c19','c20','c21','c22','c23'];
-const framed = (img, pid) => window.GLook ? GLook.wrap(img, pid) : img;      // the frame they bought in the store
+const framed = (img, pid) => window.GLook ? GLook.wrap(img, pid) : img;      // the frame they bought in the store, or a border from a shrine
+const named = (name, pid) => window.GLook ? GLook.nameEl(name, pid) : name;      // their name in the color they rolled
 const charSrc = id => 'assets/chars/' + (CHARS.includes(id) ? id : CHARS[0]) + '.webp';
 const EMBEDDED = window.parent !== window;
 let myChar = localStorage.getItem('scrabbleChar') || localStorage.getItem('gwibbleChar');
@@ -1233,7 +1234,7 @@ function render() {
   for (const p of players) {
     const d = el('div', { className: 'pl' + (p.id === v.turnId ? ' turn' : '') + (p.away ? ' away' : '') });
     const nm = el('div', { className: 'nm' });
-    nm.append(`${p.name}${p.id === myId ? ' (you)' : ''}${p.id === v.hostId ? ' 👑' : ''}`);
+    nm.append(named(p.name, p.pid), `${p.id === myId ? ' (you)' : ''}${p.id === v.hostId ? ' 👑' : ''}`);
     nm.append(el('small', { textContent: p.away ? 'disconnected' : `${p.tiles} tiles` + (p.wilds ? ` + ${p.wilds}★` : '') }));
     d.append(framed(el('img', { src: charSrc(p.char), alt: '' }), p.pid), nm, el('span', { className: 'sc', textContent: p.score }));
     pl.append(d);
@@ -1290,7 +1291,7 @@ function renderOverlay() {
     const res = v.results || {}, leftById = Object.fromEntries((res.left || []).map(x => [x.id, x.left]));
     ranked.forEach((p, i) => {
       const nm = el('div', { className: 'nm' });
-      nm.append(`${['🥇', '🥈', '🥉'][i] || '#' + (i + 1)} ${p.name}`);
+      nm.append(`${['🥇', '🥈', '🥉'][i] || '#' + (i + 1)} `, named(p.name, p.pid));
       const bits = [];
       if (p.best) bits.push(`Best play: ${p.best.word} (${p.best.score})`);
       if (p.jackpots) bits.push(`${p.jackpots} jackpot${p.jackpots > 1 ? 's' : ''}`);
@@ -1311,7 +1312,7 @@ function renderOverlay() {
 }
 function playerChips(players) {
   const d = el('div', { className: 'plist' });
-  for (const p of players) d.append(el('span', {}, framed(el('img', { src: charSrc(p.char), alt: '' }), p.pid), p.name + (p.id === myId ? ' (you)' : '')));
+  for (const p of players) d.append(el('span', {}, framed(el('img', { src: charSrc(p.char), alt: '' }), p.pid), el('span', {}, named(p.name, p.pid), p.id === myId ? ' (you)' : '')));
   return d;
 }
 function settingsSummary(s) {
